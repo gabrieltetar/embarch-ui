@@ -7005,6 +7005,13 @@
   var lsSource = null;
   var lsFeedFilter = "all";
   var lsAutoScroll = true;
+  var LS_FEED_MAX_ROWS = 1000;
+  var LS_PLOT_MAX_BINS = 4000;
+  var lsFeedDropped = 0;
+  var lsFeedTotal = 0;
+  var lsFrameRequest = 0;
+  var lsFramePlots = {};
+  var lsFrameFeed = false;
   // The taps of whichever study is open, from its own record. Everything in
   // the Consoles, Trace and Data cards is decided from this — never from the
   // name or the content of a file.
@@ -7335,6 +7342,8 @@
     lsEl("ls-status-id").textContent = studyId;
     lsEl("ls-steps-rows").innerHTML = "";
     lsEl("ls-feed").innerHTML = "";
+    lsFeedDropped = 0;
+    lsFeedTotal = 0;
     lsEl("ls-consoles").innerHTML = "";
     lsEl("ls-data").innerHTML = "";
     lsEl("ls-status-lagged").style.display = "none";
@@ -7533,8 +7542,10 @@
     lsEl("ls-steps-rows").innerHTML = "";
     (frame.steps || []).forEach(lsAppendStep);
     lsEl("ls-feed").innerHTML = "";
+    lsFeedDropped = frame.feed_dropped || 0;
+    lsFeedTotal = (frame.feed_total || 0) - (frame.feed || []).length;
     (frame.feed || []).forEach(lsAppendFeed);
-    lsRenderFeedNote(frame.feed_dropped, frame.feed_total);
+    lsRenderFeedNote(lsFeedDropped, lsFeedTotal);
     (frame.consoles || []).forEach(function (c) {
       lsApplyConsole({ tap: c.tap, lines: c.lines, partial: c.partial, dropped: c.dropped, total: c.total, replace: true });
     });
@@ -7684,7 +7695,30 @@
       '<span class="ls-feed-text">' + escapeHtml(row.text) + "</span>";
     if (lsFeedFilter !== "all" && row.kind !== lsFeedFilter) div.style.display = "none";
     feed.appendChild(div);
-    if (lsAutoScroll) feed.scrollTop = feed.scrollHeight;
+    lsFeedTotal++;
+    while (feed.childElementCount > LS_FEED_MAX_ROWS) {
+      feed.removeChild(feed.firstElementChild);
+      lsFeedDropped++;
+    }
+    lsFrameFeed = true;
+    lsRequestFrame();
+  }
+
+  function lsRequestFrame() {
+    if (!lsFrameRequest) lsFrameRequest = requestAnimationFrame(lsFlushFrame);
+  }
+
+  function lsFlushFrame() {
+    lsFrameRequest = 0;
+    var taps = Object.keys(lsFramePlots);
+    lsFramePlots = {};
+    taps.forEach(lsDrawLiveSeries);
+    if (!lsFrameFeed) return;
+    lsFrameFeed = false;
+    lsRenderFeedNote(lsFeedDropped, lsFeedTotal);
+    if (!lsAutoScroll) return;
+    var feed = lsEl("ls-feed");
+    feed.scrollTop = feed.scrollHeight;
   }
 
   function lsApplyFeedFilter() {
@@ -8099,8 +8133,30 @@
   /// `rails`, when given, is `[low, high]` — the ADC codes at the ends of the
   /// converter's range. A column that reaches either is drawn in the warning
   /// colour: the clip indicator, a colour and not a marker line.
+  function lsFoldBins(bins, max) {
+    if (bins.length <= max) return bins;
+    var x0 = bins[0].x;
+    var span = bins[bins.length - 1].x - x0 || 1;
+    var out = [];
+    var slot = -1;
+    var cur = null;
+    bins.forEach(function (b) {
+      var at = Math.min(max - 1, Math.floor(((b.x - x0) / span) * max));
+      if (at !== slot) {
+        slot = at;
+        cur = { x: b.x, min: b.min, max: b.max };
+        out.push(cur);
+        return;
+      }
+      if (b.min < cur.min) cur.min = b.min;
+      if (b.max > cur.max) cur.max = b.max;
+    });
+    return out;
+  }
+
   function lsPlotSvg(bins, preview, rails) {
     if (!bins.length) return '<p class="placeholder-note">nothing to plot yet</p>';
+    bins = lsFoldBins(bins, LS_PLOT_MAX_BINS);
     var w = 600;
     var h = rails ? 260 : 160;
     var lo = Infinity;
@@ -8144,7 +8200,7 @@
 
   function lsApplySamples(frame) {
     var series = lsLiveSeries[frame.tap];
-    if (!series) {
+    if (!series || series.final) {
       series = { points: [], columns: [], stride: 1, total: 0, field_name: null, rails: null, clipped_blocks: 0, clipped_samples: 0 };
       lsLiveSeries[frame.tap] = series;
     }
@@ -8172,7 +8228,8 @@
     // `SampleBatch` frame carries none, so this leaves `field_name` as
     // whatever it already was (usually `null`).
     if (frame.field_name) series.field_name = frame.field_name;
-    lsDrawLiveSeries(frame.tap);
+    lsFramePlots[frame.tap] = true;
+    lsRequestFrame();
     if (frame.row) lsAppendFeed(frame.row);
   }
 
@@ -8246,7 +8303,7 @@
   function lsSectionsUpdate() {
     var steps = lsEl("ls-steps-rows").children.length;
     lsSectionSet("steps", steps > 0, lsPlural(steps, "step"));
-    var feed = lsEl("ls-feed").children.length;
+    var feed = Math.max(lsEl("ls-feed").children.length, lsFeedTotal);
     lsSectionSet("feed", feed > 0, lsPlural(feed, "event"));
     var consoles = lsEl("ls-consoles").children.length;
     lsSectionSet("console", consoles > 0, lsPlural(consoles, "console"));
@@ -10946,6 +11003,7 @@
     pmEl("prompt-dialog").style.display = "";
     var firstField = pmEl("prompt-fields").querySelector("input") || pmEl("prompt-observe").querySelector("input, button");
     if (!docked) (firstField || pmEl("prompt-confirm")).focus();
+    else if (pmEl("prompt-dialog").contains(document.activeElement)) document.activeElement.blur();
     document.title = "Prompt waiting - EmbArch";
     if (pmTimer) clearInterval(pmTimer);
     pmTimer = setInterval(pmTick, 500);

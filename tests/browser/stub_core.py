@@ -5,7 +5,7 @@ Serves the routes the tab touches, with fixtures for the states that are hard
 to produce on a bench: an interrupted study, an unreadable one, a capped feed,
 a `lagged` frame, and a study with neither a trace nor any data.
 """
-import json, sys, threading, time
+import json, math, struct, sys, threading, time, zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
@@ -95,6 +95,61 @@ STEPS[LIVEBIG] = {"study_name": "live-big", "timed": True, "steps": [
 STREAMS[CAPPED] = {"streams": [
     {"id": 0, "name": "rail", "encoding": {"Samples": {"layout": "U16Le", "unit": "Milliamps", "channel_id": 0}}, "rendered": True}]}
 STREAMS[LIVEBIG] = {"streams": [{"id": 0, "name": "dev-bench", "encoding": "Text", "rendered": False}]}
+
+ANALOG_ID = "f3" * 16
+ANALOG_TAP = "mic"
+ANALOG_HZ = 32_000
+ANALOG_FRAMES = 256
+ANALOG_BLOCKS_PER_S = ANALOG_HZ // ANALOG_FRAMES
+ANALOG_BITS = 12
+ANALOG_MID = 2048
+ANALOG_SWING = 1500
+ANALOG_TONE_HZ = 50
+ANALOG_VARIANTS = 5
+ANALOG_RUN = {"seconds": 300, "sent": 0, "finished": False, "raw_reads_after_finish": 0, "blocks": []}
+ANALOG_LOCK = threading.Lock()
+STEPS[ANALOG_ID] = {"study_name": "analog-soak", "timed": True, "steps": [
+    {"index": 0, "step_name": "capture", "outcome": "Pass", "reason": None,
+     "delay_before_ms": 0, "started_utc_ms": T0, "ended_utc_ms": None}]}
+STREAMS[ANALOG_ID] = {"streams": [{"id": 1, "name": ANALOG_TAP, "encoding": "Raw", "rendered": False}]}
+
+
+def _analog_header():
+    text = lambda s, n: s.encode().ljust(n, b"\0")
+    body = (b"EAH1" + struct.pack("<IBBBBBH", ANALOG_HZ, ANALOG_BITS, 1, 4, 0, 1, 3300)
+            + text("A0", 16) + text("stub-board", 24) + text("v0", 16))
+    return body + struct.pack("<I", zlib.crc32(body))
+
+
+def _analog_codes(variant):
+    first = variant * ANALOG_FRAMES
+    return [ANALOG_MID + round(ANALOG_SWING * math.sin(2 * math.pi * ANALOG_TONE_HZ * (first + i) / ANALOG_HZ))
+            for i in range(ANALOG_FRAMES)]
+
+
+ANALOG_HEADER = _analog_header()
+ANALOG_CODES = [_analog_codes(v) for v in range(ANALOG_VARIANTS)]
+ANALOG_CODE_BYTES = [struct.pack("<%dh" % ANALOG_FRAMES, *c) for c in ANALOG_CODES]
+
+
+def analog_block(index):
+    body = b"EAB1" + struct.pack("<II", index * ANALOG_FRAMES, 0) + ANALOG_CODE_BYTES[index % ANALOG_VARIANTS]
+    return body + struct.pack("<I", zlib.crc32(body))
+
+
+def analog_batch(index, first_utc_ms):
+    samples = ",".join(
+        '{"rx_utc_ms":%d,"value":%d.0,"unit":"Raw","channel_id":0}' % (first_utc_ms + i * 1000 // ANALOG_HZ, code)
+        for i, code in enumerate(ANALOG_CODES[index % ANALOG_VARIANTS]))
+    return ('{"kind":"SampleBatch","study_id":"%s","stream_id":1,"stream_name":"%s","samples":[%s],'
+            '"core_rx_utc_ms":%d}' % (ANALOG_ID, ANALOG_TAP, samples, first_utc_ms)).encode()
+
+
+def analog_capture():
+    with ANALOG_LOCK:
+        if ANALOG_RUN["finished"]:
+            ANALOG_RUN["raw_reads_after_finish"] += 1
+        return ANALOG_HEADER + b"".join(ANALOG_RUN["blocks"])
 
 _capped_rail = []
 
@@ -230,6 +285,10 @@ class Handler(BaseHTTPRequestHandler):
                 if sid in (RUNNING, LIVEBIG):
                     return self._json({"status": "running", "current_step": 0,
                                        "total_steps": 3, "result": None, "reason": None})
+                if sid == ANALOG_ID:
+                    done = ANALOG_RUN["finished"]
+                    return self._json({"status": "completed" if done else "running", "current_step": 0,
+                                       "total_steps": 1, "result": None, "reason": None})
                 return self._text("no study job found (Core has restarted since)", 404)
             if parts[2] == "steps":
                 if sid in STEPS:
@@ -247,6 +306,8 @@ class Handler(BaseHTTPRequestHandler):
                     body = running_rail()
                 if sid == CAPPED and parts[3] == "rail":
                     body = capped_rail()
+                if sid == ANALOG_ID and parts[3] == ANALOG_TAP:
+                    body = analog_capture()
                 if body is None:
                     return self._text("no such tap", 404)
                 return self._bytes(body)
@@ -295,6 +356,13 @@ class Handler(BaseHTTPRequestHandler):
             elif op == "reset":
                 PROMPT.update(on=False, pending=None, frames=[], answers=[], conflict=False, answer_delay_ms=0)
             return self._json({"ok": True})
+        if path.startswith("/_stub/analog/"):
+            op = path.rsplit("/", 1)[1]
+            with ANALOG_LOCK:
+                if op == "start":
+                    ANALOG_RUN.update(seconds=float(body.get("seconds", 300)), sent=0, finished=False,
+                                      raw_reads_after_finish=0, blocks=[])
+                return self._json({k: v for k, v in ANALOG_RUN.items() if k != "blocks"})
         if self.headers.get("authorization") != "Bearer " + TOKEN:
             return self._text("unauthorized", 401)
         parts = [p for p in path.split("/") if p]
@@ -340,6 +408,30 @@ class Handler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):
             pass
 
+    def _sse_analog(self):
+        try:
+            blocks = int(ANALOG_RUN["seconds"] * ANALOG_BLOCKS_PER_S)
+            start = time.monotonic()
+            first_utc_ms = int(time.time() * 1000)
+            for index in range(blocks):
+                delay = start + index / ANALOG_BLOCKS_PER_S - time.monotonic()
+                if delay > 0:
+                    time.sleep(delay)
+                self.wfile.write(b"data: " + analog_batch(index, first_utc_ms + index * ANALOG_FRAMES * 1000 // ANALOG_HZ)
+                                 + b"\n\n")
+                self.wfile.flush()
+                with ANALOG_LOCK:
+                    ANALOG_RUN["blocks"].append(analog_block(index))
+                    ANALOG_RUN["sent"] = index + 1
+            with ANALOG_LOCK:
+                ANALOG_RUN["finished"] = True
+            self.wfile.write(b"data: " + json.dumps({"kind": "StatusChanged", "study_id": ANALOG_ID,
+                                                      "status": "completed", "reason": None}).encode() + b"\n\n")
+            self.wfile.flush()
+            time.sleep(5)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
     # ---- the live stream ---------------------------------------------------
     def _sse(self, sid):
         self.send_response(200)
@@ -348,6 +440,8 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         if sid == LIVEBIG:
             return self._sse_big(sid)
+        if sid == ANALOG_ID:
+            return self._sse_analog()
 
         def frame(obj, name=None):
             out = b""

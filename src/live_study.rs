@@ -84,6 +84,7 @@ pub(crate) const MAX_SERIES_COLUMNS: usize = 4_000;
 /// the analog-capture work says the live view has raw 12-bit codes, and the
 /// only converter this feeds is a 12-bit one.
 const ADC_RESOLUTION_BITS_ASSUMED: u32 = 12;
+const SAMPLE_FEED_ROW_INTERVAL_MS: u64 = 1_000;
 /// `embarch-study-designer`'s own `MAX_STEPS_PER_STUDY`. Stated rather than
 /// imported because it bounds a `Vec` here, not a `heapless` buffer.
 const MAX_STEPS: usize = 64;
@@ -305,11 +306,31 @@ pub(crate) struct Series {
     clipped_blocks: u64,
     /// Samples at a rail, over the whole run.
     clipped_samples: u64,
+    feed_blocks: u64,
+    feed_samples: u64,
+    feed_row_at_ms: Option<u64>,
 }
 
 impl Series {
     fn per_column(&self) -> u32 {
         self.per_column.max(1)
+    }
+
+    fn take_feed_counts(&mut self, samples: u64, at_ms: Option<u64>) -> Option<(u64, u64)> {
+        self.feed_blocks += 1;
+        self.feed_samples += samples;
+        let at_ms = at_ms?;
+        if self
+            .feed_row_at_ms
+            .is_some_and(|last| last.abs_diff(at_ms) < SAMPLE_FEED_ROW_INTERVAL_MS)
+        {
+            return None;
+        }
+        self.feed_row_at_ms = Some(at_ms);
+        let counts = (self.feed_blocks, self.feed_samples);
+        self.feed_blocks = 0;
+        self.feed_samples = 0;
+        Some(counts)
     }
 
     fn is_binned(&self) -> bool {
@@ -1582,10 +1603,16 @@ fn ingest(session: &LiveSession, item: FollowItem) -> Option<String> {
             let clipped_blocks = series.clipped_blocks;
             let clipped_samples = series.clipped_samples;
             let rails = series.rails;
-            let feed = state.push_feed(
-                "samples",
-                format!("{stream_name}: {} sample(s)", samples.len()),
-            );
+            let feed_counts =
+                series.take_feed_counts(samples.len() as u64, samples.last().map(|s| s.rx_utc_ms));
+            let feed = feed_counts.map(|(blocks, block_samples)| {
+                state.push_feed(
+                    "samples",
+                    format!(
+                        "{stream_name}: {block_samples} sample(s) in {blocks} block(s), {total} in all"
+                    ),
+                )
+            });
             Some(frame(
                 "samples",
                 json!({
@@ -2251,6 +2278,83 @@ mod tests {
         let after = frame_of(&[2050]);
         assert_eq!(after["clipped"], false, "a clipped block does not flag the next one");
         assert_eq!(after["clipped_blocks"], 1);
+    }
+
+    const ANALOG_HZ: u64 = 32_000;
+    const ANALOG_BLOCK_SAMPLES: u64 = 256;
+    const MS_PER_SECOND: u64 = 1_000;
+    const BLOCKS_PER_SECOND: u64 = ANALOG_HZ / ANALOG_BLOCK_SAMPLES;
+    const MS_PER_BLOCK: u64 = ANALOG_BLOCK_SAMPLES * MS_PER_SECOND / ANALOG_HZ;
+    const SECONDS_STREAMED: u64 = 3;
+
+    fn analog_block_at(first_ms: u64) -> FollowItem {
+        FollowItem::Event(StudyEvent::SampleBatch {
+            study_id: "abc".to_string(),
+            stream_id: 0,
+            stream_name: "mic".to_string(),
+            samples: (0..ANALOG_BLOCK_SAMPLES)
+                .map(|i| embarch_study_designer::Sample {
+                    rx_utc_ms: first_ms + i * MS_PER_SECOND / ANALOG_HZ,
+                    value: 2048.0,
+                    unit: embarch_study_designer::Unit::Raw,
+                    channel_id: 0,
+                })
+                .collect(),
+            core_rx_utc_ms: None,
+        })
+    }
+
+    #[test]
+    fn sample_blocks_reach_the_feed_once_a_second_of_their_own_clock_and_every_frame_still_carries_its_samples() {
+        let session = LiveSession::new("abc".to_string());
+        let blocks = SECONDS_STREAMED * BLOCKS_PER_SECOND;
+        let frames: Vec<Value> = (0..blocks)
+            .map(|b| serde_json::from_str(&ingest(&session, analog_block_at(b * MS_PER_BLOCK)).unwrap()).unwrap())
+            .collect();
+
+        for (b, f) in frames.iter().enumerate() {
+            assert_eq!(f["kind"], "samples");
+            assert_eq!(f["tap"], "mic");
+            assert_eq!(f["total"], (b as u64 + 1) * ANALOG_BLOCK_SAMPLES);
+            let points = f["points"].as_array().unwrap().len() as u64;
+            let columns = f["columns"].as_array().unwrap().len();
+            assert!(points == ANALOG_BLOCK_SAMPLES || columns > 0, "block {b}: {points} point(s), {columns} column(s)");
+        }
+
+        let rows: Vec<(usize, String)> = frames
+            .iter()
+            .enumerate()
+            .filter(|(_, f)| !f["row"].is_null())
+            .map(|(b, f)| (b, f["row"]["text"].as_str().unwrap().to_string()))
+            .collect();
+        let per_second = BLOCKS_PER_SECOND * ANALOG_BLOCK_SAMPLES;
+        assert_eq!(
+            rows,
+            vec![
+                (0, format!("mic: {ANALOG_BLOCK_SAMPLES} sample(s) in 1 block(s), {ANALOG_BLOCK_SAMPLES} in all")),
+                (
+                    BLOCKS_PER_SECOND as usize,
+                    format!("mic: {per_second} sample(s) in {BLOCKS_PER_SECOND} block(s), {} in all", ANALOG_BLOCK_SAMPLES + per_second)
+                ),
+                (
+                    2 * BLOCKS_PER_SECOND as usize,
+                    format!("mic: {per_second} sample(s) in {BLOCKS_PER_SECOND} block(s), {} in all", ANALOG_BLOCK_SAMPLES + 2 * per_second)
+                ),
+            ]
+        );
+        assert_eq!(session.state.lock().unwrap().feed.len(), rows.len());
+    }
+
+    #[test]
+    fn a_sample_clock_that_jumps_back_still_reaches_the_feed() {
+        let session = LiveSession::new("abc".to_string());
+        let later = SECONDS_STREAMED * MS_PER_SECOND;
+        let row_of = |first_ms: u64| -> Value {
+            serde_json::from_str::<Value>(&ingest(&session, analog_block_at(first_ms)).unwrap()).unwrap()["row"].clone()
+        };
+        assert!(!row_of(later).is_null());
+        assert!(row_of(later + MS_PER_BLOCK).is_null());
+        assert!(!row_of(0).is_null(), "a tap whose clock restarted is not silenced until it catches up");
     }
 
     #[test]

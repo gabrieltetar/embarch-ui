@@ -16,6 +16,8 @@ GECKO = addr.gecko_url()
 UI = addr.ui_url()
 STUB = "http://127.0.0.1:" + __import__("os").environ.get("EMBARCH_STUB_PORT", "4901")
 PROMPTING = "a1" * 16
+ENTER = "\ue007"
+SPACE = "\ue00d"
 
 
 def rq(method, path, body=None):
@@ -194,6 +196,61 @@ def main():
         sent = stub("answers")["answers"][-1]
         check("Done is answered confirmed with no run fields",
               not m["open"] and sent.get("answer") == "confirmed" and "run_fields" not in sent, sent)
+        def keys(*values):
+            rq("POST", base + "/actions", {"actions": [{"type": "key", "id": "kb", "actions":
+                [a for v in values for a in ({"type": "keyDown", "value": v}, {"type": "keyUp", "value": v})]}]})
+            rq("DELETE", base + "/actions")
+
+        def confirm_by_keyboard():
+            keys(ENTER)
+
+        def confirm_by_click():
+            el = rq("POST", base + "/element", {"using": "css selector", "value": "#prompt-confirm"})["value"]
+            rq("POST", base + "/element/%s/click" % list(el.values())[0], {})
+
+        variants = (("keyboard", confirm_by_keyboard, 0),
+                    ("click", confirm_by_click, 0),
+                    ("keyboard, Core's resolve frame first", confirm_by_keyboard, 1500))
+        for n, (how, confirm_start, reply_delay_ms) in enumerate(variants):
+            start_id, done_id = 10 + 2 * n, 11 + 2 * n
+            stub("answer_delay", {"ms": reply_delay_ms})
+            stub("start", {"prompt_id": start_id, "text": "Ready when you are, press Start", "deadline_in_ms": 120000,
+                           "session": {"phase": "start", "run_fields": []}})
+            wait_modal(lambda m: m["open"] and "press Start" in m["text"])
+            focus = script("return document.activeElement && document.activeElement.id")
+            check("a Start with no fields puts the focus on Start (%s)" % how, focus == "prompt-confirm", focus)
+            confirm_start()
+            end = time.time() + 10
+            while time.time() < end and not any(a.get("prompt_id") == start_id for a in stub("answers")["answers"]):
+                time.sleep(0.05)
+            sent = stub("answers")["answers"][-1]
+            check("Start confirmed by %s reaches Core" % how,
+                  sent.get("prompt_id") == start_id and sent.get("answer") == "confirmed", sent)
+            if not reply_delay_ms:
+                wait_modal(lambda m: not m["open"])
+            stub("start", {"prompt_id": done_id, "text": "Recording. Press Done to stop.", "deadline_in_ms": 120000,
+                           "session": {"phase": "done", "run_fields": []}})
+            wait_modal(lambda m: m["open"] and "Press Done" in m["text"])
+            time.sleep(reply_delay_ms / 1000.0 + 0.5)
+            d = script("var a=document.activeElement;"
+                       "return {inside:document.getElementById('prompt-dialog').contains(a),id:a&&a.id,tag:a&&a.tagName}")
+            check("after a Start by %s, the docked Done card holds no focus" % how, not d["inside"], d)
+            before = len(stub("answers")["answers"])
+            keys(SPACE, ENTER)
+            time.sleep(1.5)
+            after = stub("answers")["answers"]
+            m = modal()
+            check("Space and Enter after a Start by %s leave the session waiting at Done" % how,
+                  len(after) == before and m["open"] and "Press Done" in m["text"], (after[before:], m))
+            stub("answer_delay", {"ms": 0})
+            if m["open"] and m["confirm"]:
+                script("document.getElementById('prompt-confirm').click()")
+                wait_modal(lambda m: not m["open"])
+            else:
+                stub("resolve", {"prompt_id": done_id, "answer": "confirmed", "answered_by": "mcp"})
+                script("var c=document.getElementById('prompt-close'); if (c && c.offsetParent) c.click();")
+                wait_modal(lambda m: not m["open"])
+
         errs = script("return window.__errs || []")
         check("no uncaught JavaScript error", not errs, errs)
     finally:

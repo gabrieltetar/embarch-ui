@@ -224,6 +224,16 @@ a click on "Open project" there posts to both.
 
 `drive_prompt.py` (ui/101) renders the operator-prompt modal (decision 69): `stub_core.py` serves a host study with a `pending_prompt` once `POST /_stub/prompt/start` is called (a control surface on the stub's own port, no token). Needs `EMBARCH_STUB_PORT` set to the stub's port (default 4901) as well as the two address variables. It also drives a session's Start and Done prompts (decision 107: `start` takes a `session {phase, run_fields}`): the fields, a refused Start keeping the modal open, Done with no Cancel. The UI's config needs a `person_token` (decision 103), here the stub's `stub-token`.
 
+Its last section (EMB-654) confirms a session's Start twice, once with Enter on the focused Start button and once with a click, and each time checks that the docked Done card holds no focus and that a Space and an Enter pressed while it is docked send no answer: the session is still waiting at Done.
+
+`drive_live_analog.py` (EMB-653) drives the Live Study tab through a 32 kHz analog capture. `stub_core.py`'s `ANALOG` study, opened by id, streams one 256-sample `SampleBatch` per block at 125 blocks a second for `EMBARCH_ANALOG_SECONDS` (default 300, set through `POST /_stub/analog/start`), then ends `completed`; its raw capture is a start header and every block sent so far, framed and CRC'd the way `embarch-study-designer`'s `analog` module writes them, so the UI's `/analog` route decodes it. With every section open, the script clicks the Event feed's header about once a second for the whole run, timing each click from the moment it is sent to the moment its effect is read back, while a recorder in the page logs every timer or animation frame that runs over 100 ms late. A click over 200 ms fails only if the page itself stalled around it, and any page stall over 200 ms fails on its own. Every slow click is printed with the page stalls around it. The split is measured: on this machine the WebDriver path alone takes about 800 ms for one click in 150 on an idle page with no stream, and a check on the round trip alone fails for that reason. It also checks that the trace is labelled a live preview while the run lasts, that the plot never falls more than 2 s of samples behind the stub, that the feed holds about one samples row a second and stays under its 1,000-row cap, and that once the run ends the trace is redrawn from the recording with the label gone. Needs `EMBARCH_STUB_PORT` and a UI started after the stub, like `drive_prompt.py`.
+
+```sh
+python3 tests/browser/stub_core.py 4901 &
+EMBARCH_UI_CONFIG=/tmp/ui.toml EMBARCH_UI_PORT=4899 ./target/release/embarch-ui &
+EMBARCH_STUB_PORT=4901 python3 tests/browser/drive_live_analog.py
+```
+
 `drive_bench.py` drives the Topology tab as the bench canvas fills it
 (`assets/bench.js`, the bench editor's read-only phase): the bar, the panels
 over the canvas (Esc, their button, a click outside; Esc over a dialog closes
