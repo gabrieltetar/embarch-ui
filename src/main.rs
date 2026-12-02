@@ -435,6 +435,10 @@ fn app(state: AppState) -> Router {
             get(studies_api::api_stream_head),
         )
         .route(
+            "/api/studies/{study_id}/stream/{name}/analog",
+            get(studies_api::api_stream_analog),
+        )
+        .route(
             "/api/studies/{study_id}/stream/{name}/download",
             get(studies_api::api_stream_download),
         )

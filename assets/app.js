@@ -7089,6 +7089,7 @@
       }
       var data = JSON.parse(text);
       var studies = data.studies || [];
+      lsGateFromList(studies);
       note.innerHTML = studies.length
         ? escapeHtml(
             studies.length + " stud" + (studies.length === 1 ? "y" : "ies") +
@@ -7328,7 +7329,9 @@
     lsOpenToken++;
     lsLiveSeries = {};
     lsTerminal = null;
+    lsRunningOpen = null;
     lsEl("ls-body").style.display = "block";
+    lsMenuSet(false);
     lsEl("ls-status-id").textContent = studyId;
     lsEl("ls-steps-rows").innerHTML = "";
     lsEl("ls-feed").innerHTML = "";
@@ -7448,8 +7451,10 @@
     }
     var data = lsDataTaps();
     for (var j = 0; j < data.length; j++) {
-      if (data[j].encoding === "Raw") await lsLoadHex(data[j].name);
-      else await lsLoadRows(data[j].name, 0);
+      if (data[j].encoding === "Raw") {
+        await lsLoadAnalog(data[j].name, true);
+        await lsLoadHex(data[j].name);
+      } else await lsLoadRows(data[j].name, 0);
     }
   }
 
@@ -7578,6 +7583,7 @@
     lsEl("ls-cancel").style.display = status.status === "running" ? "" : "none";
     if (lsIsTerminal(status.status)) lsNote("ls-cancel-note", "");
     if (status.study_name) lsEl("ls-status-name").textContent = status.study_name;
+    lsGateFromStatus(status.status);
     lsNote("ls-status-reason", status.reason || "");
     // Which transport is in force, said rather than implied: a feed being
     // polled is a feed with a cadence, not a live one.
@@ -7856,11 +7862,54 @@
     if (!taps.length) return;
     taps.forEach(function (t) {
       host.appendChild(lsDataCard(t));
+      lsDrawLiveSeries(t.name);
     });
     for (var i = 0; i < taps.length; i++) {
-      if (taps[i].encoding === "Raw") await lsLoadHex(taps[i].name);
-      else await lsLoadRows(taps[i].name, 0);
+      if (taps[i].encoding === "Raw") {
+        await lsLoadAnalog(taps[i].name, false);
+        await lsLoadHex(taps[i].name);
+      } else await lsLoadRows(taps[i].name, 0);
     }
+  }
+
+  async function lsLoadAnalog(tap, replace) {
+    if (lsLiveSeries[tap] && !replace) return;
+    var study = lsStudyId;
+    var resp;
+    try {
+      resp = await fetch(
+        "/api/studies/" + encodeURIComponent(study) + "/stream/" + encodeURIComponent(tap) + "/analog"
+      );
+    } catch (e) {
+      return;
+    }
+    if (study !== lsStudyId) return;
+    if (!resp.ok) {
+      var host = lsEl(lsDataId(tap) + "-plot");
+      if (host && resp.status !== 422 && resp.status !== 404 && !lsLiveSeries[tap]) {
+        host.innerHTML = '<p class="sd-error">trace not drawn: ' + escapeHtml(resp.status + " " + (await resp.text())) + "</p>";
+      }
+      return;
+    }
+    var sr;
+    try {
+      sr = await resp.json();
+    } catch (e) {
+      return;
+    }
+    if (study !== lsStudyId || !sr || !(sr.columns || sr.points)) return;
+    lsLiveSeries[tap] = {
+      points: sr.points || [],
+      columns: sr.columns || [],
+      stride: sr.stride || 1,
+      total: sr.total || 0,
+      field_name: null,
+      rails: sr.rails || null,
+      clipped_blocks: sr.clipped_blocks || 0,
+      clipped_samples: sr.clipped_samples || 0,
+      final: true,
+    };
+    lsDrawLiveSeries(tap);
   }
 
   function lsDataCard(tap) {
@@ -7898,7 +7947,14 @@
     card.appendChild(note);
 
     if (tap.encoding === "Raw") {
-      card.appendChild(lsMake("div", "ls-console", id + "-hex"));
+      card.appendChild(lsMake("div", null, id + "-plot"));
+      var bytes = lsMake("details", "ls-bytes");
+      var bytesHead = lsMake("summary", "ls-bytes-head");
+      bytesHead.textContent = "Raw bytes";
+      bytes.appendChild(bytesHead);
+      bytes.appendChild(note);
+      bytes.appendChild(lsMake("div", "ls-console", id + "-hex"));
+      card.appendChild(bytes);
       return card;
     }
 
@@ -8046,13 +8102,17 @@
   function lsPlotSvg(bins, preview, rails) {
     if (!bins.length) return '<p class="placeholder-note">nothing to plot yet</p>';
     var w = 600;
-    var h = 160;
+    var h = rails ? 260 : 160;
     var lo = Infinity;
     var hi = -Infinity;
     bins.forEach(function (b) {
       if (b.min < lo) lo = b.min;
       if (b.max > hi) hi = b.max;
     });
+    if (rails) {
+      lo = Math.min(lo, rails[0]);
+      hi = Math.max(hi, rails[1]);
+    }
     if (!(hi > lo)) {
       hi = lo + 1;
       lo = lo - 1;
@@ -8076,9 +8136,9 @@
       (clipPath ? '<path d="' + clipPath + '" stroke="var(--warning)" stroke-width="1.6" fill="none" />' : "") +
       "</svg>" +
       '<div class="placeholder-note" style="display:flex; justify-content:space-between;">' +
-      "<span>" + escapeHtml(lo.toPrecision(4)) + "</span>" +
+      "<span>" + escapeHtml(rails ? String(Math.round(lo)) : lo.toPrecision(4)) + "</span>" +
       (preview ? '<span style="color:var(--warning);">live preview — redrawn from the capture when the run ends</span>' : "") +
-      "<span>" + escapeHtml(hi.toPrecision(4)) + "</span></div>"
+      "<span>" + escapeHtml(rails ? String(Math.round(hi)) : hi.toPrecision(4)) + "</span></div>"
     );
   }
 
@@ -8119,17 +8179,19 @@
   /// A live plot, drawn from what has arrived so far and **labelled a
   /// preview**. It is redrawn from the rendered capture the moment the run
   /// ends (`lsOnFinished`), because the file is complete and this is not.
+  function lsLivePlotCard(tap) {
+    var data = lsEl("ls-data");
+    if (!data || lsEl(lsDataId(tap) + "-note")) return null;
+    data.appendChild(lsDataCard({ name: tap, encoding: "Raw" }));
+    return lsEl(lsDataId(tap) + "-plot");
+  }
+
   function lsDrawLiveSeries(tap) {
     var series = lsLiveSeries[tap];
     if (!series || !(series.points.length || series.columns.length)) return;
     var id = lsDataId(tap);
-    var host = lsEl(id + "-plot");
-    if (!host) {
-      // A sample tap whose data card does not exist yet — a run started
-      // before the record was read. The console/data cards are rebuilt when
-      // the record arrives, and this plot comes with them.
-      return;
-    }
+    var host = lsEl(id + "-plot") || lsLivePlotCard(tap);
+    if (!host) return;
     var bins = series.columns.length
       ? series.columns.map(function (c) {
           return { x: c[0], min: c[1], max: c[2] };
@@ -8159,13 +8221,119 @@
           series.rails[1] + "; 12-bit assumed)</span>"
         : "") +
       "</p>" +
-      lsPlotSvg(bins, true, series.rails);
+      lsPlotSvg(bins, !series.final, series.rails);
   }
 
   // ---- wiring --------------------------------------------------------------
 
+  var LS_SECTION_KEY = "embarch-ui.ls-section.";
+  var lsRunningOpen = null;
+  var lsRunningListed = null;
+  var lsRunningPrompted = null;
+
+  function lsSectionSet(key, visible, summary) {
+    var section = document.querySelector('details.ls-section[data-ls-section="' + key + '"]');
+    if (!section) return;
+    if (section.hidden === visible) section.hidden = !visible;
+    var sum = lsEl("ls-sum-" + key);
+    if (sum && sum.textContent !== summary) sum.textContent = summary;
+  }
+
+  function lsPlural(n, word) {
+    return n + " " + word + (n === 1 ? "" : "s");
+  }
+
+  function lsSectionsUpdate() {
+    var steps = lsEl("ls-steps-rows").children.length;
+    lsSectionSet("steps", steps > 0, lsPlural(steps, "step"));
+    var feed = lsEl("ls-feed").children.length;
+    lsSectionSet("feed", feed > 0, lsPlural(feed, "event"));
+    var consoles = lsEl("ls-consoles").children.length;
+    lsSectionSet("console", consoles > 0, lsPlural(consoles, "console"));
+    var streams = lsEl("ls-streams").querySelectorAll("tbody tr").length;
+    var details = lsEl("ls-provenance").style.display !== "none" || lsEl("ls-streams").style.display !== "none";
+    lsSectionSet("details", details, streams ? lsPlural(streams, "captured stream") : "");
+    var traces = Array.prototype.filter.call(lsEl("trace-tap").options, function (o) {
+      return o.value;
+    }).length;
+    lsSectionSet("trace", traces > 0, lsPlural(traces, "trace tap"));
+    lsSectionSet("time", true, (lsEl("tc-window").textContent || "").trim());
+  }
+
+  function lsSectionsInit() {
+    document.querySelectorAll("details.ls-section").forEach(function (section) {
+      var key = section.getAttribute("data-ls-section");
+      section.open = localStorage.getItem(LS_SECTION_KEY + key) === "1";
+      section.addEventListener("toggle", function () {
+        localStorage.setItem(LS_SECTION_KEY + key, section.open ? "1" : "0");
+        var redraw = section.getAttribute("data-ls-redraw");
+        if (section.open && redraw && lsEl(redraw)) lsEl(redraw).click();
+      });
+    });
+    var observer = new MutationObserver(lsSectionsUpdate);
+    ["ls-steps-rows", "ls-feed", "ls-consoles", "ls-streams", "ls-provenance", "trace-tap", "tc-window"].forEach(function (id) {
+      observer.observe(lsEl(id), { childList: true, subtree: true, attributes: true, characterData: true });
+    });
+    lsSectionsUpdate();
+  }
+
+  function lsMenuSet(open) {
+    lsEl("ls-menu").hidden = !open;
+    lsEl("ls-menu-toggle").setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
+  function lsRunningStudy() {
+    return lsRunningOpen || lsRunningPrompted || lsRunningListed;
+  }
+
+  function lsGateUpdate() {
+    var running = lsRunningStudy();
+    lsEl("ls-running").hidden = !running;
+    lsEl("ls-menu-toggle").hidden = !!running;
+    if (running) {
+      lsMenuSet(false);
+      lsEl("ls-running-name").textContent = (running.name ? running.name + " " : "") + running.id;
+      lsEl("ls-running-open").hidden = running.id === lsStudyId;
+      return;
+    }
+    if (lsEl("ls-body").style.display !== "block") lsMenuSet(true);
+  }
+
+  function lsGateFromStatus(status) {
+    var live = !!lsStudyId && (status === "running" || status === "pending");
+    lsRunningOpen = live ? { id: lsStudyId, name: lsEl("ls-status-name").textContent || "" } : null;
+    if (!live && lsRunningPrompted && lsRunningPrompted.id === lsStudyId) lsRunningPrompted = null;
+    if (!live && lsRunningListed && lsRunningListed.id === lsStudyId) lsRunningListed = null;
+    lsGateUpdate();
+  }
+
+  function lsGateFromPrompt(p) {
+    lsRunningPrompted = p && p.session ? { id: p.study_id, name: "" } : null;
+    lsGateUpdate();
+  }
+
+  function lsGateFromList(studies) {
+    var running = (studies || []).filter(function (st) {
+      return st.status === "running" || st.status === "pending";
+    })[0];
+    lsRunningListed = running ? { id: running.study_id, name: running.study_name || "" } : null;
+    lsGateUpdate();
+  }
+
   function initLiveStudyTab() {
     if (!lsEl("ls-studies-rows")) return;
+
+    lsSectionsInit();
+    lsEl("ls-menu-toggle").addEventListener("click", function () {
+      var open = lsEl("ls-menu").hidden;
+      lsMenuSet(open);
+      if (open) lsLoadStudies();
+    });
+    lsEl("ls-running-open").addEventListener("click", function () {
+      var running = lsRunningStudy();
+      if (running) lsOpenStudy(running.id, true);
+    });
+    lsGateUpdate();
 
     lsEl("ls-studies-refresh").addEventListener("click", lsLoadStudies);
     lsEl("ls-run").addEventListener("click", lsRun);
@@ -10770,10 +10938,14 @@
     }
     pmEl("prompt-open-live").setAttribute("href", "#live-study?study=" + encodeURIComponent(p.study_id));
     pmSetButtons(true);
-    pmEl("prompt-backdrop").style.display = "";
+    lsGateFromPrompt(p);
+    var docked = !!(sess && sess.phase === "done");
+    pmEl("prompt-dialog").classList.toggle("prompt-docked", docked);
+    pmEl("prompt-dialog").setAttribute("aria-modal", docked ? "false" : "true");
+    pmEl("prompt-backdrop").style.display = docked ? "none" : "";
     pmEl("prompt-dialog").style.display = "";
     var firstField = pmEl("prompt-fields").querySelector("input") || pmEl("prompt-observe").querySelector("input, button");
-    (firstField || pmEl("prompt-confirm")).focus();
+    if (!docked) (firstField || pmEl("prompt-confirm")).focus();
     document.title = "Prompt waiting - EmbArch";
     if (pmTimer) clearInterval(pmTimer);
     pmTimer = setInterval(pmTick, 500);
@@ -10795,6 +10967,7 @@
     pmTimer = null;
     pmCurrent = null;
     document.title = "EmbArch";
+    lsGateFromPrompt(null);
     // Another prompt may have queued behind it.
     var next = pmQueue.shift();
     if (next) pmShow(next);
@@ -10806,6 +10979,7 @@
   function pmEnded(text) {
     if (!pmCurrent) return;
     pmCurrent.resolved = true;
+    lsGateFromPrompt(null);
     if (pmTimer) clearInterval(pmTimer);
     pmTimer = null;
     pmEl("prompt-countdown").textContent = "";

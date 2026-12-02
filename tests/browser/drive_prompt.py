@@ -156,6 +156,9 @@ def main():
         check("a session Start renders one input per declared field, in order",
               f["n"] == 2 and f["names"] == ["serial", "room"] and f["labels"][0].startswith("Sensor serial")
               and f["labels"][0].endswith("*") and f["label"] == "Start" and f["focus"] == "prompt-field-0", f)
+        d = script("return {docked:document.getElementById('prompt-dialog').classList.contains('prompt-docked'),"
+                   "backdrop:getComputedStyle(document.getElementById('prompt-backdrop')).display}")
+        check("a session Start stays a modal over a backdrop", not d["docked"] and d["backdrop"] != "none", d)
         script("document.getElementById('prompt-confirm').click()")
         m = wait_modal(lambda m: m["resultShown"])
         check("a refused Start keeps the modal open with Core's reason",
@@ -180,6 +183,12 @@ def main():
                    "label:document.getElementById('prompt-confirm').textContent}")
         check("Done shows its text and a Done button, no fields and no Cancel",
               m["confirm"] and not m["cancel"] and f["n"] == 0 and f["label"] == "Done", (m, f))
+        d = script("return {docked:document.getElementById('prompt-dialog').classList.contains('prompt-docked'),"
+                   "backdrop:getComputedStyle(document.getElementById('prompt-backdrop')).display,"
+                   "modal:document.getElementById('prompt-dialog').getAttribute('aria-modal'),"
+                   "focus:document.activeElement&&document.activeElement.id}")
+        check("Done docks in a corner with no backdrop, not modal and not focused",
+              d["docked"] and d["backdrop"] == "none" and d["modal"] == "false" and d["focus"] != "prompt-confirm", d)
         script("document.getElementById('prompt-confirm').click()")
         m = wait_modal(lambda m: not m["open"])
         sent = stub("answers")["answers"][-1]

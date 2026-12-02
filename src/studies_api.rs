@@ -24,9 +24,16 @@ use std::sync::Arc;
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Json, Response};
+use embarch_study_designer::analog::{
+    block_len, decode_block, decode_start_header, verify_blocks, AnalogBlock, HeaderError,
+    BLOCK_MAGIC, BLOCK_PREFIX_BYTES, CRC_BYTES, DEFAULT_SAMPLES_PER_BLOCK, START_HEADER_BYTES,
+    START_MAGIC,
+};
+use embarch_study_designer::Unit;
 use serde::Deserialize;
 use serde_json::{json, Value};
 
+use crate::live_study::{adc_rails, Series};
 use crate::AppState;
 
 /// Rows served in one page of `/rows`. A table this tab renders is read by a
@@ -531,6 +538,178 @@ pub async fn api_stream_head(
 }
 
 #[derive(Debug, Deserialize)]
+pub struct AnalogQuery {
+    channel: Option<u8>,
+}
+
+pub async fn api_stream_analog(
+    State(state): State<AppState>,
+    Path((study_id, name)): Path<(String, String)>,
+    Query(q): Query<AnalogQuery>,
+) -> Response {
+    let bytes = match state.core.get_study_stream(&study_id, &name, true).await {
+        Ok(bytes) => bytes,
+        Err(e) => return (StatusCode::BAD_GATEWAY, format!("{e:#}")).into_response(),
+    };
+    match analog_trace(&name, &bytes, q.channel.unwrap_or(0)) {
+        Ok(trace) => (StatusCode::OK, Json(trace)).into_response(),
+        Err(refusal) => (refusal.status(), refusal.sentence(&name)).into_response(),
+    }
+}
+
+const ANALOG_X_UNIT: &str = "ms since first sample";
+const MS_PER_SECOND: f64 = 1_000.0;
+const CODE_BYTES: usize = std::mem::size_of::<i16>();
+const LAYOUT_SEARCH_STARTS: usize = 8;
+const LAYOUT_SEARCH_ENDS: usize = 8;
+
+#[derive(Debug, Clone, PartialEq)]
+enum AnalogRefusal {
+    NotAnalog,
+    BadHeader(HeaderError),
+    NoSuchChannel { channel: u8, channel_count: u8 },
+}
+
+impl AnalogRefusal {
+    fn status(&self) -> StatusCode {
+        match self {
+            AnalogRefusal::NotAnalog | AnalogRefusal::BadHeader(_) => StatusCode::UNPROCESSABLE_ENTITY,
+            AnalogRefusal::NoSuchChannel { .. } => StatusCode::BAD_REQUEST,
+        }
+    }
+
+    fn sentence(&self, tap: &str) -> String {
+        match self {
+            AnalogRefusal::NotAnalog => {
+                format!("Tap '{tap}' is not an analog capture: its bytes do not begin with an analog start header.")
+            }
+            AnalogRefusal::BadHeader(why) => {
+                format!("Tap '{tap}' begins with an analog start header that fails its check ({why}), so its records cannot be decoded.")
+            }
+            AnalogRefusal::NoSuchChannel { channel, channel_count } => {
+                format!("Tap '{tap}' has {channel_count} analog channel(s), so there is no channel {channel}.")
+            }
+        }
+    }
+}
+
+fn analog_trace(tap: &str, bytes: &[u8], channel: u8) -> Result<Value, AnalogRefusal> {
+    if !bytes.starts_with(&START_MAGIC) {
+        return Err(AnalogRefusal::NotAnalog);
+    }
+    let header = decode_start_header(&bytes[..bytes.len().min(START_HEADER_BYTES)])
+        .map_err(AnalogRefusal::BadHeader)?;
+    let channel_count = header.channel_count;
+    if channel >= channel_count {
+        return Err(AnalogRefusal::NoSuchChannel { channel, channel_count });
+    }
+
+    let records = &bytes[START_HEADER_BYTES..];
+    let found_frames = samples_per_block_of(records, channel_count);
+    let frames = found_frames.unwrap_or(DEFAULT_SAMPLES_PER_BLOCK);
+    let report = verify_blocks(bytes, channel_count, frames);
+    let header_records = u32::from(report.header_ok);
+
+    let mut series = Series::default();
+    series.unit = serde_json::to_value(Unit::Raw).ok().and_then(|v| v.as_str().map(str::to_string));
+    series.rails = rails_for(header.resolution_bits);
+    let ms_per_sample = MS_PER_SECOND / f64::from(header.sample_rate_hz);
+    for block in verified_blocks(records, channel_count, frames) {
+        let codes: Vec<f64> = block
+            .codes()
+            .skip(usize::from(channel))
+            .step_by(usize::from(channel_count))
+            .map(f64::from)
+            .collect();
+        for (frame, code) in codes.iter().enumerate() {
+            let sample_index = u64::from(block.index) + frame as u64;
+            series.push_at(sample_index as f64 * ms_per_sample, *code);
+        }
+        series.note_block(&codes);
+    }
+
+    let mut answer = series.to_json(tap);
+    if let Value::Object(fields) = &mut answer {
+        let records_total = report.records.total - header_records;
+        let records_verified = report.records.verified - header_records;
+        for (key, value) in [
+            ("x_unit", json!(ANALOG_X_UNIT)),
+            ("sample_hz", json!(header.sample_rate_hz)),
+            ("resolution_bits", json!(header.resolution_bits)),
+            ("channel", json!(channel)),
+            ("channel_count", json!(channel_count)),
+            ("samples_per_block", json!(frames)),
+            ("layout_verified", json!(found_frames.is_some())),
+            ("records_total", json!(records_total)),
+            ("records_verified", json!(records_verified)),
+            ("records_skipped", json!(records_total - records_verified)),
+            ("gap_count", json!(report.gap_count)),
+            ("missing_samples", json!(report.missing_samples)),
+            ("input_name", json!(header.input_name.as_str())),
+            ("board", json!(header.board.as_str())),
+            ("image_version", json!(header.image_version.as_str())),
+        ] {
+            fields.insert(key.to_string(), value);
+        }
+    }
+    Ok(answer)
+}
+
+fn rails_for(resolution_bits: u8) -> Option<[f64; 2]> {
+    let bits = u32::from(resolution_bits);
+    (bits <= i16::BITS).then(|| adc_rails(bits))
+}
+
+fn block_magic_offsets(bytes: &[u8], from: usize) -> impl Iterator<Item = usize> + '_ {
+    bytes
+        .get(from..)
+        .unwrap_or_default()
+        .windows(BLOCK_MAGIC.len())
+        .enumerate()
+        .filter(|(_, window)| *window == BLOCK_MAGIC)
+        .map(move |(at, _)| from + at)
+}
+
+fn frames_spanning(span_bytes: usize, channels: u8) -> Option<u16> {
+    let sample_bytes = span_bytes.checked_sub(BLOCK_PREFIX_BYTES + CRC_BYTES)?;
+    let frame_bytes = CODE_BYTES * usize::from(channels);
+    if sample_bytes == 0 || sample_bytes % frame_bytes != 0 {
+        return None;
+    }
+    u16::try_from(sample_bytes / frame_bytes).ok()
+}
+
+fn samples_per_block_of(records: &[u8], channels: u8) -> Option<u16> {
+    block_magic_offsets(records, 0).take(LAYOUT_SEARCH_STARTS).find_map(|start| {
+        block_magic_offsets(records, start + 1)
+            .take(LAYOUT_SEARCH_ENDS)
+            .chain(std::iter::once(records.len()))
+            .filter_map(|end| frames_spanning(end - start, channels))
+            .find(|frames| {
+                block_len(channels, *frames)
+                    .and_then(|len| records.get(start..start + len))
+                    .is_some_and(|span| decode_block(span, channels, *frames).is_ok())
+            })
+    })
+}
+
+fn verified_blocks(records: &[u8], channels: u8, frames: u16) -> Vec<AnalogBlock<'_>> {
+    let Some(len) = block_len(channels, frames) else { return Vec::new() };
+    let mut blocks = Vec::new();
+    let mut pos = 0;
+    while pos < records.len() {
+        match records.get(pos..pos + len).and_then(|span| decode_block(span, channels, frames).ok()) {
+            Some(block) => {
+                blocks.push(block);
+                pos += len;
+            }
+            None => pos = block_magic_offsets(records, pos + 1).next().unwrap_or(records.len()),
+        }
+    }
+    blocks
+}
+
+#[derive(Debug, Deserialize)]
 pub struct DownloadQuery {
     raw: Option<String>,
 }
@@ -849,6 +1028,159 @@ mod tests {
         let table = Table::parse("a,b,c\n1,2,3\n4,5\n");
         assert_eq!(table.rows.len(), 2);
         assert_eq!(table.rows[1], ["4", "5", ""]);
+    }
+
+    use crate::live_study::MAX_SERIES_COLUMNS;
+    use embarch_study_designer::analog::{
+        encode_block, encode_start_header, AnalogReference, EventWord, StartHeader,
+    };
+
+    const FIXTURE_HZ: u32 = 32_000;
+    const FIXTURE_BITS: u8 = 12;
+    const FIXTURE_FRAMES: u16 = 256;
+    const FIXTURE_BLOCKS: u32 = 200;
+    const CLIPPED_BLOCK: u32 = 3;
+    const CORRUPTED_BLOCK: u32 = 5;
+    const MID_CODE: i16 = 2048;
+    const TOP_CODE: i16 = 4095;
+    const CORRUPTED_ONLY_CODE: i16 = -500;
+    const RIPPLE_PERIOD: usize = 32;
+    const RIPPLE_HALF: i16 = 16;
+
+    fn fixture_header(channels: u8, sample_rate_hz: u32) -> Vec<u8> {
+        let header = StartHeader {
+            sample_rate_hz,
+            resolution_bits: FIXTURE_BITS,
+            gain_numerator: 1,
+            gain_denominator: 4,
+            reference: AnalogReference::VddDiv4,
+            channel_count: channels,
+            vdd_mv: 3_300,
+            input_name: heapless::String::try_from("A0").unwrap(),
+            board: heapless::String::try_from("test-board").unwrap(),
+            image_version: heapless::String::try_from("v0").unwrap(),
+        };
+        let mut out = vec![0u8; START_HEADER_BYTES];
+        encode_start_header(&mut out, &header).unwrap();
+        out
+    }
+
+    fn fixture_block(index: u32, codes: &[i16], channels: u8, frames: u16) -> Vec<u8> {
+        let mut out = vec![0u8; block_len(channels, frames).unwrap()];
+        encode_block(&mut out, index, EventWord::new(0, 0, false), codes, channels, frames).unwrap();
+        out
+    }
+
+    fn mono_capture() -> Vec<u8> {
+        let mut capture = fixture_header(1, FIXTURE_HZ);
+        for block in 0..FIXTURE_BLOCKS {
+            let mut codes: Vec<i16> = (0..usize::from(FIXTURE_FRAMES))
+                .map(|frame| MID_CODE + (frame % RIPPLE_PERIOD) as i16 - RIPPLE_HALF)
+                .collect();
+            if block == CLIPPED_BLOCK {
+                codes[10] = 0;
+                codes[20] = TOP_CODE;
+                codes[30] = TOP_CODE;
+            }
+            if block == CORRUPTED_BLOCK {
+                codes[0] = CORRUPTED_ONLY_CODE;
+                codes[1] = TOP_CODE;
+            }
+            let mut bytes = fixture_block(block * u32::from(FIXTURE_FRAMES), &codes, 1, FIXTURE_FRAMES);
+            if block == CORRUPTED_BLOCK {
+                bytes[BLOCK_PREFIX_BYTES + 7] ^= 0x5a;
+            }
+            capture.extend_from_slice(&bytes);
+        }
+        capture
+    }
+
+    fn column_extremes(trace: &Value) -> (f64, f64) {
+        trace["columns"].as_array().unwrap().iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), c| {
+            (lo.min(c[1].as_f64().unwrap()), hi.max(c[2].as_f64().unwrap()))
+        })
+    }
+
+    #[test]
+    fn an_analog_capture_folds_into_min_max_columns_skipping_the_record_that_fails_its_check() {
+        let trace = analog_trace("mic", &mono_capture(), 0).unwrap();
+
+        let verified_blocks = u64::from(FIXTURE_BLOCKS - 1);
+        assert_eq!(trace["tap"], "mic");
+        assert_eq!(trace["total"], verified_blocks * u64::from(FIXTURE_FRAMES));
+        assert_eq!(trace["records_total"], FIXTURE_BLOCKS);
+        assert_eq!(trace["records_verified"], FIXTURE_BLOCKS - 1);
+        assert_eq!(trace["records_skipped"], 1);
+        assert_eq!(trace["gap_count"], 1);
+        assert_eq!(trace["missing_samples"], FIXTURE_FRAMES);
+        assert_eq!(trace["samples_per_block"], FIXTURE_FRAMES);
+        assert_eq!(trace["layout_verified"], true);
+        assert_eq!(trace["sample_hz"], FIXTURE_HZ);
+        assert_eq!(trace["resolution_bits"], FIXTURE_BITS);
+        assert_eq!(trace["x_unit"], ANALOG_X_UNIT);
+        assert_eq!(trace["unit"], "Raw");
+
+        assert!(trace["points"].as_array().unwrap().is_empty());
+        let columns = trace["columns"].as_array().unwrap();
+        assert!(!columns.is_empty() && columns.len() <= MAX_SERIES_COLUMNS);
+        let stride = trace["stride"].as_u64().unwrap();
+        assert_eq!(columns.len() as u64, (verified_blocks * u64::from(FIXTURE_FRAMES)).div_ceil(stride));
+
+        assert_eq!(column_extremes(&trace), (0.0, f64::from(TOP_CODE)));
+        assert_eq!(trace["rails"], json!([0.0, f64::from(TOP_CODE)]));
+        assert_eq!(trace["clipped_blocks"], 1);
+        assert_eq!(trace["clipped_samples"], 3);
+
+        let xs: Vec<f64> = columns.iter().map(|c| c[0].as_f64().unwrap()).collect();
+        assert_eq!(xs[0], 0.0);
+        assert!(xs.windows(2).all(|w| w[0] < w[1]));
+        let ms_per_block = f64::from(FIXTURE_FRAMES) * MS_PER_SECOND / f64::from(FIXTURE_HZ);
+        let skipped_from = f64::from(CORRUPTED_BLOCK) * ms_per_block;
+        let skipped_to = skipped_from + ms_per_block;
+        assert!(!xs.iter().any(|x| (skipped_from..skipped_to).contains(x)));
+        assert!(xs.contains(&skipped_to));
+        assert!(*xs.last().unwrap() < f64::from(FIXTURE_BLOCKS) * ms_per_block);
+    }
+
+    #[test]
+    fn one_channel_of_an_interleaved_capture_is_plotted_against_its_own_sample_times() {
+        const CHANNELS: u8 = 2;
+        const FRAMES: u16 = 4;
+        const BLOCKS: u32 = 3;
+        const HZ: u32 = 2_000;
+        let mut capture = fixture_header(CHANNELS, HZ);
+        for block in 0..BLOCKS {
+            let first = block * u32::from(FRAMES);
+            let codes: Vec<i16> = (0..u32::from(FRAMES))
+                .flat_map(|frame| [100 + (first + frame) as i16, 200 + (first + frame) as i16])
+                .collect();
+            capture.extend_from_slice(&fixture_block(first, &codes, CHANNELS, FRAMES));
+        }
+
+        let trace = analog_trace("pair", &capture, 1).unwrap();
+        assert_eq!(trace["samples_per_block"], FRAMES);
+        assert_eq!(trace["layout_verified"], true);
+        assert_eq!(trace["channel_count"], CHANNELS);
+        let expected: Vec<[f64; 2]> = (0..BLOCKS * u32::from(FRAMES))
+            .map(|i| [f64::from(i) * MS_PER_SECOND / f64::from(HZ), f64::from(200 + i)])
+            .collect();
+        assert_eq!(trace["points"], json!(expected));
+
+        assert_eq!(
+            analog_trace("pair", &capture, CHANNELS),
+            Err(AnalogRefusal::NoSuchChannel { channel: CHANNELS, channel_count: CHANNELS })
+        );
+    }
+
+    #[test]
+    fn bytes_with_no_analog_start_header_are_refused_as_not_analog() {
+        let refusal = analog_trace("gatt", SAMPLES_CSV.as_bytes(), 0).unwrap_err();
+        assert_eq!(refusal, AnalogRefusal::NotAnalog);
+        assert_eq!(refusal.status(), StatusCode::UNPROCESSABLE_ENTITY);
+
+        let mut damaged = mono_capture();
+        damaged[20] ^= 0x01;
+        assert!(matches!(analog_trace("mic", &damaged, 0), Err(AnalogRefusal::BadHeader(_))));
     }
 
     #[test]

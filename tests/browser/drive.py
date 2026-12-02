@@ -74,6 +74,10 @@ def main():
         time.sleep(2.5)
         check("its steps render off disk",
               script("return document.querySelectorAll('#ls-steps-rows tr').length") == 2)
+        check("the steps section starts closed and names its count",
+              script("var d=document.querySelector('details[data-ls-section=\"steps\"]');"
+                     "return !d.open && !d.hidden && document.getElementById('ls-sum-steps').textContent === '2 steps'"))
+        script("document.querySelectorAll('details.ls-section').forEach(function(d){d.open=true})")
         check("a failed step reads as failed, with dev-bench's own reason",
               script("var t=document.querySelector('#ls-steps-rows').innerText;"
                      "return t.indexOf('Fail')>=0 && t.indexOf('ERR_PERMISSION')>=0"))
@@ -89,6 +93,10 @@ def main():
               script("return document.querySelectorAll('[id$=\"-rows\"] tr').length") > 2)
         check("the samples plot draws",
               script("return !!document.querySelector('#ls-data .ls-plot')"))
+        check("a Raw tap's bytes start closed, under a plot area",
+              script("var b=document.querySelector('#ls-data .ls-bytes');"
+                     "return !!b && !b.open && !!b.parentNode.querySelector('[id$=\"-plot\"]')"))
+        script("document.querySelectorAll('#ls-data .ls-bytes').forEach(function(d){d.open=true})")
         check("a Raw tap gets a hex head and no table",
               script("var t=document.querySelector('#ls-data').innerText;"
                      "return t.indexOf('nothing declared to decode them as')>=0"))
@@ -118,6 +126,7 @@ def main():
                      "document.getElementById('ls-status-lagged').innerText.indexOf('7')>=0"))
         check("a chunk that ended mid-line is still shown as partial, live",
               script("return !!document.querySelector('#ls-consoles .ls-console-partial')"))
+        script("document.querySelectorAll('details.ls-section').forEach(function(d){d.open=true})")
         check("a line split across two chunks is assembled, not duplicated",
               script("var t=document.querySelector('#ls-consoles .ls-console').innerText;"
                      "return t.indexOf('uart:~$ half a line')>=0"))

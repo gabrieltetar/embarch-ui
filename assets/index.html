@@ -913,7 +913,15 @@
 
       <section class="tab-panel" data-tab="live-study">
 
-        <!-- 1. Run / open ------------------------------------------------ -->
+        <div class="ls-topbar">
+          <button id="ls-menu-toggle" class="btn" type="button" aria-expanded="false" aria-controls="ls-menu">Studies &#9662;</button>
+          <div id="ls-running" class="ls-running" hidden>
+            <span class="badge badge-warning">live study running</span>
+            <span id="ls-running-name" class="mono"></span>
+            <button id="ls-running-open" class="btn" type="button">Open it</button>
+          </div>
+        </div>
+        <div id="ls-menu" class="ls-menu" hidden>
         <div style="display:grid; grid-template-columns: minmax(280px, 380px) 1fr; gap:16px; margin-bottom:16px;">
           <div class="card">
             <div class="card-title">Run a saved study</div>
@@ -952,6 +960,7 @@
             </div>
           </div>
         </div>
+        </div>
 
         <!-- 1b. The build phase, when this run has one ------------------ -->
         <div class="card" id="ls-build-card" style="display:none; margin-bottom:16px;">
@@ -982,13 +991,18 @@
             <p id="ls-status-reason" class="sd-error" style="display:none;"></p>
             <p id="ls-status-lagged" class="placeholder-note" style="display:none; color:var(--warning);"></p>
             <p id="ls-record-note" class="placeholder-note" style="display:none; color:var(--warning);"></p>
-            <div id="ls-provenance" style="display:none; margin-top:12px;"></div>
-            <div id="ls-streams" style="display:none; margin-top:12px;"></div>
           </div>
 
-          <!-- 3. Steps -------------------------------------------------- -->
-          <div class="card" style="margin-bottom:16px;">
-            <div class="card-title">Steps</div>
+          <div id="ls-data"></div>
+
+          <details class="card ls-section" data-ls-section="details">
+            <summary class="ls-section-head"><span class="ls-section-title">Run details</span><span class="ls-section-sum" id="ls-sum-details"></span></summary>
+            <div id="ls-provenance" style="display:none; margin-top:12px;"></div>
+            <div id="ls-streams" style="display:none; margin-top:12px;"></div>
+          </details>
+
+          <details class="card ls-section" data-ls-section="steps">
+            <summary class="ls-section-head"><span class="ls-section-title">Steps</span><span class="ls-section-sum" id="ls-sum-steps"></span></summary>
             <p id="ls-steps-note" class="placeholder-note" style="margin-top:0;"></p>
             <div class="table-scroll">
               <table class="data-table">
@@ -996,12 +1010,11 @@
                 <tbody id="ls-steps-rows"></tbody>
               </table>
             </div>
-          </div>
+          </details>
 
-          <!-- 4. Event feed --------------------------------------------- -->
-          <div class="card" style="margin-bottom:16px;">
+          <details class="card ls-section" data-ls-section="feed">
+            <summary class="ls-section-head"><span class="ls-section-title">Event feed</span><span class="ls-section-sum" id="ls-sum-feed"></span></summary>
             <div class="sd-toolbar">
-              <div class="card-title" style="margin:0;">Event feed</div>
               <div class="sd-toolbar-actions" id="ls-feed-filters">
                 <div class="chip active-filter" data-feed-kind="all">All</div>
                 <div class="chip" data-feed-kind="step">Steps</div>
@@ -1012,22 +1025,22 @@
             </div>
             <p id="ls-feed-note" class="placeholder-note" style="margin:8px 0;"></p>
             <div id="ls-feed" class="ls-feed"></div>
-          </div>
+          </details>
 
-          <!-- 5. Consoles ----------------------------------------------- -->
-          <div id="ls-consoles"></div>
+          <details class="card ls-section" data-ls-section="console">
+            <summary class="ls-section-head"><span class="ls-section-title">Console</span><span class="ls-section-sum" id="ls-sum-console"></span></summary>
+            <div id="ls-consoles"></div>
+          </details>
 
-          <!-- 6. Time chart ---------------------------------------------- -->
-          <div class="card" style="margin-bottom:16px;">
+          <details class="card ls-section" data-ls-section="time" data-ls-redraw="tc-reload">
+            <summary class="ls-section-head"><span class="ls-section-title">Time &mdash; one axis for everything this study did</span><span class="ls-section-sum" id="ls-sum-time"></span></summary>
             <div class="sd-toolbar">
-              <div class="card-title" style="margin:0;">Time &mdash; one axis for everything this study did</div>
               <div class="sd-toolbar-actions">
                 <button id="tc-fit" class="btn" title="back to the whole run (double-clicking the plot does the same)">Fit</button>
                 <button id="tc-reload" class="btn">Redraw</button>
               </div>
             </div>
             <p id="tc-error" class="sd-error" style="display:none;"></p>
-          </div>
 
           <div id="tc-body" style="display:none;">
             <div class="card" style="margin-bottom:16px;">
@@ -1054,12 +1067,12 @@
 
             <div id="tc-detail" class="card" style="display:none; margin-bottom:16px;"></div>
           </div>
+          </details>
 
-          <!-- 6. Trace --------------------------------------------------- -->
           <input id="trace-study" type="hidden" />
-          <div class="card" style="margin-bottom:16px;">
+          <details class="card ls-section" data-ls-section="trace" data-ls-redraw="trace-load">
+            <summary class="ls-section-head"><span class="ls-section-title">Trace</span><span class="ls-section-sum" id="ls-sum-trace"></span></summary>
             <div class="sd-toolbar">
-              <div class="card-title" style="margin:0;">Trace</div>
               <label class="sd-field" style="min-width:220px;">
                 <span>Tap</span>
                 <select id="trace-tap" class="sd-input mono" disabled><option value="">—</option></select>
@@ -1069,7 +1082,6 @@
               </div>
             </div>
             <p id="trace-error" class="sd-error" style="display:none;"></p>
-          </div>
 
           <div id="trace-refusal" class="card" style="display:none; margin-bottom:16px; border-color:var(--warning);"></div>
 
@@ -1155,9 +1167,7 @@
             </div>
           </div>
           </div>
-
-          <!-- 7. Data --------------------------------------------------- -->
-          <div id="ls-data"></div>
+          </details>
         </div>
       </section>
 

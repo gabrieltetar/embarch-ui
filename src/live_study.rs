@@ -76,7 +76,7 @@ const MAX_SERIES_POINTS: usize = 50_000;
 /// minimum to its maximum, so this is a bound on what the browser draws and
 /// on a snapshot's size, set above the width of a 4K screen: a column is never
 /// wider than a pixel it could not have drawn anyway.
-const MAX_SERIES_COLUMNS: usize = 4_000;
+pub(crate) const MAX_SERIES_COLUMNS: usize = 4_000;
 /// Resolution assumed for the ADC rails of a `Unit::Raw` series. **Assumed,
 /// not read:** the resolution is in the start header of an analog tap's
 /// record, which Core does not forward to the live view, and a tap's source
@@ -245,7 +245,7 @@ impl Console {
 }
 
 /// The ADC rails of a `bits`-bit unsigned converter: code 0 and the top code.
-fn adc_rails(bits: u32) -> [f64; 2] {
+pub(crate) fn adc_rails(bits: u32) -> [f64; 2] {
     [0.0, f64::from((1u32 << bits) - 1)]
 }
 
@@ -277,12 +277,12 @@ impl Column {
 /// decimation kept about one sample in 200 of a 5-minute 32 ksps series and
 /// lost every burst a few milliseconds long.)
 #[derive(Debug, Default)]
-struct Series {
+pub(crate) struct Series {
     /// Raw points, `[arrival ms, value]`. Empty once the series is binned.
     points: Vec<[f64; 2]>,
     /// Min/max columns. Empty until `points` passes the cap.
     columns: Vec<Column>,
-    unit: Option<String>,
+    pub(crate) unit: Option<String>,
     /// Samples folded into each column. 1 while the series is still points.
     per_column: u32,
     /// Every sample this tap has produced.
@@ -300,7 +300,7 @@ struct Series {
     /// frame carries all of them.
     replace: bool,
     /// ADC rails `[low, high]`, for a series of raw codes only.
-    rails: Option<[f64; 2]>,
+    pub(crate) rails: Option<[f64; 2]>,
     /// Blocks (one `SampleBatch` each) with at least one sample at a rail.
     clipped_blocks: u64,
     /// Samples at a rail, over the whole run.
@@ -319,17 +319,21 @@ impl Series {
     /// Takes one sample. Returns the point to append to a browser's copy while
     /// the series is still points; `None` once it is columns.
     fn push(&mut self, rx_utc_ms: u64, value: f64) -> Option<[f64; 2]> {
+        self.push_at(rx_utc_ms as f64, value)
+    }
+
+    pub(crate) fn push_at(&mut self, x: f64, value: f64) -> Option<[f64; 2]> {
         self.total += 1;
         if self.is_binned() {
-            self.push_column(rx_utc_ms as f64, value);
+            self.push_column(x, value);
             return None;
         }
-        self.points.push([rx_utc_ms as f64, value]);
+        self.points.push([x, value]);
         if self.points.len() > MAX_SERIES_POINTS {
             self.bin();
             return None;
         }
-        Some([rx_utc_ms as f64, value])
+        Some([x, value])
     }
 
     fn push_column(&mut self, x: f64, value: f64) {
@@ -387,7 +391,7 @@ impl Series {
 
     /// Counts a block's samples at the rails. Only a series of raw codes has
     /// rails; the unit is what says so.
-    fn note_block(&mut self, values: &[f64]) -> bool {
+    pub(crate) fn note_block(&mut self, values: &[f64]) -> bool {
         let Some([lo, hi]) = self.rails else { return false };
         let at_rail = values.iter().filter(|v| **v <= lo || **v >= hi).count() as u64;
         self.clipped_samples += at_rail;
@@ -408,7 +412,7 @@ impl Series {
         (from, replace, out)
     }
 
-    fn to_json(&self, tap: &str) -> Value {
+    pub(crate) fn to_json(&self, tap: &str) -> Value {
         json!({
             "tap": tap,
             "points": self.points,

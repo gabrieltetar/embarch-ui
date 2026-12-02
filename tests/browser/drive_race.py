@@ -55,7 +55,7 @@ def main():
         return script("return {mode:document.getElementById('ls-status-mode').textContent,id:document.getElementById('ls-status-id').textContent,"
                       "name:document.getElementById('ls-status-name').textContent,"
                       "steps:Array.prototype.map.call(document.querySelectorAll('#ls-steps-rows tr'),"
-                      "function(r){return r.innerText;}).join('|')}")
+                      "function(r){return r.textContent;}).join('|')}")
 
     def click_row(prefix):
         script("var rows=document.querySelectorAll('#ls-studies-rows tr');"
