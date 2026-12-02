@@ -209,7 +209,7 @@ fn load_refusal(slug: &str, e: LoadError) -> Response {
 
 /// A path's slug, or the `400` for one that is not a slug: **a path is never
 /// slugified into another bench's name** (fix round 1).
-pub(super) fn path_slug(slug: &str) -> Result<&str, Box<Response>> {
+pub(crate) fn path_slug(slug: &str) -> Result<&str, Box<Response>> {
     if files::is_slug(slug) {
         Ok(slug)
     } else {

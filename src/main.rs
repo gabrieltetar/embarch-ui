@@ -1907,6 +1907,26 @@ mod tests {
         let _ = std::fs::remove_dir_all(&base_dir);
     }
 
+    #[tokio::test]
+    async fn the_old_delete_refuses_a_path_that_is_not_a_slug_and_removes_a_slug() {
+        let repo = bench_repo("delete-slug");
+        let dir = repo.join("embarch/topologies");
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("bench-a.toml"), "name = \"Bench A\"\n").unwrap();
+        let base = serve_app_with_repo(&repo).await;
+        let http = reqwest::Client::new();
+        for path in ["Bench-A", "bench%20a", "..%2Fbench-a"] {
+            let resp = http.delete(format!("{base}/api/topology/profiles/{path}")).send().await.unwrap();
+            assert_eq!(resp.status(), StatusCode::BAD_REQUEST, "{path}");
+            assert!(resp.text().await.unwrap().contains("is not a bench slug"));
+            assert!(dir.join("bench-a.toml").exists(), "{path} deleted nothing");
+        }
+        let resp = http.delete(format!("{base}/api/topology/profiles/bench-a")).send().await.unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        assert!(!dir.join("bench-a.toml").exists());
+        let _ = std::fs::remove_dir_all(&repo);
+    }
+
     /// Parts: `POST` creates once, `PUT` names the version it read, and a
     /// built-in's id is refused naming the built-in.
     #[tokio::test]

@@ -1560,7 +1560,10 @@ pub async fn api_delete_profile(
         Ok(r) => r,
         Err(resp) => return *resp,
     };
-    let slug = slugify(&slug);
+    let slug = match crate::bench::routes::path_slug(&slug) {
+        Ok(s) => s.to_string(),
+        Err(resp) => return *resp,
+    };
     let path = profile_path(&repo, &slug);
     if !path.exists() {
         return (StatusCode::NOT_FOUND, format!("no saved topology '{slug}'")).into_response();
