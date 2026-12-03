@@ -1652,10 +1652,12 @@ fn ingest(session: &LiveSession, item: FollowItem) -> Option<String> {
             let (from, replace, columns) = series.take_columns();
             let stride = series.per_column();
             let total = series.total;
-            let feed = state.push_feed(
-                "struct_chart",
-                format!("{stream_name}: {field_name} = {value}"),
-            );
+            let feed = series.take_feed_counts(1, Some(core_rx_utc_ms)).map(|(values, _)| {
+                state.push_feed(
+                    "struct_chart",
+                    format!("{stream_name}: {field_name}, {values} value(s), {total} in all"),
+                )
+            });
             Some(frame(
                 "samples",
                 json!({
@@ -2302,6 +2304,43 @@ mod tests {
                 .collect(),
             core_rx_utc_ms: None,
         })
+    }
+
+    const STRUCT_NOTIFIES_PER_SECOND: u64 = 100;
+    const MS_PER_STRUCT_NOTIFY: u64 = MS_PER_SECOND / STRUCT_NOTIFIES_PER_SECOND;
+
+    fn struct_value_at(at_ms: u64) -> FollowItem {
+        FollowItem::Event(StudyEvent::StructChartValue {
+            study_id: "abc".to_string(),
+            stream_id: 0,
+            stream_name: "imu".to_string(),
+            field_name: "ax".to_string(),
+            value: 1.5,
+            core_rx_utc_ms: at_ms,
+        })
+    }
+
+    #[test]
+    fn struct_values_reach_the_feed_once_a_second_and_every_frame_still_carries_its_point() {
+        let session = LiveSession::new("abc".to_string());
+        let values = SECONDS_STREAMED * STRUCT_NOTIFIES_PER_SECOND;
+        let frames: Vec<Value> = (0..values)
+            .map(|i| serde_json::from_str(&ingest(&session, struct_value_at(i * MS_PER_STRUCT_NOTIFY)).unwrap()).unwrap())
+            .collect();
+
+        for (i, f) in frames.iter().enumerate() {
+            assert_eq!(f["kind"], "samples");
+            assert_eq!(f["tap"], "imu");
+            assert_eq!(f["total"], i as u64 + 1);
+            assert_eq!(f["points"], json!([[(i as u64 * MS_PER_STRUCT_NOTIFY) as f64, 1.5]]));
+        }
+
+        let rows = frames.iter().filter(|f| !f["row"].is_null()).count();
+        assert!(rows <= SECONDS_STREAMED as usize + 1, "{rows} feed rows");
+        let state = session.state.lock().unwrap();
+        let struct_rows = state.feed.iter().filter(|r| r.kind == "struct_chart").count();
+        assert_eq!(struct_rows, rows);
+        assert!(struct_rows <= SECONDS_STREAMED as usize + 1);
     }
 
     #[test]
