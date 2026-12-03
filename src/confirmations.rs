@@ -60,7 +60,7 @@ pub async fn api_confirm(State(state): State<crate::AppState>, axum::extract::Js
 
 /// A Core refusal as its own status with its own reason: `400`, `403`, `404`,
 /// `409` and `422` pass through; any other failure is a `502` with the client's text.
-fn refusal(text: &str) -> Response {
+pub fn refusal(text: &str) -> Response {
     for (marker, code) in [
         ("returned 400", StatusCode::BAD_REQUEST),
         ("returned 403", StatusCode::FORBIDDEN),

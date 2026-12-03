@@ -55,6 +55,24 @@
     return wrap;
   }
 
+  function drawLine(el, line) {
+    el.textContent = line ? line.text : "";
+    el.classList.toggle("core-identity-warning", !!(line && line.warning));
+  }
+
+  async function loadLine() {
+    var targets = [document.getElementById("cf-statement-line"), document.getElementById("gc-line")];
+    try {
+      var resp = await fetch("/api/statement");
+      var line = resp.ok ? await resp.json() : { text: "Container statement: not read (" + resp.status + ")", warning: true };
+      targets.forEach(function (t) { drawLine(t, line); });
+      var head = document.getElementById("container-statement");
+      if (head) drawLine(head, line);
+    } catch (e) {
+      targets.forEach(function (t) { drawLine(t, { text: "Container statement: not read", warning: true }); });
+    }
+  }
+
   function setState(text) { stateEl.textContent = text; }
 
   function shown() { return items.filter(function (i) { return i.nonce && !i.done; }); }
@@ -91,6 +109,7 @@
   }
 
   async function load(keepRefusals) {
+    loadLine();
     var refused = {};
     if (keepRefusals) items.forEach(function (i) { if (i.refused) refused[i.hash] = i.refused; });
     setState("Loading...");
@@ -239,6 +258,7 @@
   }
 
   async function loadRun(result) {
+    loadLine();
     var id = gcRun.value.trim();
     if (!id) { gcState.textContent = "Enter a run id."; return; }
     gcState.textContent = "Loading...";
@@ -275,6 +295,81 @@
 
   gcLoad.addEventListener("click", function () { loadRun(null); });
   gcRun.addEventListener("keydown", function (ev) { if (ev.key === "Enter") loadRun(null); });
+
+  var stLoad = document.getElementById("st-load");
+  var stState = document.getElementById("st-state");
+  var stCard = document.getElementById("st-card");
+  var stBusy = false;
+
+  function drawStatement(data, result) {
+    stCard.textContent = "";
+    var c = make("div", "cf-card");
+    var head = make("div", "cf-head");
+    head.appendChild(make("span", "badge", "statement"));
+    head.appendChild(make("span", "cf-name", data.line ? data.line.text : ""));
+    c.appendChild(head);
+    c.appendChild(make("h4", null, "The text you state"));
+    c.appendChild(quoted(data.text));
+    var choice = make("div", "st-choice");
+    var yes = make("input"); yes.type = "radio"; yes.name = "st-answer"; yes.id = "st-yes";
+    var no = make("input"); no.type = "radio"; no.name = "st-answer"; no.id = "st-no";
+    var yesLabel = make("label", null, "Yes, I state it"); yesLabel.htmlFor = "st-yes";
+    var noLabel = make("label", null, "No, clear any statement"); noLabel.htmlFor = "st-no";
+    [yes, yesLabel, no, noLabel].forEach(function (e) { choice.appendChild(e); });
+    c.appendChild(choice);
+    var send = make("button", "btn btn-primary cf-confirm", "Submit");
+    send.type = "button";
+    send.disabled = !data.nonce;
+    c.appendChild(send);
+    if (!data.nonce) c.appendChild(make("div", "cf-err", "Core issued no nonce: this is not the person's token."));
+    if (result) c.appendChild(make("div", result.ok ? "gc-ok" : "cf-err", result.text));
+    send.addEventListener("click", function () {
+      if (!yes.checked && !no.checked) { stState.textContent = "Choose yes or no."; return; }
+      putStatement(data, yes.checked, send);
+    });
+    stCard.appendChild(c);
+  }
+
+  async function loadStatement(result) {
+    stState.textContent = "Loading...";
+    try {
+      var resp = await fetch("/api/statement/card");
+      if (!resp.ok) { stCard.textContent = ""; stState.textContent = "Core refused (" + resp.status + "): " + (await resp.text()); return; }
+      var data = await resp.json();
+      stState.textContent = "";
+      drawStatement(data, result);
+      if (data.line) {
+        drawLine(document.getElementById("cf-statement-line"), data.line);
+        drawLine(document.getElementById("gc-line"), data.line);
+        var head = document.getElementById("container-statement");
+        if (head) drawLine(head, data.line);
+      }
+    } catch (e) {
+      stState.textContent = "Could not read Core: " + (e && e.message ? e.message : String(e));
+    }
+  }
+
+  async function putStatement(data, answer, send) {
+    if (stBusy) return;
+    stBusy = true;
+    send.disabled = true;
+    var result;
+    try {
+      var resp = await fetch("/api/statement", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ agent_in_container: answer, nonce: data.nonce }),
+      });
+      var text = await resp.text();
+      result = resp.ok ? { ok: true, text: "Statement recorded." } : { ok: false, text: "Refused (" + resp.status + "): " + text };
+    } catch (e) {
+      result = { ok: false, text: "The statement was not sent: " + (e && e.message ? e.message : String(e)) };
+    }
+    stBusy = false;
+    await loadStatement(result);
+  }
+
+  stLoad.addEventListener("click", function () { loadStatement(null); });
 
   if (document.querySelector('.tab-panel.active[data-tab="confirm"]')) load(false);
   window.addEventListener("hashchange", function () { if (location.hash.indexOf("#confirm") === 0) load(false); });

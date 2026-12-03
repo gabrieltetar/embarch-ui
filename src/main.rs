@@ -14,6 +14,7 @@ mod atlas;
 mod bench;
 mod config;
 mod confirmations;
+mod statement;
 mod desk;
 mod firmware_build;
 mod live_study;
@@ -416,6 +417,8 @@ fn app(state: AppState) -> Router {
         .route("/api/confirmations", get(confirmations::api_confirmations).post(confirmations::api_confirm))
         .route("/api/test-runs/{run_id}/card", get(confirmations::api_run_card))
         .route("/api/test-runs/{run_id}/go", post(confirmations::api_run_go))
+        .route("/api/statement", get(statement::api_statement).put(statement::api_put_statement))
+        .route("/api/statement/card", get(statement::api_statement_card))
         .route("/api/prompts/events", get(live_study::api_prompt_events))
         .route("/api/studies", get(studies_api::api_studies))
         .route("/api/lease", get(studies_api::api_lease))

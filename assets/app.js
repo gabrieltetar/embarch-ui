@@ -339,6 +339,14 @@
     el.classList.toggle("core-identity-warning", !!id.warning);
   }
 
+  function renderContainerStatement(snapshot) {
+    const el = document.getElementById("container-statement");
+    const line = snapshot.container_statement;
+    if (!el || !line) return;
+    el.textContent = line.text;
+    el.classList.toggle("core-identity-warning", !!line.warning);
+  }
+
   function renderErrorBanner(elId, snapshot) {
     const el = document.getElementById(elId);
     if (!el) return;
@@ -577,6 +585,7 @@
     }
     renderStatusChip(snapshot);
     renderCoreIdentity(snapshot);
+    renderContainerStatement(snapshot);
     renderTopology(snapshot);
     // The bench canvas (bench.js) is a file of its own and glows from the
     // same snapshot; it hears it here rather than opening a second stream.

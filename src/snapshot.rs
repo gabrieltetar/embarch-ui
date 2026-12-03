@@ -52,6 +52,7 @@ pub struct Snapshot {
     /// The one line under the top bar on every tab: which Core this is
     /// (decision 112).
     pub core_identity: CoreIdentity,
+    pub container_statement: crate::statement::ContainerStatement,
 }
 
 /// Which Core answers, as the line every tab shows. The words are built here,
@@ -118,6 +119,7 @@ impl Snapshot {
             serial_ports: Vec::new(),
             serial_ports_error: None,
             core_identity: CoreIdentity::pending(),
+            container_statement: crate::statement::ContainerStatement::pending(),
         }
     }
 }
@@ -134,7 +136,7 @@ impl Snapshot {
 /// reads correctly, while "no signals declared" against a Core that does not
 /// have the endpoint is a false statement about the bench.
 pub async fn poll(core: &CoreClient) -> Snapshot {
-    let (status, enrolled, alerts, dev_bench_port, signals, serial_ports, attestation) = tokio::join!(
+    let (status, enrolled, alerts, dev_bench_port, signals, serial_ports, attestation, container_statement) = tokio::join!(
         core.status(),
         core.list_enrolled(),
         core.alerts(20),
@@ -142,6 +144,7 @@ pub async fn poll(core: &CoreClient) -> Snapshot {
         core.list_signals(),
         core.list_serial_ports(),
         core.attestation(),
+        crate::statement::read_line(core),
     );
 
     let core_reachable = status.is_ok();
@@ -174,6 +177,7 @@ pub async fn poll(core: &CoreClient) -> Snapshot {
         },
         serial_ports: serial_ports.unwrap_or_default(),
         core_identity: CoreIdentity::from_attestation(&attestation, reported_mode.as_deref()),
+        container_statement,
     }
 }
 

@@ -2621,6 +2621,9 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .cf-sec { margin-top: 8px; }
 .cf-sec h4 { margin: 0 0 2px; font-size: 12px; opacity: .8; }
 .cf-err { color: var(--danger, #e5534b); margin-top: 6px; }
+.cf-statement-line { font-size: 12px; margin: 6px 0; color: var(--text-secondary); }
+.cf-statement-line.core-identity-warning { color: var(--danger, #e5534b); font-weight: 600; border: 0; padding: 0; }
+.st-choice { display: flex; gap: 16px; margin: 8px 0; }
 .gc-bar { margin-top: 18px; }
 .gc-run { min-width: 22em; }
 .gc-table { border-collapse: collapse; font-size: 12px; margin: 6px 0; }

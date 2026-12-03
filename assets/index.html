@@ -113,6 +113,7 @@
     <!-- Which Core this UI talks to, on every tab (decision 112); text and
          warning come from the snapshot, filled with textContent only. -->
     <div id="core-identity" class="core-identity" role="status"></div>
+    <div id="container-statement" class="core-identity" role="status"></div>
 
     <div class="content">
       <!-- A link into the page named something its tab does not show
@@ -1182,7 +1183,14 @@
             <button id="cf-reload" class="btn" type="button">Reload</button>
             <button id="cf-all" class="btn btn-primary" type="button" disabled>Confirm all shown</button>
           </div>
+          <div id="cf-statement-line" class="cf-statement-line" role="status"></div>
           <div id="cf-list" class="cf-list"></div>
+          <div class="cf-bar gc-bar">
+            <h3 style="margin:0;">Container statement</h3>
+            <button id="st-load" class="btn" type="button">Load card</button>
+            <span id="st-state" class="atlas-state"></span>
+          </div>
+          <div id="st-card" class="cf-list"></div>
           <!-- The go card (decision 111): Core's own card for a prepared Test run. -->
           <div class="cf-bar gc-bar">
             <h3 style="margin:0;">Go card</h3>
@@ -1190,6 +1198,7 @@
             <button id="gc-load" class="btn" type="button">Load card</button>
             <span id="gc-state" class="atlas-state"></span>
           </div>
+          <div id="gc-line" class="cf-statement-line" role="status"></div>
           <div id="gc-card" class="cf-list"></div>
         </div>
       </section>
