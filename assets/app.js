@@ -458,7 +458,8 @@
 
   function routeCell(sig) {
     if (isDirect(sig)) {
-      return '<span class="badge badge-warning">direct</span>';
+      return '<span class="badge badge-warning">direct</span>' +
+        (sig.baud != null ? ' <span class="mono placeholder-note">' + escapeHtml(String(sig.baud)) + " baud</span>" : "");
     }
     if (sig.route && sig.route.kind === "via-dev-bench") {
       return '<span class="badge badge-success">via dev-bench</span>';
@@ -6158,6 +6159,7 @@
     sigEl("sig-route").value = existing && existing.route ? existing.route.kind : "direct";
     sigEl("sig-rx").value = (existing && existing.route && existing.route.rx_pin) || "";
     sigEl("sig-tx").value = (existing && existing.route && existing.route.tx_pin) || "";
+    sigEl("sig-baud").value = existing && existing.baud != null ? String(existing.baud) : "";
     sigFillPorts(latestSnapshot);
     if (existing && existing.route && existing.route.port_serial) {
       sigSelectCarrier(existing.route.port_serial, existing.route.interface);
@@ -6217,6 +6219,18 @@
       direction: sigEl("sig-direction").value,
       route: route,
     };
+    if (route.kind === "direct") {
+      var baudText = sigEl("sig-baud").value.trim();
+      if (baudText !== "") {
+        var baud = Number(baudText);
+        if (!Number.isInteger(baud) || baud < 1) {
+          result.style.display = "block";
+          result.textContent = "baud is a whole number of bits per second, or blank for Core's default";
+          return;
+        }
+        body.baud = baud;
+      }
+    }
     // One origin, never both: a bench board sends origin_board with an empty
     // origin_role (the field has no serde default on the wire type).
     var originPick = sigEl("sig-origin").value || "dut";

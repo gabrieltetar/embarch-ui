@@ -2248,6 +2248,24 @@ mod tests {
         url
     }
 
+    #[tokio::test]
+    async fn a_direct_signal_declared_with_a_baud_reaches_core_with_it_and_without_one_sends_none() {
+        let stub: Stub = Arc::new(std::sync::Mutex::new(StubCore::default()));
+        let core = serve_stub_core(stub.clone()).await;
+        let base = serve_app_over(&core).await;
+        let http = reqwest::Client::builder().no_proxy().build().unwrap();
+        let route = serde_json::json!({ "kind": "direct", "port_serial": "C1" });
+        let with = serde_json::json!({ "name": "console", "origin_role": "dut", "direction": "bidirectional", "route": route, "baud": 115200 });
+        let without = serde_json::json!({ "name": "outpost", "origin_role": "dut", "direction": "dut-to-host", "route": route });
+        for body in [&with, &without] {
+            let resp = http.post(format!("{base}/api/signals")).json(body).send().await.unwrap();
+            assert_eq!(resp.status(), 200);
+        }
+        let s = stub.lock().unwrap();
+        assert_eq!(s.signals.iter().find(|x| x["name"] == "console").unwrap()["baud"], 115200);
+        assert!(s.signals.iter().find(|x| x["name"] == "outpost").unwrap().get("baud").is_none());
+    }
+
     /// A Core already holding things the PD bench below does not name: a
     /// stale signal, an old instrument, a bench board on another probe, and
     /// the DUT role on a probe the bench does not bind.

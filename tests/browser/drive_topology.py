@@ -809,6 +809,28 @@ try:
           len(sent) == 1 and sent[0]["route"] == {"kind": "direct", "port_serial": "SOME-OTHER"},
           sent)
 
+    before = len(SIGNAL_POSTS)
+    script("document.getElementById('sig-declare').click();")
+    time.sleep(0.5)
+    script("document.getElementById('sig-name').value='console-115200';"
+           "document.getElementById('sig-route').value='direct';"
+           "document.getElementById('sig-route').dispatchEvent(new Event('change'));"
+           "document.getElementById('sig-port').value='SOME-OTHER|';"
+           "document.getElementById('sig-baud').value='115200';")
+    shown = script("return document.getElementById('sig-baud').offsetParent !== null;")
+    script("document.getElementById('sig-route').value='via-dev-bench';"
+           "document.getElementById('sig-route').dispatchEvent(new Event('change'));")
+    hidden = script("return document.getElementById('sig-baud').offsetParent === null;")
+    script("document.getElementById('sig-route').value='direct';"
+           "document.getElementById('sig-route').dispatchEvent(new Event('change'));"
+           "document.getElementById('sig-save').click();")
+    time.sleep(1.2)
+    sent = SIGNAL_POSTS[before:]
+    check("the baud field shows for a direct route only and a filled one is declared",
+          shown and hidden and len(sent) == 1 and sent[0].get("baud") == 115200, (shown, hidden, sent))
+    check("a direct route declared without a baud sends none",
+          "baud" not in declare_on("SOME-OTHER|", "no-baud")[0])
+
     check("no uncaught JS error anywhere in the run",
           script("return window.__errs;") == [], script("return window.__errs;"))
 finally:
