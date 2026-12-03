@@ -417,6 +417,7 @@ fn app(state: AppState) -> Router {
         .route("/api/test-runs/{run_id}/go", post(confirmations::api_run_go))
         .route("/api/prompts/events", get(live_study::api_prompt_events))
         .route("/api/studies", get(studies_api::api_studies))
+        .route("/api/lease", get(studies_api::api_lease))
         .route("/api/studies/{study_id}", get(studies_api::api_study))
         .route(
             "/api/studies/{study_id}/stream/{name}/rows",

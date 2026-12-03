@@ -101,6 +101,15 @@ pub async fn api_studies(State(state): State<AppState>) -> Response {
     }
 }
 
+/// `GET /api/lease` — the bench lease Core holds live, `{"lease": null}` when
+/// none is.
+pub async fn api_lease(State(state): State<AppState>) -> Response {
+    match state.core.lease_show().await {
+        Ok(lease) => (StatusCode::OK, Json(json!({ "lease": lease }))).into_response(),
+        Err(e) => (StatusCode::BAD_GATEWAY, format!("{e:#}")).into_response(),
+    }
+}
+
 /// `GET /api/studies/{id}` — one call for opening a past study.
 ///
 /// Three of Core's routes in one answer, because opening a study needs all

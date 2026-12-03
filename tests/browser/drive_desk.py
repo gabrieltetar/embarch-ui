@@ -1065,6 +1065,40 @@ def main():
                 time.sleep(0.2)
             check("opening a desk proposes its saved bench and touches nothing", banner and
                   js("return !!document.getElementById('desk-bench-review')"))
+            dead = until("var r = document.getElementById('desk-bench-review'); var t = document.getElementById('desk-bench-busy');"
+                         " return r && !r.disabled && t.textContent")
+            check("with Core unreachable the banner says so in a line for the study list and the lease",
+                  bool(dead) and "study list could not be read" in dead and "bench lease could not be read" in dead, dead)
+            js("document.getElementById('desk-bench-later').click(); return true")
+
+            def reopen_banner(answers):
+                desk("POST", "/open", {"desk": "none"}, token)
+                until("return document.getElementById('project-current-path').textContent.indexOf('no desk') === 0")
+                js("var answers = arguments[0]; window.__realFetch = window.__realFetch || window.fetch;"
+                   "window.fetch = function (u) { for (var p in answers) if (new RegExp(p).test(u))"
+                   " return Promise.resolve(new Response(JSON.stringify(answers[p][1]), {status: answers[p][0]}));"
+                   " return window.__realFetch.apply(this, arguments); }; return true", answers)
+                desk("POST", "/open", {"desk": "Bench client"}, token)
+                return until("var r = document.getElementById('desk-bench-review'); var t = document.getElementById('desk-bench-busy');"
+                             " return r && !r.disabled && t.textContent")
+
+            both = reopen_banner({"/api/studies$": [200, {"keep": 10, "studies": [
+                                      {"study_id": "s-old", "study_name": "done one", "status": "completed"},
+                                      {"study_id": "s-run", "study_name": "soak run", "status": "running"}]}],
+                                  "/api/lease$": [200, {"lease": {"holder": "bench-agent", "purpose": "flash",
+                                                                  "started_at": "a", "expires_at": "b", "ttl_s": 60}}]})
+            check("a study Core lists as running is named in the banner, and the lease holder with it",
+                  bool(both) and "soak run" in both and "s-run" in both and "done one" not in both
+                  and "bench-agent" in both, both)
+            none = reopen_banner({"/api/studies$": [200, {"keep": 10, "studies": []}],
+                                  "/api/lease$": [200, {"lease": None}]})
+            check("with no running study and no lease the banner says the bench is free",
+                  bool(none) and "No study is running and no bench lease is held" in none, none)
+            js("if (window.__realFetch) window.fetch = window.__realFetch; return true")
+            desk("POST", "/open", {"desk": "none"}, token)
+            until("return document.getElementById('project-current-path').textContent.indexOf('no desk') === 0")
+            desk("POST", "/open", {"desk": "Bench client"}, token)
+            until("return !!document.getElementById('desk-bench-later')")
             js("document.getElementById('desk-bench-later').click(); return true")
             drive_desk_notes(js, until, settle, reload_view, real_click, type_into, replace_text, token, k["id"], repo, item, today)
 

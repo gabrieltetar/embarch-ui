@@ -5614,25 +5614,57 @@
     if (b) { b.hidden = true; b.innerHTML = ""; }
   }
 
-  // Opening a desk proposes its saved bench; nothing touches hardware until the
-  // user says so, and a running study is named before they do.
+  async function benchBusyLines() {
+    var lines = [];
+    try {
+      var sr = await fetch("/api/studies");
+      if (!sr.ok) throw new Error(sr.status);
+      var sb = await sr.json();
+      (sb.studies || []).filter(function (s) { return s.status === "running"; }).forEach(function (s) {
+        lines.push("A study is running: <b>" + escapeHtml(s.study_name || s.study_id) + "</b> (" + escapeHtml(s.study_id) + ").");
+      });
+    } catch (e) {
+      lines.push("Core's study list could not be read, so a running study would not show here.");
+    }
+    try {
+      var lr = await fetch("/api/lease");
+      if (!lr.ok) throw new Error(lr.status);
+      var lb = await lr.json();
+      if (lb.lease) {
+        lines.push("The bench lease is held by <b>" + escapeHtml(lb.lease.holder) + "</b>" +
+          (lb.lease.purpose ? " for " + escapeHtml(lb.lease.purpose) : "") + ".");
+      } else if (!lines.length) {
+        lines.push("No study is running and no bench lease is held.");
+      }
+    } catch (e) {
+      lines.push("Core's bench lease could not be read, so a holder would not show here.");
+    }
+    return lines;
+  }
+
   function showBenchBanner(desk) {
     var b = document.getElementById("desk-bench-banner");
     if (!b) return;
     b.hidden = false;
     b.innerHTML = "<span>The desk <b>" + escapeHtml(desk.name) + "</b> uses the saved bench <b>" +
       escapeHtml(desk.bench) + "</b>.</span>" +
+      '<span id="desk-bench-busy" class="desk-bench-busy">Checking whether the bench is busy…</span>' +
       '<button class="btn btn-tiny btn-primary" type="button" id="desk-bench-review">Review it on Topology</button>' +
       '<button class="btn btn-tiny" type="button" id="desk-bench-later">Not now</button>';
     document.getElementById("desk-bench-later").addEventListener("click", hideBenchBanner);
-    // **Reviewing the desk's bench opens it on the canvas** (phase 4: making a
-    // bench live replaced the old apply): nothing reaches Core until the
-    // human presses Make live there.
-    document.getElementById("desk-bench-review").addEventListener("click", function () {
+    var review = document.getElementById("desk-bench-review");
+    review.disabled = true;
+    review.addEventListener("click", function () {
       showTab("topology");
       hideBenchBanner();
       const bench = window.embarchBench;
       if (bench && typeof bench.showBench === "function") bench.showBench(desk.bench, "The desk " + desk.name + " uses");
+    });
+    benchBusyLines().then(function (lines) {
+      var busy = document.getElementById("desk-bench-busy");
+      if (!busy || b.hidden) return;
+      busy.innerHTML = lines.join(" ");
+      review.disabled = false;
     });
   }
 
