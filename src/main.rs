@@ -423,6 +423,7 @@ fn app(state: AppState) -> Router {
         .route("/api/studies", get(studies_api::api_studies))
         .route("/api/lease", get(studies_api::api_lease))
         .route("/api/studies/{study_id}", get(studies_api::api_study))
+        .route("/api/studies/{study_id}/discard", post(studies_api::api_study_discard))
         .route(
             "/api/studies/{study_id}/stream/{name}/rows",
             get(studies_api::api_stream_rows),

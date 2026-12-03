@@ -125,6 +125,7 @@ pub async fn api_study(State(state): State<AppState>, Path(study_id): Path<Strin
     let steps = state.core.study_steps(&study_id).await;
     let streams = state.core.study_streams(&study_id).await;
     let status = state.core.get_study_status(&study_id).await;
+    let log = state.core.study_log(&study_id).await;
 
     let (steps_json, steps_note) = match steps {
         Ok(Some(s)) => (
@@ -225,9 +226,18 @@ pub async fn api_study(State(state): State<AppState>, Path(study_id): Path<Strin
             "taps_note": taps_note,
             "job": status_json,
             "provenance": provenance,
+            "log": log.as_ref().ok(),
+            "log_note": log.as_ref().err().map(|e| format!("{e:#}")),
         })),
     )
         .into_response()
+}
+
+pub async fn api_study_discard(State(state): State<AppState>, Path(study_id): Path<String>) -> Response {
+    match state.core.discard_study(&study_id).await {
+        Ok(entry) => (StatusCode::OK, Json(entry)).into_response(),
+        Err(e) => crate::confirmations::refusal(&format!("{e:#}")),
+    }
 }
 
 #[derive(Debug, Deserialize)]
@@ -1201,5 +1211,108 @@ mod tests {
         assert_eq!(table.columns.len(), 5);
         assert!(table.rows.is_empty());
         assert!(table.numeric_columns().is_empty(), "no data means no column is numeric yet");
+    }
+
+    mod discard {
+        use super::*;
+        use axum::routing::{get, post};
+        use std::sync::{Arc, Mutex};
+
+        type Seen = Arc<Mutex<Vec<(String, String)>>>;
+
+        async fn core_stub(seen: Seen, refuse: Option<(StatusCode, &'static str)>, discarded: bool) -> String {
+            fn note(s: &Seen, what: &str, h: &axum::http::HeaderMap) {
+                let auth = h.get("authorization").and_then(|v| v.to_str().ok()).unwrap_or_default().to_string();
+                s.lock().unwrap().push((what.to_string(), auth));
+            }
+            let a = seen.clone();
+            let b = seen.clone();
+            let app = axum::Router::new()
+                .route(
+                    "/study/{id}/discard",
+                    post(move |h: axum::http::HeaderMap| async move {
+                        note(&a, "discard", &h);
+                        match refuse {
+                            Some((code, why)) => (code, why).into_response(),
+                            None => Json(json!({ "type": "discarded", "files_removed": 2 })).into_response(),
+                        }
+                    }),
+                )
+                .route(
+                    "/study/{id}/log",
+                    get(move |h: axum::http::HeaderMap| async move {
+                        note(&b, "log", &h);
+                        let entry = json!({ "entry": { "type": "discarded", "scope": "person", "files_removed": 2, "at_utc_ms": 1700000000000u64 } });
+                        Json(json!({ "run": {}, "published": null, "discarded": if discarded { entry } else { Value::Null }, "length": 1 }))
+                    }),
+                )
+                .fallback(|| async { StatusCode::NOT_FOUND });
+            let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let addr = l.local_addr().unwrap();
+            tokio::spawn(async move { axum::serve(l, app).await.unwrap() });
+            format!("http://{addr}")
+        }
+
+        async fn ui_over(core_url: &str) -> String {
+            let cfg: embarch_core_client::CoreConfig =
+                toml::from_str(&format!("base_url = \"{core_url}\"\nperson_token = \"person-x\"\n")).unwrap();
+            let core = Arc::new(crate::config::core_client(&cfg).unwrap());
+            let state = AppState::headless(core, std::env::temp_dir(), None).await;
+            let app = axum::Router::new()
+                .route("/api/studies/{study_id}", get(api_study))
+                .route("/api/studies/{study_id}/discard", post(api_study_discard))
+                .with_state(state);
+            let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let addr = l.local_addr().unwrap();
+            tokio::spawn(async move { axum::serve(l, app).await.unwrap() });
+            format!("http://{addr}")
+        }
+
+        fn http() -> reqwest::Client {
+            reqwest::Client::builder().no_proxy().build().unwrap()
+        }
+
+        #[tokio::test]
+        async fn a_discard_is_relayed_with_the_person_token() {
+            let seen = Seen::default();
+            let ui = ui_over(&core_stub(seen.clone(), None, false).await).await;
+            let resp = http().post(format!("{ui}/api/studies/s1/discard")).send().await.unwrap();
+            assert_eq!(resp.status(), StatusCode::OK);
+            assert_eq!(resp.json::<Value>().await.unwrap()["files_removed"], 2);
+            let seen = seen.lock().unwrap();
+            assert_eq!(*seen, vec![("discard".to_string(), "Bearer person-x".to_string())]);
+        }
+
+        #[tokio::test]
+        async fn a_refused_discard_comes_back_with_cores_status_and_words() {
+            for (code, why) in [(StatusCode::FORBIDDEN, "refused: the run failed"), (StatusCode::CONFLICT, "study s1 is still running")] {
+                let ui = ui_over(&core_stub(Seen::default(), Some((code, why)), false).await).await;
+                let resp = http().post(format!("{ui}/api/studies/s1/discard")).send().await.unwrap();
+                assert_eq!(resp.status(), code);
+                assert_eq!(resp.text().await.unwrap(), why);
+            }
+        }
+
+        #[tokio::test]
+        async fn the_study_record_carries_the_discard_when_the_log_has_one_and_none_when_it_has_not() {
+            let ui = ui_over(&core_stub(Seen::default(), None, true).await).await;
+            let rec: Value = http().get(format!("{ui}/api/studies/s1")).send().await.unwrap().json().await.unwrap();
+            assert_eq!(rec["log"]["discarded"]["entry"]["scope"], "person");
+            let ui = ui_over(&core_stub(Seen::default(), None, false).await).await;
+            let rec: Value = http().get(format!("{ui}/api/studies/s1")).send().await.unwrap().json().await.unwrap();
+            assert!(rec["log"]["discarded"].is_null());
+            assert!(rec["log"].is_object());
+        }
+
+        #[test]
+        fn the_page_asks_before_it_sends_and_names_what_goes_and_what_stays() {
+            let js = include_str!("../assets/app.js");
+            let at = js.find("async function lsDiscard").expect("lsDiscard");
+            let body = &js[at..];
+            let confirm = body.find("window.confirm").expect("confirm");
+            let send = body.find("/discard").expect("the discard call");
+            assert!(confirm < send, "the confirm comes before the request");
+            assert!(body[..send].contains("run-log entry") && body[..send].contains("hashes"));
+        }
     }
 }

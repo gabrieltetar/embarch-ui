@@ -7073,6 +7073,7 @@
   var lsTaps = [];
   var lsLiveSeries = {};
   var lsRecord = null;
+  var lsDiscarded = false;
   /// The terminal status this tab watched arrive, if it did.
   ///
   /// Load-bearing: `GET /study/{id}` is polled again after a run ends, and a
@@ -7429,6 +7430,7 @@
     };
     lsRecord = null;
     lsTaps = [];
+    lsDiscarded = false;
     try {
       var resp = await fetch("/api/studies/" + encodeURIComponent(studyId));
       var text = await resp.text();
@@ -7485,6 +7487,15 @@
     }
     renderProvenance(lsEl("ls-provenance"), lsRecord.provenance);
     if (lsRecord.taps_note) lsNote("ls-record-note", lsRecord.taps_note);
+
+    lsRenderDiscard(lsRecord);
+    if (lsDiscarded) {
+      lsEl("ls-data").innerHTML = "";
+      lsEl("ls-consoles").innerHTML = "";
+      lsEl("ls-streams").style.display = "none";
+      lsSectionsUpdate();
+      return;
+    }
 
     lsRenderTraceTaps();
     // The Time chart reads the whole study rather than one tap, so it is
@@ -7691,6 +7702,61 @@
       }
     } catch (e) {
       lsNote("ls-cancel-note", "could not reach embarch-core to cancel: " + (e && e.message ? e.message : String(e)));
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function lsDiscardEntry(record) {
+    var d = record && record.log && record.log.discarded;
+    return d ? d.entry || d : null;
+  }
+
+  function lsRenderDiscard(record) {
+    var entry = lsDiscardEntry(record);
+    lsDiscarded = !!entry;
+    var job = record.job || null;
+    var running = job && (job.status === "running" || job.status === "pending");
+    lsEl("ls-discard").style.display = record.log && !entry && !running ? "" : "none";
+    if (entry) {
+      lsNote(
+        "ls-discard-note",
+        "captures discarded" +
+          (entry.scope ? " by the " + entry.scope + "'s token" : "") +
+          (entry.at_utc_ms != null ? " at " + new Date(entry.at_utc_ms).toLocaleString() : "") +
+          (entry.files_removed != null ? " — " + lsPlural(entry.files_removed, "file") + " removed" : "") +
+          ". The run-log entry and the capture hashes remain."
+      );
+    } else {
+      lsNote("ls-discard-note", "");
+    }
+  }
+
+  async function lsDiscard() {
+    var id = lsStudyId;
+    if (!id) return;
+    if (
+      !window.confirm(
+        "Discard the captures of " + id + "?\n\nDeleted: the run's captured streams (its streams/ files).\n" +
+          "Stays: the run-log entry and the capture hashes it recorded.\n\nThis cannot be undone."
+      )
+    )
+      return;
+    var btn = lsEl("ls-discard");
+    btn.disabled = true;
+    lsNote("ls-discard-note", "");
+    try {
+      var resp = await fetch("/api/studies/" + encodeURIComponent(id) + "/discard", { method: "POST" });
+      var text = await resp.text();
+      if (id !== lsStudyId) return;
+      if (!resp.ok) {
+        lsNote("ls-discard-note", text);
+        return;
+      }
+      await lsLoadRecord(id, true);
+      lsLoadStudies();
+    } catch (e) {
+      lsNote("ls-discard-note", String(e));
     } finally {
       btn.disabled = false;
     }
@@ -8370,6 +8436,11 @@
     }).length;
     lsSectionSet("trace", traces > 0, lsPlural(traces, "trace tap"));
     lsSectionSet("time", true, (lsEl("tc-window").textContent || "").trim());
+    if (lsDiscarded) {
+      lsSectionSet("console", false, "");
+      lsSectionSet("trace", false, "");
+      lsSectionSet("time", false, "");
+    }
   }
 
   function lsSectionsInit() {
@@ -8450,6 +8521,7 @@
     lsEl("ls-studies-refresh").addEventListener("click", lsLoadStudies);
     lsEl("ls-run").addEventListener("click", lsRun);
     lsEl("ls-cancel").addEventListener("click", lsCancel);
+    lsEl("ls-discard").addEventListener("click", lsDiscard);
     lsEl("ls-open").addEventListener("click", function () {
       var id = lsEl("ls-open-id").value.trim();
       if (id) lsOpenStudy(id, false);
