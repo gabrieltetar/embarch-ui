@@ -1623,18 +1623,19 @@
       button.disabled = false;
       flash(msg);
     }
-    (function poll() {
-      setTimeout(function () {
-        api("GET", "/linear/signin/" + encodeURIComponent(state)).then(function (r) {
-          if (r.status === "waiting") { poll(); return; }
-          if (r.status !== "ok") { done("Linear / " + label + " did not connect: " + (r.detail || "?")); return; }
-          var input = document.getElementById("desk-conn-label");
-          if (input && input.value.trim() === label) input.value = "";
-          done("Connected linear / " + label + ": " + (r.detail || "ok"));
-          return api("POST", "/sync").then(load);
-        }).catch(function (e) { done(e.message); });
-      }, 2000);
-    })();
+    var stream = new EventSource("/api/desk-signin-events/" + encodeURIComponent(state));
+    stream.addEventListener("signin", function (ev) {
+      stream.close();
+      var r;
+      try { r = JSON.parse(ev.data); } catch (e) { done(e.message); return; }
+      if (r.status !== "ok") { done("Linear / " + label + " did not connect: " + (r.detail || "?")); return; }
+      var input = document.getElementById("desk-conn-label");
+      if (input && input.value.trim() === label) input.value = "";
+      done("Connected linear / " + label + ": " + (r.detail || "ok"));
+      api("POST", "/sync").then(load).catch(function (e) { flash(e.message); });
+    });
+    stream.addEventListener("signin-error", function (ev) { stream.close(); done(ev.data); });
+    stream.onerror = function () { stream.close(); done("The sign-in wait lost its connection to the UI."); };
   }
 
   panel.addEventListener("click", function (ev) {

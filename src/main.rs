@@ -350,6 +350,7 @@ fn app(state: AppState) -> Router {
         .route("/bench.js", get(bench_js))
         .route("/bench-parts.js", get(bench_parts_js))
         .route("/api/desk-events", get(desk::events))
+        .route("/api/desk-signin-events/{state}", get(desk::signin_events))
         .route("/api/desk/{*rest}", axum::routing::any(desk::proxy))
         .merge(tabs::routes())
         .route("/favicon.png", get(favicon_png))

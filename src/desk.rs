@@ -157,6 +157,75 @@ where
     Sse::new(stream).keep_alive(KeepAlive::default())
 }
 
+const SIGNIN_EVERY: Duration = Duration::from_secs(2);
+
+pub(crate) enum SigninAnswer {
+    Waiting,
+    Result(String),
+    NotConnected(String),
+}
+
+async fn fetch_signin(state: String) -> Result<SigninAnswer, String> {
+    let token = desk_token().ok_or("embarch-desk is not set up on this machine — install it and run `embarch-desk service install`")?;
+    let url = desk_url(&format!("linear/signin/{}", urlencoding_state(&state)));
+    let resp = client().get(url).bearer_auth(token).send().await.map_err(|e| {
+        if e.is_connect() {
+            "embarch-desk is not running — `embarch-desk service install` starts it".to_string()
+        } else {
+            format!("embarch-desk: {e}")
+        }
+    })?;
+    let status = resp.status();
+    let body = resp.text().await.map_err(|e| e.to_string())?;
+    if status == StatusCode::NOT_FOUND {
+        return Ok(SigninAnswer::NotConnected("the sign-in expired or was never started".to_string()));
+    }
+    if !status.is_success() {
+        return Err(format!("embarch-desk: HTTP {status}: {body}"));
+    }
+    let waiting = serde_json::from_str::<serde_json::Value>(&body).ok().and_then(|v| v.get("status").and_then(|s| s.as_str()).map(|s| s == "waiting")).unwrap_or(false);
+    Ok(if waiting { SigninAnswer::Waiting } else { SigninAnswer::Result(body) })
+}
+
+fn urlencoding_state(state: &str) -> String {
+    state.bytes().map(|b| if b.is_ascii_alphanumeric() || b"-_.~".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") }).collect()
+}
+
+/// `GET /api/desk-signin-events/{state}`: the wait for one Linear sign-in,
+/// held here so the page runs no timer (decision 6). One `signin` event with
+/// the desk's answer, or one `signin-error` with why there is none, then the
+/// stream ends.
+pub async fn signin_events(method: Method, headers: HeaderMap, Path(state): Path<String>) -> Response {
+    if !same_origin(&method, &headers) {
+        return json_error(StatusCode::FORBIDDEN, "the desk proxy answers only this UI's own page");
+    }
+    pushed_signin(move || fetch_signin(state.clone()), SIGNIN_EVERY).into_response()
+}
+
+pub(crate) fn pushed_signin<F, Fut>(fetch: F, every: Duration) -> Sse<impl Stream<Item = Result<Event, Infallible>>>
+where
+    F: Fn() -> Fut + Send + 'static,
+    Fut: Future<Output = Result<SigninAnswer, String>> + Send + 'static,
+{
+    let stream = futures_util::stream::unfold((fetch, false), move |(fetch, done)| async move {
+        if done {
+            return None;
+        }
+        loop {
+            let ev = match fetch().await {
+                Ok(SigninAnswer::Waiting) => {
+                    tokio::time::sleep(every).await;
+                    continue;
+                }
+                Ok(SigninAnswer::Result(body)) => Event::default().event("signin").data(body),
+                Ok(SigninAnswer::NotConnected(msg)) | Err(msg) => Event::default().event("signin-error").data(msg),
+            };
+            return Some((Ok(ev), (fetch, true)));
+        }
+    });
+    Sse::new(stream).keep_alive(KeepAlive::default())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -233,5 +302,46 @@ mod tests {
         assert_eq!(seen(json).await["content_type"], "application/json");
         let none = forward(url, "tok", Method::POST, None, body).await;
         assert_eq!(seen(none).await["content_type"], serde_json::Value::Null);
+    }
+
+    async fn sse_events(sse: Sse<impl Stream<Item = Result<Event, Infallible>> + Send + 'static>) -> String {
+        let body = axum::body::to_bytes(sse.into_response().into_body(), 1 << 16).await.unwrap();
+        String::from_utf8(body.to_vec()).unwrap()
+    }
+
+    #[tokio::test]
+    async fn a_waiting_sign_in_then_ok_is_one_signin_event() {
+        let calls = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let c = calls.clone();
+        let sse = pushed_signin(
+            move || {
+                let n = c.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                async move {
+                    Ok(if n < 2 { SigninAnswer::Waiting } else { SigninAnswer::Result(r#"{"status":"ok","detail":"acme"}"#.to_string()) })
+                }
+            },
+            Duration::from_millis(1),
+        );
+        let text = sse_events(sse).await;
+        assert_eq!(text.matches("event: signin\n").count(), 1, "{text}");
+        assert!(text.contains(r#"data: {"status":"ok","detail":"acme"}"#), "{text}");
+        assert!(!text.contains("signin-error"));
+        assert_eq!(calls.load(std::sync::atomic::Ordering::SeqCst), 3);
+    }
+
+    #[tokio::test]
+    async fn a_404_or_an_unreachable_desk_is_the_not_connected_result() {
+        let gone = pushed_signin(|| async { Ok(SigninAnswer::NotConnected("expired".to_string())) }, Duration::from_millis(1));
+        let text = sse_events(gone).await;
+        assert!(text.contains("event: signin-error") && text.contains("data: expired"), "{text}");
+        let down = pushed_signin(|| async { Err("embarch-desk is not running".to_string()) }, Duration::from_millis(1));
+        let text = sse_events(down).await;
+        assert!(text.contains("event: signin-error") && text.contains("not running"), "{text}");
+    }
+
+    #[test]
+    fn the_state_is_escaped_into_the_desks_path() {
+        assert_eq!(urlencoding_state("a-b_c.d~e"), "a-b_c.d~e");
+        assert_eq!(urlencoding_state("a/b c"), "a%2Fb%20c");
     }
 }
