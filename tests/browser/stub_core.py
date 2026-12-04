@@ -175,6 +175,8 @@ CAPTURES = {
 # The running study's `rail` capture: short while the run is live, longer once
 # its StatusChanged frame has been sent (ui/085). Reset when the live stream closes.
 RUN_FINISHED = [False]
+RUN_OPENED = threading.Event()
+RUN_OPENED_TIMEOUT_S = 120
 RUN_RAIL_SHORT, RUN_RAIL_FULL = 3, 40
 
 
@@ -290,6 +292,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"status": "completed" if done else "running", "current_step": 0,
                                        "total_steps": 1, "result": None, "reason": None})
                 return self._text("no study job found (Core has restarted since)", 404)
+            if parts[2] == "log" and sid == RUNNING:
+                RUN_OPENED.set()
             if parts[2] == "steps":
                 if sid in STEPS:
                     return self._json(STEPS[sid])
@@ -482,6 +486,8 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(frame({}, None).replace(b"data: {}", b"data: 7").replace(
                 b"\n\n", b"\n\n") if False else b"event: lagged\ndata: 7\n\n")
             self.wfile.flush()
+            if sid == RUNNING:
+                RUN_OPENED.wait(RUN_OPENED_TIMEOUT_S)
             time.sleep(0.3)
             self.wfile.write(frame({"kind": "StepCompleted", "study_id": sid, "step_index": 1,
                                     "result": {"step_name": "hrm-start",
@@ -499,6 +505,7 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             if sid == RUNNING:
                 RUN_FINISHED[0] = False
+                RUN_OPENED.clear()
 
 
 if __name__ == "__main__":
