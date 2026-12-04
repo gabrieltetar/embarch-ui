@@ -26,8 +26,7 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Json, Response};
 use embarch_study_designer::analog::{
     block_len, decode_block, decode_start_header, verify_blocks, AnalogBlock, HeaderError,
-    BLOCK_MAGIC, BLOCK_PREFIX_BYTES, CRC_BYTES, DEFAULT_SAMPLES_PER_BLOCK, START_HEADER_BYTES,
-    START_MAGIC,
+    start_header_len, BLOCK_MAGIC, BLOCK_PREFIX_BYTES, CRC_BYTES, DEFAULT_SAMPLES_PER_BLOCK,
 };
 use embarch_study_designer::Unit;
 use serde::Deserialize;
@@ -613,18 +612,17 @@ impl AnalogRefusal {
 }
 
 fn analog_trace(tap: &str, bytes: &[u8], channel: u8) -> Result<Value, AnalogRefusal> {
-    if !bytes.starts_with(&START_MAGIC) {
+    let Some(header_len) = start_header_len(bytes) else {
         return Err(AnalogRefusal::NotAnalog);
-    }
-    let header = decode_start_header(&bytes[..bytes.len().min(START_HEADER_BYTES)])
-        .map_err(AnalogRefusal::BadHeader)?;
+    };
+    let header = decode_start_header(&bytes[..bytes.len().min(header_len)]).map_err(AnalogRefusal::BadHeader)?;
     let channel_count = header.channel_count;
     if channel >= channel_count {
         return Err(AnalogRefusal::NoSuchChannel { channel, channel_count });
     }
 
-    let records = &bytes[START_HEADER_BYTES..];
-    let found_frames = samples_per_block_of(records, channel_count);
+    let records = &bytes[header_len..];
+    let found_frames = header.samples_per_block.or_else(|| samples_per_block_of(records, channel_count));
     let frames = found_frames.unwrap_or(DEFAULT_SAMPLES_PER_BLOCK);
     let report = verify_blocks(bytes, channel_count, frames);
     let header_records = u32::from(report.header_ok);
@@ -1051,7 +1049,7 @@ mod tests {
 
     use crate::live_study::MAX_SERIES_COLUMNS;
     use embarch_study_designer::analog::{
-        encode_block, encode_start_header, AnalogReference, EventWord, StartHeader,
+        encode_block, encode_start_header, AnalogReference, EventWord, StartHeader, MAX_START_HEADER_BYTES,
     };
 
     const FIXTURE_HZ: u32 = 32_000;
@@ -1067,6 +1065,10 @@ mod tests {
     const RIPPLE_HALF: i16 = 16;
 
     fn fixture_header(channels: u8, sample_rate_hz: u32) -> Vec<u8> {
+        fixture_header_with(channels, sample_rate_hz, None)
+    }
+
+    fn fixture_header_with(channels: u8, sample_rate_hz: u32, samples_per_block: Option<u16>) -> Vec<u8> {
         let header = StartHeader {
             sample_rate_hz,
             resolution_bits: FIXTURE_BITS,
@@ -1078,10 +1080,39 @@ mod tests {
             input_name: heapless::String::try_from("A0").unwrap(),
             board: heapless::String::try_from("test-board").unwrap(),
             image_version: heapless::String::try_from("v0").unwrap(),
+            samples_per_block,
         };
-        let mut out = vec![0u8; START_HEADER_BYTES];
-        encode_start_header(&mut out, &header).unwrap();
+        let mut out = vec![0u8; MAX_START_HEADER_BYTES];
+        let n = encode_start_header(&mut out, &header).unwrap();
+        out.truncate(n);
         out
+    }
+
+    fn capture_with_every_block_damaged(header: Vec<u8>, frames: u16) -> Vec<u8> {
+        let mut capture = header;
+        for block in 0..3 {
+            let codes = vec![MID_CODE; usize::from(frames)];
+            let mut bytes = fixture_block(block * u32::from(frames), &codes, 1, frames);
+            let last = bytes.len() - 1;
+            bytes[last] ^= 1;
+            capture.extend_from_slice(&bytes);
+        }
+        capture
+    }
+
+    #[test]
+    fn an_eah2_capture_takes_its_layout_from_the_header_and_an_eah1_one_infers_it() {
+        const FRAMES: u16 = 4;
+        let eah2 = capture_with_every_block_damaged(fixture_header_with(1, FIXTURE_HZ, Some(FRAMES)), FRAMES);
+        let trace = analog_trace("mic", &eah2, 0).unwrap();
+        assert_eq!(trace["samples_per_block"], FRAMES);
+        assert_eq!(trace["layout_verified"], true);
+        assert_eq!(trace["records_verified"], 0);
+
+        let eah1 = capture_with_every_block_damaged(fixture_header(1, FIXTURE_HZ), FRAMES);
+        let trace = analog_trace("mic", &eah1, 0).unwrap();
+        assert_eq!(trace["samples_per_block"], DEFAULT_SAMPLES_PER_BLOCK);
+        assert_eq!(trace["layout_verified"], false);
     }
 
     fn fixture_block(index: u32, codes: &[i16], channels: u8, frames: u16) -> Vec<u8> {
