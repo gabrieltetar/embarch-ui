@@ -7393,6 +7393,7 @@
     lsLiveSeries = {};
     lsTerminal = null;
     lsRunningOpen = null;
+    lsRecordReadMidRun = false;
     lsEl("ls-body").style.display = "block";
     lsMenuSet(false);
     lsEl("ls-status-id").textContent = studyId;
@@ -7412,6 +7413,7 @@
     if (token !== lsOpenToken) return;
     var job = (lsRecord && lsRecord.job) || null;
     var running = job && (job.status === "running" || job.status === "pending");
+    lsRecordReadMidRun = !!running;
     if (live || running) lsAttach(studyId);
   }
 
@@ -7635,6 +7637,7 @@
     // from the start — the marks are placed against the axis as it stands
     // *now*, which is the only version of it that is true.
     if (frame.time_chart) tcApplyLive(frame.time_chart);
+    if (lsRecordReadMidRun && frame.status && frame.status.finished) lsOnFinished();
   }
 
   function lsIsTerminal(status) {
@@ -7767,6 +7770,7 @@
     // plots re-render from the rendered CSV, the consoles from the captured
     // text, and the trace becomes drawable for the first time.
     var id = lsStudyId;
+    lsRecordReadMidRun = false;
     await lsLoadRecord(id, false);
     lsLoadStudies();
   }
@@ -8406,6 +8410,7 @@
 
   var LS_SECTION_KEY = "embarch-ui.ls-section.";
   var lsRunningOpen = null;
+  var lsRecordReadMidRun = false;
   var lsRunningListed = null;
   var lsRunningPrompted = null;
 

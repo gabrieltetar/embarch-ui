@@ -442,3 +442,5 @@ python3 tests/browser/drive_prompt_bench.py
 ```
 
 The stub's running study (`aa..`) holds its last step and its terminal status until embarch-ui first reads that study's log, which is what opening it in the tab does, and finishes two seconds later (120 s if nothing opens it). embarch-ui follows every running study from its own start, so a run that finished on a timer was over before any script looked, and the post-run checks in `drive_table_refresh.py` and `drive_race.py` never saw it end.
+
+`drive_snapshot_finished.py` (ui/148) delays the browser's own EventSource past the end of the stub's running study, so the first frame is a `snapshot` already `finished`, and checks the record is re-read once. It needs a freshly started UI and stub (the run is held until the UI first reads its `/log`).
