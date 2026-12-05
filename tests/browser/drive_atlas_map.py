@@ -54,6 +54,8 @@ def project(tmp: Path) -> tuple[Path, str, dict]:
     atl.mkdir(parents=True)
     g = json.loads(FIXTURE.read_text())
     g["atlas"], g["commit"] = aid, head
+    next(f for f in g["features"] if f["id"] == "feat:ble-link")["modules"].append(
+        {"id": "code:fw:drivers/gone", "prov": "deterministic", "basis": None, "cite": None, "missing": True})
     pdf = tmp / "doc.pdf"
     drive_atlas.one_page_pdf(pdf)
     for d in g["docs"].values():
@@ -287,6 +289,8 @@ def main() -> int:
         settle()
         st = state()
         check("a link to a feature with a plane lands on that plane", st["sel"] == "feat:ble-link" and st["plane"] == "feat", st)
+        gone = js("return [...document.querySelectorAll('#atlas-inspector .mp-member.missing')].map(e => e.textContent)")
+        check("a feature link whose target the atlas does not hold is shown as missing", len(gone) == 1 and "code:fw:drivers/gone" in gone[0], gone)
         js("location.hash = '#atlas?focus=code:fw:drivers/isense'")
         settle()
         check("a link to a module selects it and marks its feature",

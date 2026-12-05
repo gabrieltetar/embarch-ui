@@ -5,6 +5,8 @@
   var NODE_PLANE = { dt: "bind", req: "prod" };
   var READABLE_PX = 6.2;
   var TP_LABEL_CHAR_PX = 6.3, TP_LABEL_H_PX = 14;
+  var PORT_CHAR_PX = 6.4, GROUP_PURPOSE_MIN_PX = 170;
+  var HEAD_NAME_CHAR_PX = 8.2, HEAD_CHIP_PX = 76, HEAD_LINE_PX = 21;
   var FILL_GAIN = 1.38;
   var FILL_MAX = 0.9;
   var HUB_NET_PINS = 12;
@@ -190,6 +192,10 @@
       if (r.test_points && lt) h += '<span class="mp-chip tp">◉ ' + r.test_points + "</span>";
       return h;
     }
+    function headChips(o) {
+      var r = o.roll || {};
+      return (r.mis ? 1 : 0) + (r.unv ? 1 : 0) + (r.proposed && lensOn.proposed ? 1 : 0) + (r.not_grouped && lensOn["not-grouped"] ? 1 : 0) + (r.test_points && lensOn["test-points"] ? 1 : 0);
+    }
     function countsText(o) {
       var r = o.roll || {}, out = [];
       if (r.groups != null) out.push(r.groups + (r.groups === 1 ? " group" : " groups"));
@@ -238,7 +244,7 @@
       var t = el("text", { "class": "mp-port-lbl", x: at.x, y: at.y, "text-anchor": at.a }, inner);
       t.textContent = name;
       el("title", {}, g).textContent = name + " · " + ((VOC.port_dirs || {})[p.dir] || p.dir) + ((p.to || []).length ? " → " + p.to.map(nameOf).join(", ") : "");
-      ports.push({ inner: inner, t: t, f: f, name: name, shown: name });
+      ports.push({ inner: inner, t: t, f: f, p: p, name: name, shown: name });
     }
 
     function buildTestPoint(parent, n) {
@@ -513,7 +519,9 @@
         l.classList.toggle("one", hh < 46);
         var pur = l.querySelector(".mp-fl-purpose");
         if (pur && tok["l-feature-name"] && w >= 60 && hh >= 16) {
-          var avail = hh - 16 - l.querySelector(".mp-fl-head").offsetHeight, metas = l.querySelectorAll(".mp-fl-meta"), wide = w >= 150;
+          var chips = tok["l-feature-roll"] && hh >= 46 ? headChips(feats[f.id]) : 0;
+          var headPx = chips && HEAD_NAME_CHAR_PX * feats[f.id].name.length + HEAD_CHIP_PX * (chips + (pv(feats[f.id].prov).tag ? 1 : 0)) > w - 22 ? HEAD_LINE_PX * 2 : HEAD_LINE_PX;
+          var avail = hh - 16 - headPx, metas = l.querySelectorAll(".mp-fl-meta"), wide = w >= 150;
           var wantPur = wide && tok["l-feature-purpose"] && avail >= 21, i;
           for (i = 0; i < metas.length; i++) {
             var on = wide && tok[i ? "l-feature-prov" : "l-feature-roll"] && avail >= (wantPur ? 21 : 0) + 19 * (i + 1);
@@ -538,14 +546,14 @@
         var lines = Math.floor((hpx - 14 - (tok["l-group-roll"] ? 18 : 0)) / 16);
         var pur = l.querySelector(".mp-gl-purpose");
         pur.style.webkitLineClamp = Math.max(1, lines);
-        pur.classList.toggle("nofit", lines < 1 || w < 110);
+        pur.classList.toggle("nofit", lines < 1 || w < GROUP_PURPOSE_MIN_PX);
         l.querySelector(".mp-gl-meta").classList.toggle("nofit", hpx < 30 || w < 110);
       });
       var inv = "scale(" + (1 / z).toFixed(5) + ")";
       if (portsDrawn) {
         ports.forEach(function (p) {
           p.inner.setAttribute("transform", inv);
-          var room = Math.floor((p.f.w * z * 0.46 - 12) / 6.4);
+          var room = Math.floor((p.f.w * z * 0.46 - 12) / PORT_CHAR_PX);
           var txt = room >= p.name.length ? p.name : room >= 3 ? p.name.slice(0, room - 1) + "…" : "";
           if (txt !== p.shown) { p.shown = txt; p.t.textContent = txt; }
         });
@@ -553,6 +561,12 @@
       linkEls.forEach(function (le) { le.inner.setAttribute("transform", inv); });
       if (lensOn["test-points"] && tok["d-test-point-dot"]) {
         var placed = [];
+        if (portsDrawn && tok["l-port-net"] && !tok["d-part-symbol"]) {
+          ports.forEach(function (p) {
+            var pw = p.shown.length * PORT_CHAR_PX + 12, px = (p.f.x + p.p.x) * z, py = (p.f.y + p.p.y) * z;
+            placed.push({ x: p.p.side === "r" ? px - pw : p.p.side === "l" ? px : px - pw / 2, y: py - TP_LABEL_H_PX / 2, w: pw, h: TP_LABEL_H_PX });
+          });
+        }
         tpEls.forEach(function (t) {
           var r = { x: t.x * z + 4, y: t.y * z - TP_LABEL_H_PX / 2, w: t.w, h: TP_LABEL_H_PX };
           var free = !(hideUnc && t.g.classList.contains("unc")) && !placed.some(function (q) { return hits(r, q); });

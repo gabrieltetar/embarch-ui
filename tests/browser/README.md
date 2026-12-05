@@ -57,6 +57,8 @@ registry had forgotten had no reachable provenance or per-tap byte counts).
 python3 tests/browser/drive_live.py <a completed study_id with an outpost tap>
 ```
 
+`drive_atlas_map.py` drives the Atlas tab's map of a schema-2 atlas: the invented PL-1 fixture in `tests/fixtures/atlas/pl1/`, on its own project and its own embarch-ui, as `drive_atlas.py` does for the schema-1 layered view. It checks the first screen, the four altitude levels on both drawn planes, the provenance outlines, the why panel, the lenses, the search, the problems walk and every `#atlas?focus=` address.
+
 `drive_time_chart_caps.py` (ui/086) checks that a capped sample strip and a live mark lane opened after the ring dropped marks each show a note, and an uncapped one shows none. It needs `stub_core.py`'s `CAPPED` and `LIVEBIG` studies (opened by id, not listed) and a freshly started UI.
 
 `drive_build.py` is the third: the Study Designer's Build card and the Debug

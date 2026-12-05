@@ -2770,7 +2770,7 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .mp-fl-head .mp-tag, .mp-gl-tab .mp-tag { margin-left: 0; }
 .mp-fl-purpose .mp-tag, .mp-gl-purpose .mp-tag, .mp-purpose .mp-tag { margin: 0 6px 0 0; }
 .lens-proposed .mp-tag { background: color-mix(in oklch, var(--mp-proposed) 16%, transparent); }
-.mp-roll { display: inline-flex; gap: 4px; flex-shrink: 1; align-items: center; max-width: 100%; overflow: hidden; }
+.mp-roll { display: inline-flex; gap: 4px; flex-shrink: 1; align-items: center; max-width: 100%; overflow: hidden; flex-wrap: wrap; max-height: 16px; }
 .mp-chip { font: 650 10.5px/16px var(--font-mono); padding: 0 6px; border-radius: 8px; white-space: nowrap; }
 .mp-chip.mis { background: var(--danger); color: var(--bg-canvas); }
 .mp-chip.unv { background: var(--warning); color: var(--bg-canvas); }
@@ -2784,6 +2784,9 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .mp-fl-meta { font-size: 10.5px; line-height: 15px; color: var(--text-tertiary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; flex-shrink: 0; }
 .mp-on .tk-feature-roll, .mp-on .tk-feature-purpose, .mp-on .tk-feature-prov, .mp-on .tk-group-name, .mp-on .tk-group-roll, .mp-on .tk-group-purpose { display: none; }
 .mp-on.l-feature-roll .tk-feature-roll, .mp-on.l-group-roll .tk-group-roll { display: inline-flex; }
+.mp-gl-tab { overflow: hidden; }
+.mp-gl-tab .mp-name { flex-shrink: 1; min-width: 3ch; }
+.mp-gl-tab .mp-roll, .mp-fl.one .mp-roll { flex-shrink: 1000; min-width: 0; }
 .mp-on.l-feature-roll .mp-fl-meta.tk-feature-roll, .mp-on.l-feature-prov .mp-fl-meta.tk-feature-prov { display: block; }
 .mp-on.l-feature-purpose .tk-feature-purpose, .mp-on.l-group-purpose .tk-group-purpose { display: -webkit-box; }
 .mp-on.l-group-name .mp-gl-tab { display: flex; }
