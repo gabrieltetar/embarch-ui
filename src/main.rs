@@ -84,6 +84,7 @@ const APP_JS: &str = include_str!("../assets/app.js");
 /// The Atlas tab's map, a file of its own: `app.js` is already the shell plus
 /// five tabs, and the map is the one view that is mostly drawing code.
 const ATLAS_JS: &str = include_str!("../assets/atlas.js");
+const ATLAS_MAP_JS: &str = include_str!("../assets/atlas-map.js");
 const DESK_JS: &str = include_str!("../assets/desk.js");
 /// The Confirm tab's card, a file of its own (decision 110).
 const CONFIRM_JS: &str = include_str!("../assets/confirm.js");
@@ -346,6 +347,7 @@ fn app(state: AppState) -> Router {
         .route("/style.css", get(style_css))
         .route("/app.js", get(app_js))
         .route("/atlas.js", get(atlas_js))
+        .route("/atlas-map.js", get(atlas_map_js))
         .route("/desk.js", get(desk_js))
         .route("/confirm.js", get(confirm_js))
         .route("/bench.js", get(bench_js))
@@ -680,6 +682,10 @@ async fn confirm_js(headers: header::HeaderMap) -> Response {
 
 async fn atlas_js(headers: header::HeaderMap) -> Response {
     revalidating_asset(&headers, "text/javascript; charset=utf-8", ATLAS_JS.as_bytes())
+}
+
+async fn atlas_map_js(headers: header::HeaderMap) -> Response {
+    revalidating_asset(&headers, "text/javascript; charset=utf-8", ATLAS_MAP_JS.as_bytes())
 }
 
 async fn bench_js(headers: header::HeaderMap) -> Response {

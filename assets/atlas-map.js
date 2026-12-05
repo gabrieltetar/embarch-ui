@@ -1,0 +1,1500 @@
+(function () {
+  "use strict";
+
+  var STRIP_NAME = { "unassigned": "No feature yet", "not-grouped": "Not grouped" };
+  var NODE_PLANE = { dt: "bind", req: "prod" };
+  var READABLE_PX = 6.2;
+  var TP_LABEL_CHAR_PX = 6.3, TP_LABEL_H_PX = 14;
+  var FILL_GAIN = 1.38;
+  var FILL_MAX = 0.9;
+  var HUB_NET_PINS = 12;
+  var ROLE_CHAR_W = 2.9;
+  var CORE_PER_PLANE = 3;
+  var FIT_PAD_X = 18, FIT_PAD_TOP = 52, FIT_PAD_BOTTOM = 14, FLY_SHIFT_Y = 14;
+  var KEYS = [
+    ["click · Enter", "descend"], ["Esc · Backspace", "ascend"], ["[ ]", "plane down, up"], ["arrows", "next sibling"],
+    ["w", "why panel"], ["n p", "next, previous problem"], ["/", "search"], ["f", "fit"], ["u", "hide unconfirmed"],
+    ["1 2 3", "lenses"], ["shift click", "select, stay"]
+  ];
+
+  function open(H, G) {
+    var svg = H.svg, wrap = H.wrap, ins = H.ins, el = H.el, esc = H.esc, fx = H.fx, clamp = H.clamp, cam = H.cam, view = H.view;
+    var VOC = G.vocab, MAP = G.map, FONT = G.layout.font;
+    var labels = document.getElementById("atlas-labels");
+    var crumbsEl = document.getElementById("atlas-crumbs");
+    var elevEl = document.getElementById("atlas-elev");
+    var coreEl = document.getElementById("atlas-core");
+    var lensEl = document.getElementById("atlas-lens-chips");
+    var levelEl = document.getElementById("atlas-level");
+    var uncBtn = document.getElementById("atlas-hide-unc");
+    var noteEl = document.getElementById("atlas-note");
+    var zoomEl = document.getElementById("atlas-zoom");
+    var inspectorPane = ins;
+
+    var fp = {}, kids = {}, feats = {}, groups = {}, alias = {}, ents = {}, trails = {}, probs = {};
+    MAP.footprints.forEach(function (f) {
+      fp[f.id] = f;
+      var k = f.parent || "";
+      (kids[k] = kids[k] || []).push(f);
+    });
+    G.features.forEach(function (f) { feats[f.id] = f; (f.aliases || []).forEach(function (a) { alias[a] = f.id; }); });
+    G.groups.forEach(function (g) { groups[g.id] = g; (g.aliases || []).forEach(function (a) { alias[a] = g.id; }); });
+    (G.entities || []).forEach(function (e) { ents[e.id] = e; });
+    (G.trails || []).forEach(function (t) { trails[t.id] = t; });
+    (G.problems || []).forEach(function (p) { probs["prob:" + p.id] = p; });
+
+    var planes = G.planes.slice().sort(function (a, b) { return b.order - a.order; });
+    var planeById = {};
+    planes.forEach(function (p) { planeById[p.id] = p; });
+    var drawn = planes.filter(function (p) { return p.drawn; });
+    var plane = drawn.length ? drawn[0].id : planes[0].id;
+    var partPlane = drawn.length ? drawn[drawn.length - 1].id : plane;
+    var layerPlane = {};
+    (VOC.planes || []).forEach(function (p) { (p.layers || []).forEach(function (l) { layerPlane[l] = p.id; }); });
+
+    var levelIx = {};
+    MAP.levels.forEach(function (lv, i) { levelIx[lv.container] = i; });
+
+    var lensOn = {}, lensMarks = {}, tpSet = {};
+    MAP.lenses.forEach(function (l) {
+      lensOn[l.id] = !!l.on;
+      l.marks.forEach(function (a) { (lensMarks[a] = lensMarks[a] || []).push(l.id); });
+      if (l.id === "test-points") l.marks.forEach(function (a) { tpSet[a] = 1; });
+    });
+
+    var ap = {}, partsIn = {}, posSch = (MAP.pos || {})[partPlane] || {};
+    Object.keys(posSch).forEach(function (id) {
+      var p = posSch[id], f = fp[p["in"]], n = H.node(id);
+      if (!f || !n || n.kind !== "part") return;
+      ap[id] = { x: f.x + p.x, y: f.y + p.y, c: f.id };
+      n.px = ap[id].x; n.py = ap[id].y;
+      (partsIn[f.id] = partsIn[f.id] || []).push(id);
+    });
+
+    var drawFps = MAP.footprints.filter(function (f) { return f.kind !== "group"; });
+    var featFps = drawFps.filter(function (f) { return f.kind !== "not-grouped"; });
+    var contFps = MAP.footprints.filter(function (f) { return f.kind === "group" || f.kind === "not-grouped"; });
+    var headH = {};
+    MAP.footprints.forEach(function (f) {
+      var all = f.h, fonly = f.h;
+      (kids[f.id] || []).forEach(function (c) {
+        all = Math.min(all, c.y - f.y);
+        if (c.kind !== "group") fonly = Math.min(fonly, c.y - f.y);
+      });
+      headH[f.id] = { all: all, feat: fonly };
+    });
+
+    var level = 0, focus = { f: null, g: null, p: null }, tok = {};
+    var sel = null, selR = null, selNet = null, selPin = null, selLink = null, focusProb = null;
+    var marks = [], trail = null, hideUnc = false, keysOpen = false, lastZ = -1, lastSig = "", layoutDirty = true;
+    var zMin = 0.02, zMax = 40;
+
+    function pv(p) { return (VOC.prov || {})[p] || { name: p || "", outline: "solid", tag: null, proposed: false }; }
+    function tagHTML(p) { var t = pv(p).tag; return t ? '<span class="mp-tag">' + esc(t) + "</span>" : ""; }
+    function olClass(p) { return " ol-" + pv(p).outline + (pv(p).proposed ? " unc" : ""); }
+    function isTP(n) { return !!tpSet[n.id] || n.sym_kind === "testpoint"; }
+    function lens(id) { return MAP.lenses.filter(function (l) { return l.id === id; })[0]; }
+    function stripName(f) { return (STRIP_NAME[f.kind] || f.kind) + (f.board ? " · " + f.board : ""); }
+    function netName(key) { var n = H.net(key); return n ? n.name : key; }
+    function netKey(addr) { return String(addr).replace(/^net:/, ""); }
+
+    function provLine(p, o) {
+      if (!p) return "";
+      var v = pv(p), s = v.name;
+      if (o && o.confirmed && !v.proposed) s += " " + o.confirmed;
+      if (o && o.origin && o.origin !== p) s += " · first " + pv(o.origin).name + (o.drafted ? " " + o.drafted : "");
+      else if (o && o.drafted && v.proposed) s += " " + o.drafted;
+      if (v.tag) s += " · not confirmed";
+      return s;
+    }
+
+    function resolve(addr) {
+      if (!addr) return null;
+      var n, m, k;
+      if (/^map:/.test(addr)) return fp[addr] ? { kind: "strip", id: addr, o: fp[addr] } : null;
+      if (/^feat:/.test(addr)) { n = feats[addr] || feats[alias[addr]]; return n ? { kind: "feature", id: n.id, o: n } : null; }
+      if (/^grp:/.test(addr)) { n = groups[addr] || groups[alias[addr]]; return n ? { kind: "group", id: n.id, o: n } : null; }
+      if (/^hw:/.test(addr)) { n = H.node(addr); return n && n.kind === "part" ? { kind: "part", id: n.id, o: n } : null; }
+      if (/^(pin|periph|code|ext):/.test(addr)) { n = H.node(addr); return n ? { kind: "node", id: n.id, o: n } : null; }
+      if (/^net:/.test(addr)) { n = H.net(addr.slice(4)); return n ? { kind: "net", id: addr, key: addr.slice(4), o: n } : null; }
+      if (/^pad:/.test(addr)) {
+        m = /^pad:([^:]+):(.+)-([^-]+)$/.exec(addr);
+        n = m && H.node("hw:" + m[1] + ":" + m[2]);
+        if (!n || n.kind !== "part") return null;
+        for (k = 0; k < n.sym.pins.length; k++) {
+          if (String(n.sym.pins[k].n).split(/[\s,]+/).indexOf(m[3]) >= 0) return { kind: "pad", id: addr, part: n.id, k: k, o: n };
+        }
+        return null;
+      }
+      if (/^(dt|req):/.test(addr)) return ents[addr] ? { kind: "entity", id: addr, o: ents[addr] } : null;
+      if (/^prob:/.test(addr)) return probs[addr] ? { kind: "problem", id: addr, o: probs[addr] } : null;
+      if (/^trail:/.test(addr)) return trails[addr] ? { kind: "trail", id: addr, o: trails[addr] } : null;
+      return null;
+    }
+
+    function featChain(id) {
+      var out = [];
+      while (id && fp[id]) { out.unshift(id); id = fp[id].parent; }
+      return out;
+    }
+    function pathOf(r) {
+      if (!r) return [];
+      if (r.kind === "feature" || r.kind === "strip") return featChain(r.id);
+      if (r.kind === "group") return featChain(r.id);
+      if (r.kind === "part" || r.kind === "pad") {
+        var pid = r.kind === "pad" ? r.part : r.id, a = ap[pid];
+        return a ? featChain(a.c).concat([pid]) : [pid];
+      }
+      return [];
+    }
+    function nameOf(id) {
+      if (feats[id]) return feats[id].name;
+      if (groups[id]) return groups[id].name;
+      if (fp[id]) return stripName(fp[id]);
+      var n = H.node(id);
+      if (n) return n.kind === "part" ? n.ref : n.label;
+      if (ents[id]) return ents[id].label;
+      if (probs[id]) return probs[id].id;
+      if (trails[id]) return trails[id].title;
+      if (/^net:/.test(id)) return netName(id.slice(4));
+      var r = resolve(id);
+      if (r && r.kind === "pad") return r.o.ref + "-" + r.o.sym.pins[r.k].n;
+      return id;
+    }
+    function crumbText(id) { return pathOf(resolve(id)).map(nameOf).join(" › "); }
+
+    function planeOf(id) {
+      var m = /^([a-z]+):/.exec(id), pre = m ? m[1] : "";
+      if (pre === "feat") return "feat";
+      if (pre === "grp" || pre === "hw" || pre === "net" || pre === "pad") return partPlane;
+      if (NODE_PLANE[pre]) return NODE_PLANE[pre];
+      var n = H.node(id);
+      return n ? (layerPlane[n.layer] || null) : null;
+    }
+
+    while (labels.firstChild) labels.removeChild(labels.firstChild);
+    var root = el("g", { "class": "mp-root" }, svg);
+    var gLinks = el("g", { "class": "mp-links" }, root);
+    var gFeats = el("g", { "class": "mp-feats" }, root);
+    var gGroups = el("g", { "class": "mp-groups" }, root);
+    var gOver = el("g", { "class": "mp-over" }, root);
+    var pulse = el("circle", { "class": "at-pulse", r: 10 }, gOver);
+    var elOf = {}, lblOf = {}, partsG = {}, shown = {}, ends = {}, ports = [], linkEls = [], billboards = {}, tpEls = [];
+
+    function rollHTML(r) {
+      var h = "", lp = lens("proposed"), lt = lens("test-points"), ln = lens("not-grouped");
+      if (r.mis) h += '<span class="mp-chip mis">✗ ' + r.mis + "</span>";
+      if (r.unv) h += '<span class="mp-chip unv">? ' + r.unv + "</span>";
+      if (r.proposed && lp) h += '<span class="mp-chip prop">' + r.proposed + " " + esc(lp.name.toLowerCase()) + "</span>";
+      if (r.not_grouped && ln) h += '<span class="mp-chip ng">' + r.not_grouped + " " + esc(ln.name.toLowerCase()) + "</span>";
+      if (r.test_points && lt) h += '<span class="mp-chip tp">◉ ' + r.test_points + "</span>";
+      return h;
+    }
+    function countsText(o) {
+      var r = o.roll || {}, out = [];
+      if (r.groups != null) out.push(r.groups + (r.groups === 1 ? " group" : " groups"));
+      if (r.parts != null) out.push(r.parts + (r.parts === 1 ? " part" : " parts"));
+      if (o.modules && o.modules.length) out.push(o.modules.length + (o.modules.length === 1 ? " module" : " modules"));
+      return out.join(" · ");
+    }
+
+    function depthOf(f) { return featChain(f.id).length; }
+    drawFps.slice().sort(function (a, b) { return depthOf(a) - depthOf(b); }).forEach(function (f) {
+      var o = feats[f.id];
+      var flags = o ? "feat k-" + o.kind + (f.parent ? " sub" : "") + olClass(o.prov) + " w-" + o.worst : "strip k-" + f.kind;
+      var g = el("g", { "class": "mp-f " + flags, "data-id": f.id }, gFeats);
+      el("rect", { "class": "mp-f-rect", x: fx(f.x), y: fx(f.y), width: fx(f.w), height: fx(f.h), rx: 9 }, g);
+      elOf[f.id] = g;
+      var l = document.createElement("div");
+      l.className = "mp-fl " + flags;
+      if (o) {
+        l.innerHTML = '<div class="mp-fl-head tk-feature-name">' + (o.kind !== "product" ? '<span class="mp-kick">' + esc(o.kind) + "</span>" : "") +
+          '<span class="mp-name">' + esc(o.name) + "</span>" + tagHTML(o.prov) + '<span class="mp-roll tk-feature-roll">' + rollHTML(o.roll || {}) + "</span></div>" +
+          '<div class="mp-fl-purpose tk-feature-purpose">' + tagHTML(o.prov) + esc(o.purpose || "") + "</div>" +
+          '<div class="mp-fl-meta tk-feature-roll">' + esc(countsText(o)) + '</div><div class="mp-fl-meta tk-feature-prov"><i class="mp-pv ol-' + pv(o.prov).outline + '"></i>' + esc(provLine(o.prov, o)) + "</div>";
+      } else {
+        l.innerHTML = '<div class="mp-fl-head"><span class="mp-name">' + esc(stripName(f)) + "</span></div>";
+      }
+      labels.appendChild(l);
+      lblOf[f.id] = l;
+    });
+
+    function portMark(p) {
+      var ox = p.side === "l" ? -1 : p.side === "r" ? 1 : 0, oy = p.side === "t" ? -1 : p.side === "b" ? 1 : 0;
+      if (p.dir === "in" || p.dir === "out") {
+        var d = p.dir === "out" ? 1 : -1, ux = ox * d, uy = oy * d;
+        return "M" + (5 * ux) + "," + (5 * uy) + "L" + (-4 * ux - 4 * uy) + "," + (-4 * uy + 4 * ux) + "L" + (-4 * ux + 4 * uy) + "," + (-4 * uy - 4 * ux) + "Z";
+      }
+      if (p.dir === "bidir") return "M0,-4.5L4.5,0L0,4.5L-4.5,0Z";
+      return "M-3.5,-3.5h7v7h-7Z";
+    }
+
+    function buildPort(parent, f, p) {
+      var key = netKey(p.net), name = netName(key);
+      var g = el("g", { "class": "mp-port dir-" + p.dir + olClass(p.prov), "data-net": key, transform: "translate(" + fx(f.x + p.x) + "," + fx(f.y + p.y) + ")" }, parent);
+      var inner = el("g", {}, g);
+      el("path", { "class": "mp-port-mark", d: portMark(p) }, inner);
+      var at = p.side === "l" ? { x: 9, y: 3.5, a: "start" } : p.side === "r" ? { x: -9, y: 3.5, a: "end" } : p.side === "t" ? { x: 0, y: 16, a: "middle" } : { x: 0, y: -9, a: "middle" };
+      var t = el("text", { "class": "mp-port-lbl", x: at.x, y: at.y, "text-anchor": at.a }, inner);
+      t.textContent = name;
+      el("title", {}, g).textContent = name + " · " + ((VOC.port_dirs || {})[p.dir] || p.dir) + ((p.to || []).length ? " → " + p.to.map(nameOf).join(", ") : "");
+      ports.push({ inner: inner, t: t, f: f, name: name, shown: name });
+    }
+
+    function buildTestPoint(parent, n) {
+      var a = ap[n.id], p0 = n.sym.pins[0], key = p0 && p0.net;
+      var g = el("g", { "class": "mp-tp" + olClass(n.member_prov), "data-id": n.id, transform: "translate(" + fx(a.x) + "," + fx(a.y) + ")" }, parent);
+      el("circle", { "class": "mp-tp-dot", r: 2.8 }, g);
+      var lg = el("g", { "class": "mp-tp-l" }, g), t = el("text", { "class": "mp-tp-lbl", x: 8, y: 3.5 }, lg);
+      t.textContent = n.ref;
+      var chars = n.ref.length;
+      if (key) {
+        el("tspan", { "class": "net" }, t).textContent = " " + netName(key);
+        chars += 1 + netName(key).length;
+      }
+      el("title", {}, g).textContent = n.ref + (n.role && n.role.text ? " — " + n.role.text : "");
+      elOf[n.id] = g;
+      tpEls.push({ g: g, l: lg, net: key, x: a.x, y: a.y, w: 10 + chars * TP_LABEL_CHAR_PX });
+    }
+
+    contFps.forEach(function (f) {
+      var o = groups[f.id], host;
+      if (o) {
+        host = el("g", { "class": "mp-g" + olClass(o.prov) + " w-" + o.worst, "data-id": o.id }, gGroups);
+        el("rect", { "class": "mp-g-rect", x: fx(f.x), y: fx(f.y), width: fx(f.w), height: fx(f.h), rx: 5 }, host);
+        elOf[o.id] = host;
+      } else {
+        host = el("g", { "class": "mp-g bare", "data-id": f.id }, gGroups);
+      }
+      var tg = el("g", { "class": "mp-tps" }, host);
+      (partsIn[f.id] || []).forEach(function (pid) { var n = H.node(pid); if (isTP(n)) buildTestPoint(tg, n); });
+      partsG[f.id] = { host: host, built: false };
+      if (!o) return;
+      var pg = el("g", { "class": "mp-ports" }, host);
+      (o.ports || []).forEach(function (p) { if (p.x != null && p.y != null) buildPort(pg, f, p); });
+      var l = document.createElement("div");
+      l.className = "mp-gl" + olClass(o.prov) + " w-" + o.worst;
+      l.innerHTML = '<div class="mp-gl-tab tk-group-name"><span class="mp-name">' + esc(o.name) + "</span>" + tagHTML(o.prov) +
+        '<span class="mp-roll tk-group-roll">' + rollHTML(o.roll || {}) + "</span></div>" +
+        '<div class="mp-gl-body"><div class="mp-gl-purpose tk-group-purpose">' + tagHTML(o.prov) + esc(o.purpose || "") + "</div>" +
+        '<div class="mp-gl-meta tk-group-roll">' + esc(countsText(o)) + (o.status !== "confirmed" && o.status !== "proposed" ? " · " + esc((VOC.item_status || {})[o.status] || o.status) : "") + "</div></div>";
+      labels.appendChild(l);
+      lblOf[o.id] = l;
+    });
+
+    function inRect(r, x, y) { return x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h; }
+    function clipMid(l) {
+      var a = fp[l.a], b = fp[l.b], pts = l.pts, len = [0], i, total = 0, N = 80;
+      for (i = 1; i < pts.length; i++) { total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); len.push(total); }
+      function at(t) {
+        var d = t * total;
+        for (var j = 1; j < pts.length; j++) {
+          if (d <= len[j] || j === pts.length - 1) {
+            var seg = len[j] - len[j - 1] || 1, k = (d - len[j - 1]) / seg;
+            return [pts[j - 1][0] + (pts[j][0] - pts[j - 1][0]) * k, pts[j - 1][1] + (pts[j][1] - pts[j - 1][1]) * k];
+          }
+        }
+        return pts[0];
+      }
+      var best = [0, -1], run = null;
+      for (i = 0; i <= N; i++) {
+        var p = at(i / N), free = !(a && inRect(a, p[0], p[1])) && !(b && inRect(b, p[0], p[1]));
+        if (free) { if (run === null) run = i; if (i - run > best[1] - best[0]) best = [run, i]; }
+        else run = null;
+      }
+      return at(best[1] < 0 ? 0.5 : (best[0] + best[1]) / 2 / N);
+    }
+
+    (MAP.links || []).forEach(function (l, i) {
+      var d = "M" + l.pts.map(function (p) { return fx(p[0]) + "," + fx(p[1]); }).join("L");
+      var unc = (feats[l.a] && pv(feats[l.a].prov).proposed) || (feats[l.b] && pv(feats[l.b].prov).proposed);
+      var g = el("g", { "class": "mp-link k-" + l.kind + (unc ? " unc" : ""), "data-link": i }, gLinks);
+      el("path", { "class": "mp-link-hit", d: d }, g);
+      el("path", { "class": "mp-link-line", d: d, "stroke-width": fx(1.4 + Math.min(l.n, 6) * 0.75) }, g);
+      el("title", {}, g).textContent = nameOf(l.a) + " ↔ " + nameOf(l.b) + " · " + l.n + " " + l.kind + " · " + l.nets.map(function (n) { return netName(netKey(n)); }).join(", ");
+      var mid = clipMid(l);
+      var pill = el("g", { "class": "mp-link-pill k-" + l.kind, transform: "translate(" + fx(mid[0]) + "," + fx(mid[1]) + ")" }, gOver);
+      var inner = el("g", {}, pill), txt = l.n + " " + l.kind, w = txt.length * 6.2 + 14;
+      el("rect", { x: fx(-w / 2), y: -9, width: fx(w), height: 18, rx: 9 }, inner);
+      el("text", { "text-anchor": "middle", y: 3.6 }, inner).textContent = txt;
+      linkEls.push({ g: g, pill: pill, inner: inner, l: l });
+    });
+
+    function containerEnds(cid) {
+      if (ends[cid]) return ends[cid];
+      var m = {};
+      (partsIn[cid] || []).forEach(function (pid) {
+        var n = H.node(pid), a = ap[pid];
+        if (isTP(n)) {
+          var p0 = n.sym.pins[0];
+          if (p0 && p0.net) (m[p0.net] = m[p0.net] || []).push({ x: a.x, y: a.y, s: "c", part: pid, k: 0, tp: true });
+          return;
+        }
+        n.sym.pins.forEach(function (p, k) {
+          if (p.net) (m[p.net] = m[p.net] || []).push({ x: a.x + p.x, y: a.y + p.y, s: p.s, part: pid, k: k });
+        });
+      });
+      ends[cid] = m;
+      return m;
+    }
+    function wired(key, e) {
+      var net = H.net(key) || {};
+      return e.length >= 2 && e.length <= HUB_NET_PINS && !net.rail && !net.ground;
+    }
+    function crossings(boxes, x0, y0, x1, y1) {
+      var lx = Math.min(x0, x1), hx = Math.max(x0, x1), ly = Math.min(y0, y1), hy = Math.max(y0, y1), n = 0;
+      boxes.forEach(function (b) { if (lx < b.x1 && hx > b.x0 && ly < b.y1 && hy > b.y0) n++; });
+      return n;
+    }
+    function buildWires(cid, wg) {
+      var m = containerEnds(cid), boxes = [];
+      (partsIn[cid] || []).forEach(function (pid) {
+        var n = H.node(pid), a = ap[pid];
+        if (isTP(n)) return;
+        boxes.push({ x0: a.x - n.sym.w / 2, x1: a.x + n.sym.w / 2, y0: a.y - n.sym.h / 2, y1: a.y + n.sym.h / 2 });
+      });
+      Object.keys(m).forEach(function (key) {
+        var e = m[key];
+        if (!wired(key, e)) return;
+        var inT = [0], out = {}, d = "", i, j;
+        for (i = 1; i < e.length; i++) out[i] = 1;
+        while (inT.length < e.length) {
+          var bi = -1, bj = -1, bd = Infinity;
+          for (i = 0; i < inT.length; i++) {
+            for (j in out) {
+              var dd = Math.abs(e[inT[i]].x - e[j].x) + Math.abs(e[inT[i]].y - e[j].y);
+              if (dd < bd) { bd = dd; bi = inT[i]; bj = +j; }
+            }
+          }
+          var a = e[bj], b = e[bi];
+          var hv = crossings(boxes, a.x, a.y, b.x, a.y) + crossings(boxes, b.x, a.y, b.x, b.y);
+          var vh = crossings(boxes, a.x, a.y, a.x, b.y) + crossings(boxes, a.x, b.y, b.x, b.y);
+          var hFirst = hv === vh ? a.s === "l" || a.s === "r" : hv < vh;
+          d += "M" + fx(a.x) + "," + fx(a.y) + (hFirst ? "H" + fx(b.x) + "V" + fx(b.y) : "V" + fx(b.y) + "H" + fx(b.x));
+          delete out[bj];
+          inT.push(bj);
+        }
+        el("path", { "class": "mp-w" + ((H.net(key) || {}).fw ? " fw" : ""), d: d, "data-net": key }, wg);
+      });
+    }
+
+    function decoratePart(n, g, cid) {
+      var s = n.sym, m = containerEnds(cid), own = groups[cid];
+      if (pv(n.member_prov).proposed) {
+        g.classList.add("unc");
+        if (!own || !pv(own.prov).proposed) {
+          var hw = s.w + 12, hh = s.h + (s.w <= 12 ? 2 * 8 : 0) + 12;
+          el("rect", { "class": "mp-halo ol-" + pv(n.member_prov).outline, x: fx(-hw / 2), y: fx(-hh / 2), width: fx(hw), height: fx(hh), rx: 4 }, g);
+        }
+      }
+      if (n.role && n.role.kind) {
+        var lines = (s.lab && s.lab.t ? s.lab.t : n.label).split("\n").length;
+        var above = s.lab && s.lab.a === "middle", word = (VOC.roles || {})[n.role.kind] || n.role.kind;
+        var lx = s.lab ? s.lab.x : 0, anchor = s.lab ? s.lab.a : "start", box = fp[cid], me = ap[n.id];
+        if (anchor === "start" && box) {
+          var room = box.x + box.w - me.x - lx - 2;
+          (partsIn[cid] || []).forEach(function (other) {
+            var o = ap[other], on = H.node(other);
+            if (other === n.id || o.x <= me.x || Math.abs(o.y - me.y) > on.sym.h / 2 + FONT * 3) return;
+            room = Math.min(room, o.x - on.sym.w / 2 - me.x - lx - 2);
+          });
+          var fit = Math.floor(room / ROLE_CHAR_W);
+          if (fit < word.length) word = fit >= 5 ? word.slice(0, fit - 1) + "…" : "";
+        }
+        var t = el("text", { "class": "mp-role", x: lx, y: fx((s.lab ? s.lab.y : 0) + (above ? -1 : lines) * FONT * 1.2), "text-anchor": anchor }, g.querySelector(".at-near"));
+        t.textContent = word;
+      }
+      if (n.role && n.role.text) el("title", {}, g).textContent = n.ref + " — " + n.role.text;
+      g.querySelectorAll(".at-nl").forEach(function (t2) {
+        var key = t2.getAttribute("data-net"), k = +t2.getAttribute("data-pin"), e = m[key] || [];
+        var first = e.filter(function (x) { return !x.tp; })[0];
+        if (!wired(key, e) || (first && first.part === n.id && first.k === k)) t2.classList.add("nl-key");
+      });
+      if (n.bb) billboards[n.id] = n;
+    }
+
+    function ensureParts(cid) {
+      var c = partsG[cid];
+      if (!c || c.built) return;
+      c.built = true;
+      c.w = el("g", { "class": "mp-wires" }, c.host);
+      c.p = el("g", { "class": "mp-parts" }, c.host);
+      c.host.insertBefore(c.w, c.host.querySelector(".mp-tps"));
+      buildWires(cid, c.w);
+      (partsIn[cid] || []).forEach(function (pid) {
+        var n = H.node(pid);
+        if (isTP(n)) return;
+        var g = H.buildPart(n, c.p);
+        g.setAttribute("transform", "translate(" + fx(ap[pid].x) + "," + fx(ap[pid].y) + ")");
+        decoratePart(n, g, cid);
+        elOf[pid] = g;
+        (lensMarks[pid] || []).forEach(function (l) { g.classList.add("lm-" + l); });
+      });
+      paintSel();
+      paintMarks();
+      lastZ = -1;
+    }
+
+    Object.keys(lensMarks).forEach(function (a) {
+      lensMarks[a].forEach(function (l) {
+        if (elOf[a]) elOf[a].classList.add("lm-" + l);
+        if (lblOf[a]) lblOf[a].classList.add("lm-" + l);
+      });
+    });
+
+    function fillOf(container) { var i = levelIx[container]; return i == null ? Infinity : MAP.levels[i].fill; }
+    function flyFill(container) { return Math.min(FILL_MAX, fillOf(container) * FILL_GAIN); }
+    function ratio(w, h) { return Math.max(w * cam.z / (view.w || 1), h * cam.z / (view.h || 1)); }
+    function rectDist(r, x, y) {
+      var dx = Math.max(r.x - x, 0, x - r.x - r.w), dy = Math.max(r.y - y, 0, y - r.y - r.h);
+      return Math.hypot(dx, dy);
+    }
+    function pickAt(list, x, y) {
+      var best = null, bd = Infinity;
+      list.forEach(function (r) {
+        var d = rectDist(r, x, y);
+        if (d < bd || (d === bd && best && r.w * r.h < best.w * best.h)) { bd = d; best = r; }
+      });
+      return best;
+    }
+    function viewRect() {
+      var w = view.w / cam.z, h = view.h / cam.z;
+      return { x: cam.x - w / 2, y: cam.y - h / 2, w: w, h: h };
+    }
+    function hits(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
+
+    function computeLevel() {
+      var f = pickAt(featFps, cam.x, cam.y), g = pickAt(contFps, cam.x, cam.y), L = 0, p = null, vr = viewRect();
+      if (f) {
+        var top = fp[featChain(f.id)[0]] || f;
+        if (levelIx.feature != null && (ratio(f.w, f.h) >= fillOf("feature") || ratio(top.w, top.h) >= fillOf("feature"))) L = levelIx.feature;
+      }
+      if (g && hits(g, vr) && levelIx.group != null && ratio(g.w, g.h) >= fillOf("group")) {
+        L = levelIx.group;
+        var big = 0, bd = Infinity;
+        (partsIn[g.id] || []).forEach(function (pid) {
+          var n = H.node(pid), a = ap[pid];
+          if (!hits({ x: a.x - n.sym.w / 2, y: a.y - n.sym.h / 2, w: n.sym.w, h: n.sym.h }, vr)) return;
+          big = Math.max(big, ratio(n.sym.w, n.sym.h));
+          var d = Math.hypot(a.x - cam.x, a.y - cam.y);
+          if (d < bd) { bd = d; p = pid; }
+        });
+        if (levelIx.part != null && big >= fillOf("part")) L = levelIx.part;
+        else p = null;
+        if (p && selR && selR.kind === "part" && ap[sel] && ap[sel].c === g.id) p = sel;
+      } else g = L >= 1 ? g : null;
+      focus = { f: f ? f.id : null, g: g ? g.id : null, p: p };
+      return L;
+    }
+
+    function syncClasses() {
+      var lv = MAP.levels[level], pl = (lv.planes || {})[plane] || { draw: [], label: [] };
+      tok = {};
+      pl.draw.forEach(function (t) { tok["d-" + t] = 1; });
+      pl.label.forEach(function (t) { tok["l-" + t] = 1; });
+      var c = ["atlas-map-wrap", "mp-on", "pl-" + plane, "lv-" + level].concat(Object.keys(tok));
+      MAP.lenses.forEach(function (l) { if (lensOn[l.id]) c.push("lens-" + l.id); });
+      if (hideUnc) c.push("hide-unc");
+      if (sel || selNet || selLink != null) c.push("mp-sel");
+      if (FONT * cam.z >= READABLE_PX) c.push("lod-read");
+      wrap.className = c.join(" ");
+      levelEl.textContent = lv.id + " · " + lv.name;
+      layoutDirty = true;
+    }
+
+    function layoutLabels() {
+      var z = cam.z, groupsDrawn = tok["d-group-block"] || tok["d-group-outline"], portsDrawn = tok["d-group-port"];
+      drawFps.forEach(function (f) {
+        var l = lblOf[f.id], w = f.w * z, hh = (groupsDrawn ? headH[f.id].all : headH[f.id].feat) * z;
+        l.style.left = fx(f.x * z) + "px"; l.style.top = fx(f.y * z) + "px";
+        l.style.width = fx(w) + "px"; l.style.height = fx(hh) + "px";
+        l.classList.toggle("xs", w < 60 || hh < 16);
+        l.classList.toggle("sm", w < 150 || hh < 30);
+        l.classList.toggle("one", hh < 46);
+        var pur = l.querySelector(".mp-fl-purpose");
+        if (pur && tok["l-feature-name"] && w >= 60 && hh >= 16) {
+          var avail = hh - 16 - l.querySelector(".mp-fl-head").offsetHeight, metas = l.querySelectorAll(".mp-fl-meta"), wide = w >= 150;
+          var wantPur = wide && tok["l-feature-purpose"] && avail >= 21, i;
+          for (i = 0; i < metas.length; i++) {
+            var on = wide && tok[i ? "l-feature-prov" : "l-feature-roll"] && avail >= (wantPur ? 21 : 0) + 19 * (i + 1);
+            metas[i].classList.toggle("nofit", !on);
+            if (on) avail -= 19;
+          }
+          var lines = Math.floor((avail - 4) / 17);
+          pur.style.webkitLineClamp = Math.max(1, lines);
+          pur.classList.toggle("nofit", lines < 1 || !wide);
+        }
+      });
+      contFps.forEach(function (f) {
+        var l = lblOf[f.id], o = groups[f.id];
+        if (!l || !o) return;
+        var w = f.w * z, bodyH = f.h;
+        if (portsDrawn) (o.ports || []).forEach(function (p) { if (p.y != null && p.y > 8) bodyH = Math.min(bodyH, p.y); });
+        var hpx = bodyH * z - (portsDrawn && bodyH < f.h ? 20 : 12);
+        l.style.left = fx(f.x * z) + "px"; l.style.top = fx(f.y * z) + "px"; l.style.width = fx(w) + "px";
+        l.classList.toggle("xs", w < 50);
+        var body = l.querySelector(".mp-gl-body");
+        body.style.height = fx(Math.max(0, hpx)) + "px";
+        var lines = Math.floor((hpx - 14 - (tok["l-group-roll"] ? 18 : 0)) / 16);
+        var pur = l.querySelector(".mp-gl-purpose");
+        pur.style.webkitLineClamp = Math.max(1, lines);
+        pur.classList.toggle("nofit", lines < 1 || w < 110);
+        l.querySelector(".mp-gl-meta").classList.toggle("nofit", hpx < 30 || w < 110);
+      });
+      var inv = "scale(" + (1 / z).toFixed(5) + ")";
+      if (portsDrawn) {
+        ports.forEach(function (p) {
+          p.inner.setAttribute("transform", inv);
+          var room = Math.floor((p.f.w * z * 0.46 - 12) / 6.4);
+          var txt = room >= p.name.length ? p.name : room >= 3 ? p.name.slice(0, room - 1) + "…" : "";
+          if (txt !== p.shown) { p.shown = txt; p.t.textContent = txt; }
+        });
+      }
+      linkEls.forEach(function (le) { le.inner.setAttribute("transform", inv); });
+      if (lensOn["test-points"] && tok["d-test-point-dot"]) {
+        var placed = [];
+        tpEls.forEach(function (t) {
+          var r = { x: t.x * z + 4, y: t.y * z - TP_LABEL_H_PX / 2, w: t.w, h: TP_LABEL_H_PX };
+          var free = !(hideUnc && t.g.classList.contains("unc")) && !placed.some(function (q) { return hits(r, q); });
+          t.l.style.display = free ? "" : "none";
+          if (!free) return;
+          placed.push(r);
+          t.l.setAttribute("transform", inv);
+        });
+      }
+      Object.keys(billboards).forEach(function (id) {
+        var n = billboards[id], show = n.sym.w * z >= 20;
+        n.bb.style.display = show ? "" : "none";
+        if (show) n.bb.setAttribute("transform", "translate(0," + fx(-n.sym.h / 2 - 4) + ") " + inv);
+      });
+      pulse.setAttribute("r", fx(12 / z));
+      zoomEl.textContent = (z * 100 < 10 ? (z * 100).toFixed(1) : Math.round(z * 100)) + "%";
+    }
+
+    function cull() {
+      var want = !!tok["d-part-symbol"], vr = viewRect();
+      contFps.forEach(function (f) {
+        var c = partsG[f.id], vis = want && hits(f, vr);
+        if (vis) ensureParts(f.id);
+        if (c.built && shown[f.id] !== vis) {
+          shown[f.id] = vis;
+          c.p.style.display = vis ? "" : "none";
+          c.w.style.display = vis ? "" : "none";
+        }
+      });
+    }
+
+    function render() {
+      var z = cam.z;
+      root.setAttribute("transform", "translate(" + fx(view.w / 2) + "," + fx(view.h / 2) + ") scale(" + z.toFixed(5) + ") translate(" + fx(-cam.x) + "," + fx(-cam.y) + ")");
+      labels.style.transform = "translate(" + fx(view.w / 2 - cam.x * z) + "px," + fx(view.h / 2 - cam.y * z) + "px)";
+      var L = computeLevel(), readable = FONT * z >= READABLE_PX;
+      if (L !== level || readable !== wrap.classList.contains("lod-read")) { level = L; syncClasses(); }
+      cull();
+      if (z !== lastZ || layoutDirty) { lastZ = z; layoutDirty = false; layoutLabels(); }
+      drawCrumbs();
+    }
+
+    function fit(now) {
+      var z = Math.min((view.w - FIT_PAD_X * 2) / MAP.w, (view.h - FIT_PAD_TOP - FIT_PAD_BOTTOM) / MAP.h);
+      if (!(z > 0)) z = 0.3;
+      zMin = z * 0.6;
+      H.zoomRange(zMin, zMax);
+      var cy = MAP.h / 2 + (FIT_PAD_BOTTOM - FIT_PAD_TOP) / 2 / z;
+      if (now) { cam.x = MAP.w / 2; cam.y = cy; cam.z = z; render(); }
+      else H.animateCam(MAP.w / 2, cy, z, 380);
+    }
+    function flyRect(r, fill) {
+      var z = clamp(Math.min(fill / Math.max(r.w / view.w, r.h / view.h), (view.h - FIT_PAD_TOP * 2) / r.h), zMin, zMax);
+      H.animateCam(r.x + r.w / 2, r.y + r.h / 2 - FLY_SHIFT_Y / z, z, 420);
+    }
+    function flyTo(id) {
+      var r = resolve(id);
+      if (!r) return;
+      if (r.kind === "feature" || r.kind === "strip") flyRect(fp[r.id], r.o.kind === "not-grouped" ? flyFill("group") : flyFill("feature"));
+      else if (r.kind === "group") flyRect(fp[r.id], flyFill("group"));
+      else if (r.kind === "part" || r.kind === "pad") {
+        var pid = r.kind === "pad" ? r.part : r.id, a = ap[pid], n = r.o;
+        if (!a) return;
+        H.animateCam(a.x, a.y, clamp(flyFill("part") / Math.max(n.sym.w / view.w, n.sym.h / view.h), zMin, zMax), 420);
+      }
+    }
+    function bbox(list) {
+      var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      list.forEach(function (f) { x0 = Math.min(x0, f.x); y0 = Math.min(y0, f.y); x1 = Math.max(x1, f.x + f.w); y1 = Math.max(y1, f.y + f.h); });
+      return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+    }
+
+    function setPlane(id) {
+      if (!planeById[id] || !planeById[id].drawn || id === plane) return;
+      plane = id;
+      syncClasses();
+      drawElev();
+      lastSig = "";
+      H.schedule();
+    }
+    function planeStep(d) {
+      var ix = drawn.map(function (p) { return p.id; }).indexOf(plane) - d;
+      if (ix >= 0 && ix < drawn.length) setPlane(drawn[ix].id);
+    }
+    function drawsParts(pid) {
+      return MAP.levels.some(function (lv) { return ((lv.planes || {})[pid] || { draw: [] }).draw.indexOf("part-symbol") >= 0; });
+    }
+
+    function related(r) {
+      var out = {};
+      function add(id) { if (fp[id]) out[id] = 1; }
+      if (!r) return [];
+      if (r.kind === "node") {
+        (r.o.features || []).forEach(function (f) { add(f.id); });
+        if (r.o.net && H.net(r.o.net)) (H.net(r.o.net).groups || []).forEach(add);
+        G.features.forEach(function (f) { if ((f.externals || []).some(function (x) { return x.id === r.id; })) add(f.id); });
+      } else if (r.kind === "entity") (r.o.features || []).forEach(add);
+      else if (r.kind === "net") (r.o.groups || []).forEach(add);
+      return Object.keys(out);
+    }
+
+    function paintSel() {
+      root.querySelectorAll(".sel, .core, .on, .net-on").forEach(function (x) { x.classList.remove("sel", "core", "on", "net-on"); });
+      labels.querySelectorAll(".sel, .core, .on").forEach(function (x) { x.classList.remove("sel", "core", "on"); });
+      linkEls.forEach(function (le) { le.pill.classList.remove("on"); });
+      function cls(id, c) {
+        if (elOf[id]) elOf[id].classList.add(c);
+        if (lblOf[id]) lblOf[id].classList.add(c);
+      }
+      if (selNet) {
+        root.querySelectorAll('[data-net="' + CSS.escape(selNet) + '"]').forEach(function (x) { x.classList.add("net-on"); });
+        ((H.net(selNet) || {}).groups || []).forEach(function (g) { cls(g, "on"); });
+        tpEls.forEach(function (t) { if (t.net === selNet) t.g.classList.add("on"); });
+      }
+      if (selLink != null && linkEls[selLink]) {
+        var le = linkEls[selLink];
+        le.g.classList.add("sel"); le.pill.classList.add("on");
+        cls(le.l.a, "on"); cls(le.l.b, "on");
+      }
+      if (!selR) return;
+      var path = pathOf(selR), last = path[path.length - 1];
+      path.forEach(function (id) { cls(id, id === last ? "sel" : "core"); });
+      related(selR).forEach(function (id) { cls(id, "on"); });
+      if (selR.kind === "feature") {
+        linkEls.forEach(function (le2) {
+          if (le2.l.a !== sel && le2.l.b !== sel) return;
+          le2.g.classList.add("on"); le2.pill.classList.add("on");
+        });
+      }
+      if ((selR.kind === "part" || selR.kind === "pad") && !selNet) {
+        selR.o.sym.pins.forEach(function (p) {
+          var net = p.net && H.net(p.net);
+          if (!net || net.rail || net.ground) return;
+          root.querySelectorAll('.mp-w[data-net="' + CSS.escape(p.net) + '"], .mp-port[data-net="' + CSS.escape(p.net) + '"]').forEach(function (x) { x.classList.add("on"); });
+        });
+      }
+    }
+    function paintMarks() {
+      root.querySelectorAll(".mark").forEach(function (x) { x.classList.remove("mark"); });
+      labels.querySelectorAll(".mark").forEach(function (x) { x.classList.remove("mark"); });
+      marks.forEach(function (id) {
+        if (elOf[id]) elOf[id].classList.add("mark");
+        if (lblOf[id]) lblOf[id].classList.add("mark");
+      });
+    }
+
+    function afterSelect() {
+      paintSel();
+      syncClasses();
+      inspect(focusProb);
+      drawCore();
+      drawElev();
+      lastSig = "";
+      H.schedule();
+    }
+    function select(addr) {
+      var r = resolve(addr);
+      if (r && r.kind === "pad") { selectNet(r.o.sym.pins[r.k].net, r.part, r.k); return; }
+      if (r && r.kind === "net") { selectNet(r.key); return; }
+      sel = r ? r.id : null; selR = r; selNet = null; selPin = null; selLink = null; focusProb = null;
+      afterSelect();
+    }
+    function selectNet(key, partId, pinIx) {
+      if (!H.net(key)) return;
+      selNet = key; selPin = pinIx == null ? null : pinIx; selLink = null; focusProb = null;
+      selR = partId ? resolve(partId) : null; sel = selR ? selR.id : null;
+      afterSelect();
+    }
+    function selectLink(i) {
+      sel = null; selR = null; selNet = null; selLink = i; focusProb = null;
+      afterSelect();
+    }
+
+    function pulseAt(id, unv) {
+      var a = ap[id];
+      if (!a) return;
+      pulse.setAttribute("cx", fx(a.x)); pulse.setAttribute("cy", fx(a.y));
+      pulse.classList.remove("go");
+      void pulse.getBBox();
+      pulse.classList.toggle("unv", !!unv);
+      pulse.classList.add("go");
+    }
+
+    function go(addr, opts) {
+      opts = opts || {};
+      var r = resolve(addr);
+      if (!r) return false;
+      if (r.kind === "problem") { H.gotoProblem(G.problems.indexOf(r.o)); return true; }
+      if (r.kind === "trail") { showTrail(r.o); return true; }
+      if (r.kind === "net") {
+        if (!drawsParts(plane)) setPlane(partPlane);
+        selectNet(r.key);
+        var gs = (r.o.groups || []).map(function (g) { return fp[g]; }).filter(Boolean);
+        if (r.o.group && fp[r.o.group]) flyRect(fp[r.o.group], flyFill("group"));
+        else if (gs.length && gs.length <= 4) flyRect(bbox(gs), flyFill("feature"));
+        return true;
+      }
+      if (r.kind === "pad") {
+        setPlane(partPlane);
+        selectNet(r.o.sym.pins[r.k].net, r.part, r.k);
+        flyTo(r.id);
+        return true;
+      }
+      if (r.kind === "part") {
+        if (!drawsParts(plane)) setPlane(partPlane);
+        select(r.id);
+        var a = ap[r.id];
+        if (a && fp[a.c]) {
+          if (!(level >= levelIx.group && focus.g === a.c && inRect(viewRect(), a.x, a.y))) flyRect(fp[a.c], flyFill("group"));
+          pulseAt(r.id);
+        }
+        return true;
+      }
+      if (r.kind === "group") {
+        if (opts.link) setPlane(opts.plane || partPlane);
+        select(r.id);
+        flyTo(r.id);
+        return true;
+      }
+      if (r.kind === "feature" || r.kind === "strip") {
+        if (opts.link && opts.plane) setPlane(opts.plane);
+        select(r.id);
+        flyTo(r.id);
+        return true;
+      }
+      select(r.id);
+      var rel = related(r).map(function (id) { return fp[id]; });
+      if (rel.length) flyRect(bbox(rel), flyFill("feature"));
+      return true;
+    }
+
+    function enter(id) {
+      var r = resolve(id);
+      if (!r) { select(null); return; }
+      if (r.kind === "part") {
+        select(r.id);
+        var a = ap[r.id];
+        if (a && fp[a.c] && level < levelIx.group) flyRect(fp[a.c], flyFill("group"));
+        return;
+      }
+      var path = pathOf(r), target = level === 0 && path.length ? path[0] : r.id;
+      var here = (target === focus.g && level >= levelIx.group) || (target === focus.f && level >= levelIx.feature && level < levelIx.group) ||
+        (featChain(focus.f || "").indexOf(target) >= 0 && level >= levelIx.feature && fp[target] && ratio(fp[target].w, fp[target].h) >= fillOf("feature") && level < levelIx.group);
+      select(target);
+      if (!here) flyTo(target);
+    }
+    function click(ev) {
+      var t = ev.target, nl = t.closest("[data-net]");
+      if (nl) {
+        var pg = t.closest(".at-part");
+        selectNet(nl.getAttribute("data-net"), pg ? pg.getAttribute("data-id") : null, nl.hasAttribute("data-pin") ? +nl.getAttribute("data-pin") : null);
+        return;
+      }
+      var lk = t.closest(".mp-link");
+      if (lk) { selectLink(+lk.getAttribute("data-link")); return; }
+      var n = t.closest("[data-id]");
+      if (!n) { select(null); return; }
+      if (ev.shiftKey) select(n.getAttribute("data-id"));
+      else enter(n.getAttribute("data-id"));
+    }
+    function dblclick(ev) {
+      var n = ev.target.closest("[data-id]");
+      if (!n) return;
+      select(n.getAttribute("data-id"));
+      flyTo(n.getAttribute("data-id"));
+    }
+
+    function nearest(ids, x, y) {
+      var best = null, bd = Infinity;
+      ids.forEach(function (id) {
+        var c = centre(id), d = Math.hypot(c.x - x, c.y - y);
+        if (d < bd) { bd = d; best = id; }
+      });
+      return best;
+    }
+    function centre(id) {
+      if (ap[id]) return ap[id];
+      var f = fp[id];
+      return { x: f.x + f.w / 2, y: f.y + f.h / 2 };
+    }
+    function descend() {
+      var r = selR && (selR.kind === "feature" || selR.kind === "group" || selR.kind === "part" || selR.kind === "strip") ? selR : null;
+      var id = r ? r.id : level === 0 ? (focus.f && featChain(focus.f)[0]) : level < levelIx.group ? focus.g || focus.f : focus.p || focus.g;
+      if (!id) return;
+      r = resolve(id);
+      if (r.kind === "part") { select(id); flyTo(id); return; }
+      if (r.kind === "group" || (r.kind === "strip" && r.o.kind === "not-grouped")) {
+        if (level >= levelIx.group && focus.g === id) {
+          if (!tok["d-part-symbol"]) { planeStep(-1); return; }
+          var o = groups[id], first = (o && o.anchors && o.anchors[0]) || nearest(partsIn[id] || [], cam.x, cam.y);
+          if (first) { select(first); flyTo(first); }
+          return;
+        }
+        select(id); flyTo(id);
+        return;
+      }
+      if (level >= levelIx.feature && featChain(focus.f || "").indexOf(id) >= 0) {
+        var inside = (kids[id] || []).map(function (f) { return f.id; });
+        var pick = nearest(inside, cam.x, cam.y);
+        if (pick) { select(pick); flyTo(pick); }
+        return;
+      }
+      select(id); flyTo(id);
+    }
+    function ascend() {
+      if (selNet || selLink != null) { select(sel); return; }
+      if (level >= levelIx.part && focus.g) { select(focus.g); flyTo(focus.g); return; }
+      if (level >= levelIx.group && focus.g) {
+        var up = fp[focus.g].parent || (fp[focus.g].kind === "not-grouped" ? null : focus.f);
+        if (up) { select(up); flyTo(up); return; }
+        select(null); fit();
+        return;
+      }
+      if (level >= levelIx.feature && focus.f) {
+        var parent = fp[focus.f].parent;
+        if (parent && ratio(fp[focus.f].w, fp[focus.f].h) >= fillOf("feature")) { select(parent); flyTo(parent); return; }
+        select(null); fit();
+        return;
+      }
+      select(null);
+    }
+    function sibling(dx, dy) {
+      var cur, pool;
+      if (level >= levelIx.part && focus.g) {
+        pool = partsIn[focus.g] || [];
+        cur = selR && selR.kind === "part" && pool.indexOf(sel) >= 0 ? sel : focus.p;
+      } else if (level >= levelIx.group) {
+        pool = contFps.map(function (f) { return f.id; });
+        cur = focus.g;
+      } else {
+        cur = selR && (selR.kind === "feature" || selR.kind === "strip") && fp[sel].kind !== "not-grouped" ? sel : level >= levelIx.feature ? focus.f : null;
+        var par = cur ? fp[cur].parent || "" : "";
+        pool = featFps.filter(function (f) { return (f.parent || "") === par; }).map(function (f) { return f.id; });
+        MAP.footprints.forEach(function (f) { if (f.kind === "not-grouped" && !par) pool.push(f.id); });
+      }
+      if (!pool.length) return;
+      var from = cur ? centre(cur) : { x: cam.x - dx * 1e6, y: cam.y - dy * 1e6 }, best = null, bs = Infinity;
+      pool.forEach(function (id) {
+        if (id === cur) return;
+        if (hideUnc && elOf[id] && elOf[id].classList.contains("unc")) return;
+        var c = centre(id), vx = c.x - from.x, vy = c.y - from.y, along = vx * dx + vy * dy, across = Math.abs(vx * dy) + Math.abs(vy * dx);
+        if (along <= 0) return;
+        var s = along + across * 2.2;
+        if (s < bs) { bs = s; best = id; }
+      });
+      if (!best) return;
+      select(best);
+      if (ap[best]) H.animateCam(ap[best].x, ap[best].y, cam.z, 260);
+      else flyTo(best);
+    }
+
+    function setLens(id, on) {
+      if (!lens(id)) return;
+      lensOn[id] = on == null ? !lensOn[id] : !!on;
+      drawLensChips();
+      syncClasses();
+      H.schedule();
+    }
+    function setHideUnc(on) {
+      hideUnc = on == null ? !hideUnc : !!on;
+      uncBtn.classList.toggle("on", hideUnc);
+      uncBtn.setAttribute("aria-pressed", hideUnc ? "true" : "false");
+      syncClasses();
+      H.schedule();
+    }
+    function drawLensChips() {
+      lensEl.innerHTML = MAP.lenses.map(function (l, i) {
+        return '<button type="button" class="at-chip mp-lens lens-k-' + esc(l.id) + (lensOn[l.id] ? " on" : "") + '" data-lens="' + esc(l.id) + '" aria-pressed="' + (lensOn[l.id] ? "true" : "false") +
+          '" title="' + esc((l.note || l.name) + " (" + (i + 1) + ")") + '">' + esc(l.name) + " <b>" + l.count + "</b></button>";
+      }).join("");
+    }
+
+    function key(e) {
+      var k = e.key;
+      if (k === "Enter") descend();
+      else if (k === "Escape" || k === "Backspace") ascend();
+      else if (k === "[") planeStep(-1);
+      else if (k === "]") planeStep(1);
+      else if (k === "ArrowLeft") sibling(-1, 0);
+      else if (k === "ArrowRight") sibling(1, 0);
+      else if (k === "ArrowUp") sibling(0, -1);
+      else if (k === "ArrowDown") sibling(0, 1);
+      else if (k === "w") inspectorPane.classList.toggle("closed");
+      else if (k === "u") setHideUnc();
+      else if (k === "?") { keysOpen = !keysOpen; drawLegend(); }
+      else if (/^[1-9]$/.test(k) && MAP.lenses[+k - 1]) setLens(MAP.lenses[+k - 1].id);
+      else if (k === "t") return true;
+      else return false;
+      if (inspectorPane.classList.contains("closed") !== wasClosed) { wasClosed = !wasClosed; H.measure(); H.schedule(); }
+      return true;
+    }
+    var wasClosed = false;
+    inspectorPane.classList.remove("closed");
+
+    function locationPath() {
+      var out = [];
+      if (level >= levelIx.group && focus.g) out = featChain(focus.g);
+      else if (level >= levelIx.feature && focus.f) {
+        out = featChain(focus.f);
+        while (out.length > 1 && ratio(fp[out[out.length - 1]].w, fp[out[out.length - 1]].h) < fillOf("feature")) out.pop();
+      }
+      if (level >= levelIx.part && focus.p) out = out.concat([focus.p]);
+      return out;
+    }
+    function drawCrumbs() {
+      var loc = locationPath(), sp = selR ? pathOf(selR) : [], ext = [];
+      if (sp.length > loc.length && loc.every(function (x, i) { return sp[i] === x; })) ext = sp.slice(loc.length);
+      var sig = plane + "|" + level + "|" + loc.join(",") + "|" + ext.join(",");
+      if (sig === lastSig) return;
+      lastSig = sig;
+      var h = '<button type="button" class="mp-crumb root" data-crumb="">' + esc((G.product || {}).name || G.target || "product") + "</button>";
+      function crumb(id, cls) {
+        var o = feats[id] || groups[id], n = H.node(id);
+        h += '<span class="mp-crumb-sep">›</span><button type="button" class="mp-crumb ' + cls + '" data-crumb="' + esc(id) + '">' + esc(nameOf(id)) + "</button>" +
+          (o ? tagHTML(o.prov) : n && n.kind === "part" ? tagHTML(n.member_prov) : "");
+      }
+      loc.forEach(function (id) { crumb(id, "loc"); });
+      ext.forEach(function (id) { crumb(id, "ext"); });
+      crumbsEl.innerHTML = h + '<span class="atlas-spacer"></span><span class="mp-crumb-plane">' + esc(planeById[plane].name) + " plane</span>";
+    }
+
+    function stateText(p) {
+      if (!p.drawn) return "stage " + p.stage + ", not drawn yet";
+      if (p.reason) return p.reason;
+      return String(p.state || "").replace(/-/g, " ");
+    }
+    function coreIds() {
+      var out = [], seen = {};
+      function add(id) { if (id && !seen[id] && planeOf(id)) { seen[id] = 1; out.push(id); } }
+      if (selNet) {
+        var net = H.net(selNet);
+        ((net.fw || {}).port || []).forEach(function (p) { add("pin:" + p); });
+        (net.groups || []).slice(0, CORE_PER_PLANE).forEach(function (g) { featChain(g).forEach(add); });
+        return out;
+      }
+      if (!selR) return out;
+      var r = selR, why = (G.why || {})[r.id] || [];
+      why.forEach(function (w) { if (!w.empty && w.target && w.rung !== "problem" && !(w.rung === "implemented-by" && /^grp:/.test(w.target))) add(w.target); });
+      if (r.kind === "part" || r.kind === "pad") {
+        r.o.sym.pins.forEach(function (p) { var n2 = p.net && H.net(p.net); if (n2 && n2.fw) (n2.fw.port || []).forEach(function (q) { add("pin:" + q); }); });
+      }
+      if (r.kind === "node") {
+        H.chainIds(r.id).forEach(add);
+        (r.o.features || []).forEach(function (f) { add(f.id); });
+      }
+      if (r.kind === "entity") {
+        (r.o.features || []).forEach(add);
+        G.features.forEach(function (f) {
+          if (!(f.dt || []).concat(f.requirements || []).some(function (x) { return x.id === r.id; })) return;
+          (f.modules || []).forEach(function (x) { add(x.id); });
+        });
+      }
+      pathOf(r).forEach(add);
+      add(r.kind === "pad" ? r.part : r.id);
+      return out;
+    }
+    function coreByPlane() {
+      var by = {};
+      coreIds().forEach(function (id) { var p = planeOf(id); (by[p] = by[p] || []).push(id); });
+      return by;
+    }
+
+    function drawElev() {
+      var by = coreByPlane(), any = Object.keys(by).length > 0;
+      elevEl.className = "atlas-elev" + (any ? " has-core" : "");
+      elevEl.innerHTML = '<div class="mp-elev-h">Stack</div><div class="mp-elev-slabs">' + planes.map(function (p) {
+        var cls = "mp-slab" + (p.id === plane ? " on" : "") + (p.drawn ? "" : " off") + " st-" + esc(p.state) + (by[p.id] ? " cut" : "");
+        return '<button type="button" class="' + cls + '" data-plane="' + esc(p.id) + '" aria-pressed="' + (p.id === plane ? "true" : "false") + '"' + (p.drawn ? "" : ' aria-disabled="true"') +
+          ' title="' + esc(p.name + " · " + (p.key || "") + " · " + stateText(p)) + '"><span class="mp-slab-edge"></span><span class="mp-slab-name">' + esc(p.name) + "</span>" +
+          (by[p.id] ? '<span class="mp-slab-cut">' + by[p.id].length + "</span>" : "") +
+          (p.drawn ? '<span class="mp-slab-key">' + esc(p.key || "") + "</span>" : "") + '<span class="mp-slab-state">' + esc(stateText(p)) + "</span></button>";
+      }).join("") + '</div><div class="mp-elev-foot"><kbd>[</kbd> <kbd>]</kbd> step a plane</div>' + legendHTML();
+    }
+
+    function chipLabel(id) {
+      var e = ents[id];
+      if (e && e.kind === "req") return e.label + (e.text ? " “" + e.text + "”" : "");
+      return nameOf(id);
+    }
+    function drawCore() {
+      if (trail) {
+        coreEl.innerHTML = '<span class="mp-core-h">trail</span><span class="mp-core-title">' + esc(trail.title || "") + "</span>" + tagHTML(trail.prov) +
+          trail.hops.map(function (hp, i) {
+            var ok = !!resolve(hp.entity);
+            return (i ? '<span class="mp-core-sep">▸</span>' : "") + '<button type="button" class="mp-core-chip' + (ok ? "" : " gone") + (hp.entity === sel ? " cur" : "") + '" data-core="' + esc(hp.entity) + '"' + (ok ? "" : " disabled") + ">" +
+              esc(nameOf(hp.entity)) + (hp.caption ? '<span class="cap">' + esc(hp.caption) + "</span>" : "") + "</button>";
+          }).join("") + '<span class="atlas-spacer"></span><button type="button" class="mp-core-x" data-trail-close="1" title="Close the trail">✕</button>';
+        return;
+      }
+      var by = coreByPlane(), cur = selR ? (selR.kind === "pad" ? selR.part : selR.id) : null, h = '<span class="mp-core-h">core sample</span>', n = 0;
+      var probsHere = cur ? (G.problems || []).filter(function (p) { return (p.marks || p.nodes || []).indexOf(cur) >= 0; }) : [];
+      var sources = probsHere.length ? probsHere[0].planes || [] : [], cutAfter = null;
+      var order = planes.filter(function (p) { return by[p.id]; });
+      if (sources.length === 2) {
+        for (var i = 0; i < order.length - 1 && !cutAfter; i++) {
+          if (sources.indexOf(order[i].source) < 0) continue;
+          for (var j = i + 1; j < order.length; j++) {
+            if (sources.indexOf(order[j].source) >= 0 && order[j].source !== order[i].source) {
+              var k = j - 1;
+              while (k > i && order[k].source !== order[i].source) k--;
+              cutAfter = order[k].id;
+              break;
+            }
+          }
+        }
+      }
+      order.forEach(function (p) {
+        var ids = by[p.id];
+        h += (n++ ? '<span class="mp-core-sep">▸</span>' : "") + '<span class="mp-core-pl' + (p.drawn ? "" : " off") + '">' + esc(p.name) + "</span>";
+        ids.slice(0, CORE_PER_PLANE).forEach(function (id) {
+          h += '<button type="button" class="mp-core-chip' + (id === cur ? " cur" : "") + '" data-core="' + esc(id) + '" title="' + esc(id) + '">' + esc(chipLabel(id)) + "</button>";
+        });
+        if (ids.length > CORE_PER_PLANE) h += '<span class="mp-core-more">+' + (ids.length - CORE_PER_PLANE) + "</span>";
+        if (cutAfter === p.id) h += '<button type="button" class="mp-core-break ' + esc(probsHere[0].sev) + '" data-core="prob:' + esc(probsHere[0].id) + '" title="' + esc(probsHere[0].title) + '">✗ ' + esc(probsHere[0].id) + "</button>";
+      });
+      if (!cutAfter && probsHere.length) h += '<button type="button" class="mp-core-break ' + esc(probsHere[0].sev) + '" data-core="prob:' + esc(probsHere[0].id) + '" title="' + esc(probsHere[0].title) + '">✗ ' + esc(probsHere[0].id) + "</button>";
+      if (!n) h += '<span class="mp-core-hint">select anything: its cut through every plane shows here. <kbd>Enter</kbd> descends, <kbd>Esc</kbd> ascends, <kbd>[</kbd> <kbd>]</kbd> change plane, <kbd>?</kbd> all keys</span>';
+      coreEl.innerHTML = h;
+    }
+    function showTrail(t) {
+      trail = t;
+      var first = t.hops.map(function (hp) { return hp.entity; }).filter(function (id) { var r = resolve(id); return r && r.kind !== "problem" && r.kind !== "trail"; })[0];
+      drawCore();
+      if (first) go(first);
+    }
+
+    function goBtn(id, label, prov) {
+      var ok = !!resolve(id);
+      return (ok ? '<button type="button" class="at-link" data-go="' + esc(id) + '">' + esc(label || nameOf(id)) + "</button>" : '<span class="muted">' + esc(label || id) + "</span>") + (prov ? tagHTML(prov) : "");
+    }
+    function whyHTML(id) {
+      var rungs = (G.why || {})[id];
+      if (!rungs || !rungs.length) return "";
+      var h = '<div class="at-sec"><h4>Why is this here</h4><div class="mp-why">';
+      rungs.forEach(function (r) {
+        var t = r.target && resolve(r.target), o = t && (t.kind === "feature" || t.kind === "group") ? t.o : null;
+        h += '<div class="mp-rung' + (r.empty ? " empty" : "") + (r.rung === "problem" ? " prob" : "") + '" data-rung="' + esc(r.rung) + '"><span class="mp-rung-k">' + esc(String(r.rung).replace(/-/g, " ")) + '</span><div class="mp-rung-b"><div class="mp-rung-t">' +
+          (t && !r.empty && t.id !== id ? '<button type="button" class="at-link" data-go="' + esc(r.target) + '">' + esc(r.text) + "</button>" : "<span>" + esc(r.text) + "</span>") + tagHTML(r.prov) + "</div>";
+        if (r.detail) h += '<div class="mp-rung-d">' + esc(r.detail) + "</div>";
+        if (r.prov || r.basis) h += '<div class="mp-rung-p">' + (r.prov ? '<i class="mp-pv ol-' + pv(r.prov).outline + '"></i>' + esc(provLine(r.prov, o)) : "") + (r.prov && r.basis ? " · " : "") + esc(r.basis || "") + "</div>";
+        if (r.cite) h += H.citeHTML(r.cite);
+        h += "</div></div>";
+      });
+      return h + "</div></div>";
+    }
+    function confirmHTML(o) {
+      if (!o.confirm_cmd) return "";
+      return '<div class="mp-confirm"><div class="mp-confirm-h">' + (tagHTML(o.prov) || '<span class="mp-tag">' + esc((VOC.item_status || {})[o.status] || o.status) + "</span>") +
+        " to confirm, run this in a terminal — the map writes nothing</div>" +
+        '<div class="mp-confirm-row"><code>' + esc(o.confirm_cmd) + '</code><button type="button" class="btn" data-copy="' + esc(o.confirm_cmd) + '">Copy</button></div></div>';
+    }
+    function linkOf(id) { return location.origin + location.pathname + "#atlas?focus=" + encodeURIComponent(id); }
+    function refBlock(r) {
+      var line = "@atlas " + G.atlas + " " + r.id + " (" + (crumbText(r.id) || nameOf(r.id)) + ")", more = [];
+      if (r.kind === "group") {
+        more.push("parts " + (r.o.members || []).filter(function (m) { return !m.missing; }).map(function (m) { return nameOf(m.id); }).join(" "));
+        if ((r.o.ports || []).length) more.push("ports " + r.o.ports.map(function (p) { return netName(netKey(p.net)); }).join(" "));
+      }
+      if (r.kind === "part" && r.o.role && r.o.role.text) more.push(r.o.role.text);
+      var rb = ((G.why || {})[r.id] || []).filter(function (w) { return w.rung === "read-by" && !w.empty; })[0];
+      if (rb) more.push("read by " + rb.text);
+      return line + (more.length ? "\n" + more.join(" · ") : "");
+    }
+    function actionsHTML(r) {
+      return '<div class="mp-actions"><button type="button" class="btn" data-copy="' + esc(linkOf(r.id)) + '" title="A link that opens the map here">Copy link</button>' +
+        '<button type="button" class="btn" data-copy="' + esc(refBlock(r)) + '" title="A reference to paste into a session">Copy reference</button>' +
+        '<span class="mono mp-addr">' + esc(r.id) + "</span></div>";
+    }
+    function probsOf(ids) {
+      var set = {}, h = "";
+      ids.forEach(function (i) { set[i] = 1; });
+      (G.problems || []).forEach(function (p, i) {
+        if (!(p.marks || p.nodes || []).some(function (m) { return set[m]; })) return;
+        h += '<button type="button" class="at-link ' + esc(p.sev) + ' at-prob" data-prob="' + i + '"><b>' + esc(p.id) + "</b> · " + esc(p.title) + "</button>";
+      });
+      return h ? '<div class="at-sec"><h4>Problems inside</h4>' + h + "</div>" : "";
+    }
+    function citesHTML(o) {
+      var h = "";
+      if ((o.basis || []).length) h += '<div class="mp-basis">' + o.basis.map(esc).join(" · ") + "</div>";
+      (o.cites || []).forEach(function (c) { h += H.citeHTML(c); });
+      return h ? '<div class="at-sec"><h4>Sources</h4>' + h + "</div>" : "";
+    }
+    function badgesHTML(o) {
+      return '<div class="at-badges">' + H.statusBadge(o.worst || "ok") + '<span class="badge badge-neutral">' + esc((VOC.item_status || {})[o.status] || o.status) + "</span>" +
+        '<span class="badge badge-neutral"><i class="mp-pv ol-' + pv(o.prov).outline + '"></i>' + esc(pv(o.prov).name) + "</span>" +
+        '<span class="mp-roll">' + rollHTML(o.roll || {}) + "</span></div>";
+    }
+    function purposeHTML(o) {
+      return o.purpose ? '<div class="mp-purpose">' + tagHTML(o.prov) + esc(o.purpose) + "</div>" : "";
+    }
+
+    function featurePanel(r) {
+      var o = r.o, h = '<div class="at-kicker">Feature · ' + esc(o.kind) + '</div><div class="at-title">' + esc(o.name) + tagHTML(o.prov) + "</div>" + badgesHTML(o) + purposeHTML(o) + confirmHTML(o);
+      h += '<div class="mp-count-line">' + esc(countsText(o)) + "</div>";
+      h += whyHTML(o.id);
+      var lk = (MAP.links || []).map(function (l, i) { return { l: l, i: i }; }).filter(function (x) { return x.l.a === o.id || x.l.b === o.id; });
+      if (lk.length) {
+        h += '<div class="at-sec"><h4>Links to other features</h4>';
+        lk.forEach(function (x) {
+          var far = x.l.a === o.id ? x.l.b : x.l.a;
+          h += '<div class="mp-row"><span class="mp-lk k-' + esc(x.l.kind) + '">' + x.l.n + " " + esc(x.l.kind) + "</span>" + goBtn(far) +
+            '<span class="mp-nets">' + x.l.nets.map(function (n) { return goBtn(n, netName(netKey(n))); }).join("") + "</span></div>";
+        });
+        h += "</div>";
+      }
+      if ((o.children || []).length) h += '<div class="at-sec"><h4>Sub-features</h4><div class="mp-row">' + o.children.map(function (c) { return goBtn(c, null, (feats[c] || {}).prov); }).join("") + "</div></div>";
+      if ((o.served_by || []).length) h += '<div class="at-sec"><h4>Also served by</h4><div class="mp-row">' + o.served_by.map(function (s) { return goBtn(s.id || s, null, s.prov); }).join("") + "</div></div>";
+      if ((o.requirements || []).length) {
+        h += '<div class="at-sec"><h4>Requirements</h4>';
+        o.requirements.forEach(function (q) {
+          var e = ents[q.id] || {};
+          h += '<div class="mp-req">' + goBtn(q.id, null, q.prov) + " " + esc(e.text || "") + (q.cite ? H.citeHTML(q.cite) : "") + "</div>";
+        });
+        h += "</div>";
+      }
+      if ((o.externals || []).length) h += '<div class="at-sec"><h4>External systems</h4><div class="mp-row">' + o.externals.map(function (x) { return goBtn(x.id, null, x.prov); }).join("") + "</div></div>";
+      var gone = [];
+      ["modules", "dt", "requirements", "externals"].forEach(function (k) { (o[k] || []).forEach(function (x) { if (x.missing || !resolve(x.id)) gone.push(x); }); });
+      if (gone.length) {
+        h += '<div class="at-sec"><h4>Linked, but not in this atlas · ' + gone.length + '</h4><div class="mp-members">';
+        gone.forEach(function (x) { h += '<div class="mp-member missing"><span class="mono">' + esc(x.id) + '</span><span class="badge badge-warning">missing</span>' + tagHTML(x.prov) + "</div>"; });
+        h += "</div></div>";
+      }
+      var inside = (o.groups || []).map(function (g) { return g.id; });
+      inside.slice().forEach(function (g) { ((groups[g] || {}).members || []).forEach(function (m) { inside.push(m.id); }); });
+      return h + probsOf(inside.concat((o.modules || []).map(function (m) { return m.id; }), (o.dt || []).map(function (d) { return d.id; }))) + citesHTML(o) + actionsHTML(r);
+    }
+
+    function groupPanel(r) {
+      var o = r.o, h = '<div class="at-kicker">' + esc(((VOC.entity_kinds || {}).group || {}).name || "") + " · board " + esc(o.board) + '</div><div class="at-title">' + esc(o.name) + tagHTML(o.prov) + "</div>" + badgesHTML(o) + purposeHTML(o) + confirmHTML(o);
+      h += whyHTML(o.id);
+      if ((o.serves || []).length) h += '<div class="at-sec"><h4>Also serves</h4><div class="mp-row">' + o.serves.map(function (s) { return goBtn(s.feature || s.id || s, null, s.prov); }).join("") + "</div></div>";
+      h += '<div class="at-sec"><h4>Parts · ' + (o.members || []).length + '</h4><div class="mp-members">';
+      (o.members || []).forEach(function (m) {
+        var n = H.node(m.id), role = m.role || (n && n.role);
+        h += '<div class="mp-member' + (m.missing ? " missing" : "") + '">' + (m.missing ? '<span class="mono muted">' + esc(m.id.replace(/^hw:[^:]*:/, "")) + '</span><span class="badge badge-warning">missing</span>' : goBtn(m.id, null, m.prov)) +
+          '<span class="mp-member-role">' + esc(role && role.text ? role.text : n ? (n.mpn || n.value || "") : "") + "</span></div>";
+      });
+      h += "</div></div>";
+      if ((o.ports || []).length) {
+        h += '<div class="at-sec"><h4>Ports</h4><table class="at-pins"><tr><th>net</th><th>direction</th><th>to</th></tr>';
+        o.ports.forEach(function (p) {
+          h += "<tr><td>" + goBtn(p.net, netName(netKey(p.net)), p.prov) + "</td><td>" + esc((VOC.port_dirs || {})[p.dir] || p.dir) + '</td><td class="mp-row">' + (p.to || []).map(function (t) { return goBtn(t); }).join("") + "</td></tr>";
+        });
+        h += "</table></div>";
+      }
+      if ((o.internal_nets || []).length) h += '<div class="at-sec"><h4>Nets inside only</h4><div class="mp-row">' + o.internal_nets.map(function (n) { return goBtn(n, netName(netKey(n))); }).join("") + "</div></div>";
+      h += probsOf((o.members || []).map(function (m) { return m.id; }));
+      if (o.page) h += '<div class="at-sec"><h4>Schematic</h4>' + H.citeHTML({ t: "doc", doc: o.page.doc, p: o.page.p, sec: o.page.sheet, box: o.page.box || null }) + "</div>";
+      return h + citesHTML(o) + actionsHTML(r);
+    }
+
+    function partPanel(r, focus) {
+      var n = r.o, h = '<div class="at-kicker">' + esc(H.kindName(n)) + " · " + esc(planeById[partPlane].name) + '</div><div class="at-title mono">' + esc(n.ref) + (n.value || n.mpn ? '<span class="mp-title-sub">' + esc(n.value || n.mpn) + "</span>" : "") + "</div>";
+      h += '<div class="at-badges">' + H.statusBadge(n.status) + (n.dni ? '<span class="badge badge-warning">DNI</span>' : "") +
+        (n.member_prov ? '<span class="badge badge-neutral"><i class="mp-pv ol-' + pv(n.member_prov).outline + '"></i>membership ' + esc(pv(n.member_prov).name) + "</span>" : "") + "</div>";
+      if (n.role && n.role.text) h += '<div class="mp-purpose">' + esc(n.role.text) + tagHTML(n.role.prov) + "</div>";
+      return h + whyHTML(n.id) + H.nodeBody(n, focus) + actionsHTML({ kind: "part", id: n.id, o: n });
+    }
+
+    function nodePanel(r, focus) {
+      var n = r.o, h = H.nodeHead(n);
+      var fs = (n.features || []);
+      if (fs.length) h += '<div class="at-sec"><h4>Features</h4><div class="mp-row">' + fs.map(function (f) { return goBtn(f.id, null, f.prov); }).join("") + "</div></div>";
+      else if (n.kind === "module") h += '<div class="at-sec"><h4>Features</h4><div class="muted">no feature has taken this module</div></div>';
+      return h + H.nodeBody(n, focus) + actionsHTML(r);
+    }
+
+    function entityPanel(r) {
+      var e = r.o, kindName = ((VOC.entity_kinds || {})[e.kind] || {}).name || e.kind;
+      var h = '<div class="at-kicker">' + esc(kindName) + " · " + esc((planeById[planeOf(e.id)] || {}).name || "") + '</div><div class="at-title mono">' + esc(e.label) + "</div>";
+      h += '<div class="at-badges">' + H.statusBadge(e.status || "ok") + (e.okay === false ? '<span class="badge badge-warning">disabled</span>' : "") + "</div>";
+      if (e.text) h += '<div class="mp-purpose">' + esc(e.text) + "</div>";
+      var kv = [];
+      if (e.node) kv.push(["DT node", e.node]);
+      if (e.compat) kv.push(["compatible", e.compat]);
+      if (kv.length) h += '<div class="at-kv">' + kv.map(function (x) { return '<span class="k">' + esc(x[0]) + '</span><span class="mono">' + esc(x[1]) + "</span>"; }).join("") + "</div>";
+      h += '<div class="at-sec"><h4>Features</h4>' + ((e.features || []).length ? '<div class="mp-row">' + e.features.map(function (f) {
+        var link = (feats[f] ? (feats[f].dt || []).concat(feats[f].requirements || []) : []).filter(function (x) { return x.id === e.id; })[0];
+        return goBtn(f, null, link && link.prov);
+      }).join("") + "</div>" : '<div class="muted">no feature has taken this ' + esc(kindName.toLowerCase()) + "</div>") + "</div>";
+      if (e.cite) h += '<div class="at-sec"><h4>Source</h4>' + H.citeHTML(e.cite) + "</div>";
+      var ph = "";
+      (G.problems || []).forEach(function (p) { if ((p.marks || []).indexOf(e.id) >= 0) ph += '<div class="at-sec">' + H.problemHTML(p) + "</div>"; });
+      return h + ph + actionsHTML(r);
+    }
+
+    function netPanel(key) {
+      var net = H.net(key), h = H.netInspector(key);
+      if ((net.groups || []).length) h += '<div class="at-sec"><h4>' + (net.group ? "Inside one group" : "Groups on this net · " + net.groups.length) + '</h4><div class="mp-row">' + net.groups.map(function (g) { return goBtn(g, null, (groups[g] || {}).prov); }).join("") + "</div></div>";
+      return h + actionsHTML({ kind: "net", id: "net:" + key, o: net });
+    }
+
+    function linkPanel(i) {
+      var l = MAP.links[i];
+      return '<div class="at-kicker">Link between features</div><div class="at-title">' + l.n + " " + esc(l.kind) + '</div><div class="mp-row">' + goBtn(l.a, null, (feats[l.a] || {}).prov) + '<span class="muted">↔</span>' + goBtn(l.b, null, (feats[l.b] || {}).prov) + "</div>" +
+        '<div class="at-sec"><h4>Nets · ' + l.nets.length + '</h4><div class="mp-row">' + l.nets.map(function (n) { return goBtn(n, netName(netKey(n))); }).join("") + "</div></div>";
+    }
+
+    function stripPanel(r) {
+      var f = r.o, ln = lens("not-grouped");
+      var h = '<div class="at-kicker">Strip</div><div class="at-title">' + esc(stripName(f)) + "</div>" + (ln && ln.note ? '<div class="mp-purpose">' + esc(ln.note) + "</div>" : "");
+      var inside = (kids[f.id] || []).map(function (c) { return c.id; }).concat(partsIn[f.id] || []);
+      h += '<div class="at-sec"><h4>Here · ' + inside.length + '</h4><div class="mp-members">';
+      inside.forEach(function (id) {
+        var o = groups[id];
+        h += '<div class="mp-member">' + goBtn(id, null, o ? o.prov : null) + '<span class="mp-member-role">' + esc(o ? (o.confirm_cmd || "") : (H.node(id) || {}).desc || "") + "</span></div>";
+      });
+      return h + "</div></div>";
+    }
+
+    function overviewPanel() {
+      var c = G.counts || {}, tops = G.features.filter(function (f) { return !f.parent; });
+      var h = '<div class="at-kicker">Product</div><div class="at-title">' + esc((G.product || {}).name || G.target || "") + '</div><div class="at-path">' + esc(G.atlas) + "</div>";
+      h += '<div class="at-badges"><span class="badge badge-danger">' + c.mismatches + " " + esc(VOC.status.mis) + '</span><span class="badge badge-warning">' + c.unverified + " " + esc(VOC.status.unv) +
+        '</span><span class="badge badge-neutral">' + c.features + " features · " + c.groups + " groups · " + c.part + " parts</span></div>";
+      (MAP.warnings || []).forEach(function (w) { h += '<div class="mp-warn">' + esc(w.text || w.message || w.kind || JSON.stringify(w)) + "</div>"; });
+      h += '<div class="at-sec"><h4>What it does</h4><div class="mp-ov-feats">';
+      tops.forEach(function (f) {
+        h += '<button type="button" class="mp-ov-feat k-' + esc(f.kind) + olClass(f.prov) + '" data-go="' + esc(f.id) + '"><span class="mp-ov-name">' + esc(f.name) + tagHTML(f.prov) +
+          '<span class="mp-roll">' + rollHTML({ mis: (f.roll || {}).mis, unv: (f.roll || {}).unv }) + "</span>" + (f.kind !== "product" ? '<span class="mp-kick">' + esc(f.kind) + "</span>" : "") + "</span>" +
+          '<span class="mp-ov-purpose">' + esc(f.purpose || "") + "</span></button>";
+      });
+      h += "</div></div>";
+      var drafts = G.features.concat(G.groups).filter(function (o) { return o.confirm_cmd; });
+      if (drafts.length) {
+        h += '<div class="at-sec"><h4>Waiting for your confirmation · ' + drafts.length + '</h4><details class="mp-drafts"><summary>the commands, one per draft — the map writes nothing</summary>';
+        drafts.forEach(function (o) {
+          h += '<div class="mp-draft">' + goBtn(o.id, o.name, o.prov) + '<div class="mp-confirm-row"><code>' + esc(o.confirm_cmd) + '</code><button type="button" class="btn" data-copy="' + esc(o.confirm_cmd) + '">Copy</button></div></div>';
+        });
+        h += '<button type="button" class="btn" data-copy="' + esc(drafts.map(function (o) { return o.confirm_cmd; }).join("\n")) + '">Copy all ' + drafts.length + "</button></details></div>";
+      }
+      if (c.not_grouped || c.unassigned) {
+        h += '<div class="at-sec"><h4>Not placed yet</h4><div class="mp-row">';
+        MAP.footprints.forEach(function (f) { if (f.kind === "unassigned" || f.kind === "not-grouped") h += goBtn(f.id, stripName(f) + " · " + ((kids[f.id] || []).length + (partsIn[f.id] || []).length)); });
+        h += "</div></div>";
+      }
+      if ((G.trails || []).length) {
+        h += '<div class="at-sec"><h4>Trails</h4>';
+        G.trails.forEach(function (t) { h += '<div class="mp-row">' + goBtn(t.id, t.title, t.prov) + "</div>"; });
+        h += "</div>";
+      }
+      return h + H.overviewTail();
+    }
+
+    function inspect(focus) {
+      H.resetCites();
+      focusProb = focus || null;
+      var h = focus ? '<div class="at-sec">' + H.problemHTML(focus) + "</div>" : "";
+      if (selNet) h += netPanel(selNet);
+      else if (selLink != null) h += linkPanel(selLink);
+      else if (!selR) h += overviewPanel();
+      else if (selR.kind === "feature") h += featurePanel(selR);
+      else if (selR.kind === "group") h += groupPanel(selR);
+      else if (selR.kind === "part") h += partPanel(selR, focus);
+      else if (selR.kind === "node") h += nodePanel(selR, focus);
+      else if (selR.kind === "entity") h += entityPanel(selR);
+      else if (selR.kind === "strip") h += stripPanel(selR);
+      ins.innerHTML = h;
+      ins.scrollTop = 0;
+      H.wireCites();
+    }
+
+    function problem(p) {
+      var ids = (p.marks || []).concat(p.nodes || []);
+      var part = ids.filter(function (i) { var r = resolve(i); return r && r.kind === "part" && ap[i]; })[0];
+      var first = part || ids.filter(function (i) { return resolve(i); })[0];
+      if (!first) return;
+      if (part) {
+        setPlane(partPlane);
+        select(part);
+        flyRect(fp[ap[part].c], flyFill("group"));
+        pulseAt(part, p.sev !== "mis");
+      } else go(first);
+      inspect(p);
+    }
+
+    function copy(text, btn) {
+      function done() {
+        var was = btn.textContent;
+        btn.textContent = "Copied";
+        setTimeout(function () { btn.textContent = was; }, 1100);
+      }
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); } catch (_) { btn.textContent = "Select and copy"; }
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+      else fallback();
+    }
+    function insClick(ev) {
+      var c = ev.target.closest("[data-copy]");
+      if (c) { ev.stopPropagation(); copy(c.getAttribute("data-copy"), c); }
+    }
+    ins.addEventListener("click", insClick, true);
+
+    crumbsEl.onclick = function (ev) {
+      var b = ev.target.closest("[data-crumb]");
+      if (!b) return;
+      var id = b.getAttribute("data-crumb");
+      if (!id) { select(null); fit(); return; }
+      go(id);
+    };
+    elevEl.onclick = function (ev) {
+      if (ev.target.closest("[data-keys]")) { keysOpen = !keysOpen; drawElev(); return; }
+      var b = ev.target.closest("[data-plane]");
+      if (b) setPlane(b.getAttribute("data-plane"));
+    };
+    function ghost(id, on) {
+      var r = resolve(id), ids = r ? pathOf(r).slice(-1).concat(related(r)) : [];
+      ids.forEach(function (x) {
+        if (elOf[x]) elOf[x].classList.toggle("ghost", on);
+        if (lblOf[x]) lblOf[x].classList.toggle("ghost", on);
+      });
+    }
+    coreEl.onclick = function (ev) {
+      if (ev.target.closest("[data-trail-close]")) { trail = null; drawCore(); return; }
+      var b = ev.target.closest("[data-core]");
+      if (b) { ghost(b.getAttribute("data-core"), false); go(b.getAttribute("data-core")); }
+    };
+    coreEl.onmouseover = function (ev) { var b = ev.target.closest("[data-core]"); if (b) ghost(b.getAttribute("data-core"), true); };
+    coreEl.onmouseout = function (ev) { var b = ev.target.closest("[data-core]"); if (b) ghost(b.getAttribute("data-core"), false); };
+    lensEl.onclick = function (ev) {
+      var b = ev.target.closest("[data-lens]");
+      if (b) setLens(b.getAttribute("data-lens"));
+    };
+    uncBtn.onclick = function () { setHideUnc(); };
+
+    function drawLegend() { drawElev(); }
+    function legendHTML() {
+      var h = '<div class="mp-legend"><div class="mp-elev-h">Outlines</div>';
+      Object.keys(VOC.prov || {}).forEach(function (k) {
+        var v = VOC.prov[k];
+        h += '<span><i class="mp-pv ol-' + esc(v.outline) + '"></i>' + esc(v.name) + (v.tag ? ' <span class="mp-tag">' + esc(v.tag) + "</span>" : "") + "</span>";
+      });
+      var kinds = {};
+      (MAP.links || []).forEach(function (l) { kinds[l.kind] = 1; });
+      if (Object.keys(kinds).length) h += '<div class="mp-elev-h">Links</div>';
+      Object.keys(kinds).forEach(function (k) { h += '<span><i class="mp-lk-line k-' + esc(k) + '"></i>' + esc(k) + "</span>"; });
+      h += '<button type="button" class="mp-keys-btn" data-keys="1" aria-expanded="' + (keysOpen ? "true" : "false") + '" title="Keys (?)">? keys</button>';
+      if (keysOpen) h += '<div class="mp-keys">' + KEYS.map(function (k) { return "<span><kbd>" + esc(k[0]) + "</kbd>" + esc(k[1]) + "</span>"; }).join("") + "</div>";
+      return h + "</div>";
+    }
+
+    function searchIndex() {
+      var out = [];
+      function lc() { return Array.prototype.join.call(arguments, " ").toLowerCase(); }
+      G.features.forEach(function (f) {
+        out.push({ key: lc(f.name, f.purpose || "", f.id, (f.aliases || []).join(" "), pv(f.prov).tag || ""), addr: f.id, label: f.name, where: f.parent ? crumbText(f.id) : "feature" });
+      });
+      G.groups.forEach(function (g) {
+        out.push({ key: lc(g.name, g.purpose || "", g.id, (g.aliases || []).join(" "), pv(g.prov).tag || ""), addr: g.id, label: g.name, where: crumbText(g.id) || "group" });
+      });
+      H.nodes().forEach(function (n) {
+        if (n.kind === "part") {
+          out.push({ key: lc(n.ref, n.label, n.mpn || "", n.value || "", n.role ? n.role.text + " " + ((VOC.roles || {})[n.role.kind] || "") : ""), addr: n.id,
+            label: n.ref + (n.role && n.role.text ? " · " + n.role.text : n.value || n.mpn ? " · " + (n.value || n.mpn) : ""), where: crumbText(n.id) });
+          return;
+        }
+        out.push({ key: lc(n.label, n.sub || ""), addr: n.id, label: n.label, where: H.kindName(n) + ((n.features || []).length ? " · " + n.features.map(function (f) { return nameOf(f.id); }).join(", ") : "") });
+        (n.functions || []).forEach(function (f) { out.push({ key: f.name.toLowerCase(), addr: n.id, label: f.name + "()", where: n.label }); });
+      });
+      H.netKeys().forEach(function (k) {
+        var n = H.net(k);
+        out.push({ key: lc(n.name, n.fw ? n.fw.text : ""), addr: "net:" + k, label: n.name, where: "net · " + (n.group ? nameOf(n.group) : n.board) });
+      });
+      (G.entities || []).forEach(function (e) {
+        out.push({ key: lc(e.label, e.node || "", e.compat || "", e.text || ""), addr: e.id, label: e.label + (e.text ? " · " + e.text : ""),
+          where: (((VOC.entity_kinds || {})[e.kind] || {}).name || e.kind) + ((e.features || []).length ? " · " + e.features.map(nameOf).join(", ") : "") });
+      });
+      (G.problems || []).forEach(function (p) { out.push({ key: lc(p.id, p.title), addr: "prob:" + p.id, label: p.id + " · " + p.title, where: VOC.status[p.sev] || p.sev }); });
+      (G.trails || []).forEach(function (t) { out.push({ key: lc(t.title, t.id), addr: t.id, label: t.title, where: "trail" }); });
+      MAP.lenses.forEach(function (l) { out.push({ key: lc(l.name, l.id.replace(/-/g, " "), l.note || ""), lens: l.id, label: l.name, where: "lens · " + l.count }); });
+      return out;
+    }
+    function pick(it) {
+      if (it.lens) { setLens(it.lens, true); return; }
+      go(it.addr);
+    }
+
+    function route(p) {
+      var missing = [];
+      marks = [];
+      trail = null;
+      if (p.lens) String(p.lens).split(",").forEach(function (id) { setLens(id, true); });
+      if (p.trail) {
+        var hops = String(p.trail).split(",").map(function (id) { return { entity: id, caption: null, cite: null }; });
+        hops.forEach(function (hp) { if (!resolve(hp.entity)) missing.push(hp.entity); });
+        trail = { id: "trail:link", title: p.note || "", hops: hops, prov: null };
+      }
+      if (p.focus) { if (!go(p.focus, { link: true, plane: p.plane })) missing.push(p.focus); }
+      else if (p.plane) setPlane(p.plane);
+      if (p.mark) String(p.mark).split(",").forEach(function (a) { var r = resolve(a); if (r) marks.push(r.kind === "pad" ? r.part : r.id); else missing.push(a); });
+      paintMarks();
+      drawCore();
+      noteEl.textContent = p.note || "";
+      noteEl.hidden = !p.note;
+      if (missing.length) H.note("this atlas has no " + missing.join(", "));
+    }
+    function routeDone() {
+      marks = [];
+      paintMarks();
+      noteEl.textContent = "";
+      noteEl.hidden = true;
+    }
+
+    function close() {
+      ins.removeEventListener("click", insClick, true);
+      crumbsEl.onclick = elevEl.onclick = coreEl.onclick = coreEl.onmouseover = coreEl.onmouseout = lensEl.onclick = uncBtn.onclick = null;
+      [crumbsEl, elevEl, coreEl, lensEl, levelEl, noteEl].forEach(function (e) { e.textContent = ""; });
+      while (labels.firstChild) labels.removeChild(labels.firstChild);
+      labels.style.transform = "";
+      wrap.className = "atlas-map-wrap";
+      inspectorPane.classList.remove("closed");
+      noteEl.hidden = true;
+    }
+
+    function state() {
+      var built = 0;
+      Object.keys(partsG).forEach(function (k) { if (partsG[k].built) built++; });
+      return { plane: plane, level: MAP.levels[level].id, sel: sel, net: selNet, link: selLink, z: cam.z, focus: focus, lenses: lensOn, hideUnc: hideUnc, built: built,
+        crumbs: Array.prototype.map.call(crumbsEl.querySelectorAll(".mp-crumb"), function (b) { return b.textContent; }), trail: trail ? trail.id : null, marks: marks.slice() };
+    }
+
+    drawLensChips();
+    setHideUnc(false);
+    syncClasses();
+    drawElev();
+    drawCore();
+    drawLegend();
+
+    return {
+      render: render, fit: fit, select: select, selectNet: selectNet, go: go, click: click, dblclick: dblclick, key: key, inspect: inspect,
+      problem: problem, searchIndex: searchIndex, pick: pick, route: route, routeDone: routeDone, close: close, state: state,
+      selected: function () { return sel; },
+      resolves: function (a) { return !!resolve(a); }
+    };
+  }
+
+  window.EmbarchAtlasMap = { open: open };
+})();

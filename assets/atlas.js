@@ -34,6 +34,7 @@
   var sel = null, selNet = null, selPin = null, hidden = {}, problemIx = -1, problems = [];
   var problemOf = {}, lastZ = -1, rafPending = false, pageDpi = 110, hubParts = {};
   var root, layerEls = [], clusterEls = [], bandEls = [], wireG, pulse, codeNodes = [], billboards = [];
+  var M = null, pendingRoute = null;
 
   function el(tag, attrs, parent) {
     var e = document.createElementNS(NS, tag);
@@ -112,6 +113,8 @@
   picker.addEventListener("change", function () { loadAtlas(picker.value); });
 
   function clearMap() {
+    if (M) { M.close(); M = null; }
+    panel.classList.remove("atlas-map2");
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     G = null; nodes = []; byId = {}; edges = []; sel = null; selNet = null;
     ins.innerHTML = "";
@@ -121,8 +124,7 @@
   }
 
   // ---------------------------------------------------------------- build
-  function build(g) {
-    clearMap();
+  function ingest(g) {
     G = g;
     VOC = g.vocab;
     LAYERS = VOC.layers;
@@ -133,8 +135,8 @@
     STUB = lay.stub; FONT = lay.font; sceneW = lay.scene_w; bands = lay.bands || [];
     depth = LAYERS.map(function (l) { return lay.depth[l.id] || 110; });
     off = [];
-    var acc = 0;
-    for (var L = 0; L < NL; L++) { off[L] = acc; acc += depth[L] + GAP; }
+    var acc = 0, L;
+    for (L = 0; L < NL; L++) { off[L] = acc; acc += depth[L] + GAP; }
     // 3D: each plane's height so that tilted planes stack without overlapping
     Zs = [];
     Zs[NL - 1] = 0;
@@ -161,10 +163,17 @@
     problemOf = {};
     problems.forEach(function (p) { p.nodes.forEach(function (id) { (problemOf[id] = problemOf[id] || []).push(p); }); });
     problemIx = -1;
+    return lix;
+  }
 
+  function build(g) {
+    clearMap();
+    var lix = ingest(g), L;
+    if (g.schema >= 2 && g.map && window.EmbarchAtlasMap) { openMap(g); return; }
+    var NLn = NL;
     root = el("g", { "class": "at-root" }, svg);
     layerEls = []; codeNodes = []; billboards = [];
-    for (L = NL - 1; L >= 0; L--) {
+    for (L = NLn - 1; L >= 0; L--) {
       var gP = el("g", { "data-layer": L }, root);
       var gE = el("g", {}, root), gN = el("g", {}, root);
       var poly = el("polygon", { "class": "at-plane" }, gP);
@@ -197,9 +206,7 @@
     nodes.forEach(function (n) { n.el = n.kind === "part" ? buildPart(n) : buildBox(n); });
     pulse = el("circle", { "class": "at-pulse", r: 10 }, root);
 
-    document.getElementById("atlas-n-mis").textContent = g.counts.mismatches + " " + VOC.status.mis;
-    document.getElementById("atlas-n-unv").textContent = g.counts.unverified + " " + VOC.status.unv;
-    document.getElementById("atlas-p-count").textContent = "–/" + problems.length;
+    showCounts(g);
     buildProblemPop();
     buildChips();
     buildLegend();
@@ -207,7 +214,75 @@
     project();
     fit(true);
     renderInspector();
+    followPending();
   }
+
+  function showCounts(g) {
+    document.getElementById("atlas-n-mis").textContent = g.counts.mismatches + " " + VOC.status.mis;
+    document.getElementById("atlas-n-unv").textContent = g.counts.unverified + " " + VOC.status.unv;
+    document.getElementById("atlas-p-count").textContent = "–/" + problems.length;
+  }
+
+  function mapHost() {
+    return {
+      svg: svg, wrap: wrap, ins: ins, el: el, esc: esc, fx: fx, clamp: clamp, cam: cam, view: view,
+      measure: measure, schedule: schedule, animateCam: animateCam,
+      node: function (id) { return byId[id]; },
+      nodes: function () { return nodes; },
+      net: function (key) { return nets[key]; },
+      netKeys: function () { return Object.keys(nets); },
+      netMembers: netMembers,
+      chainIds: function (id) { return Object.keys(chainOf(id).on); },
+      buildPart: buildPart, citeHTML: citeHTML, wireCites: wireCites, problemHTML: problemHTML,
+      statusBadge: statusBadge, kindName: kindName, layerName: layerName,
+      nodeHead: nodeHead, nodeBody: nodeBody, netInspector: netInspector, overviewTail: overviewTail,
+      resetCites: function () { citeSeq = 0; citeList = []; },
+      gotoProblem: gotoProblem,
+      zoomRange: function (lo, hi) { zMin = lo; zMax = hi; },
+      atlasId: function () { return atlasId; },
+      note: routeNote
+    };
+  }
+
+  function openMap(g) {
+    panel.classList.add("atlas-map2");
+    showCounts(g);
+    buildProblemPop();
+    measure();
+    M = window.EmbarchAtlasMap.open(mapHost(), g);
+    buildSearch();
+    M.fit(true);
+    M.inspect();
+    followPending();
+  }
+
+  function routeNote(text) {
+    document.dispatchEvent(new CustomEvent("embarch:route-note", { detail: { text: text } }));
+  }
+
+  function followPending() {
+    var p = pendingRoute;
+    pendingRoute = null;
+    if (!p || !G) return;
+    if (M) { M.route(p); return; }
+    if (!p.focus) return;
+    if (/^net:/.test(p.focus) && nets[p.focus.slice(4)]) {
+      var mem = netMembers(p.focus.slice(4));
+      selectNet(p.focus.slice(4), mem[0] && mem[0].part, mem[0] && mem[0].k);
+      if (mem[0]) centerOn(mem[0].part, Math.max(cam.z, 1.4));
+    } else if (byId[p.focus]) {
+      select(p.focus);
+      centerOn(p.focus, byId[p.focus].kind === "part" ? Math.max(cam.z, 1.6) : Math.max(cam.z, 0.9));
+    } else routeNote("this atlas has no " + p.focus);
+  }
+
+  document.addEventListener("embarch:route", function (ev) {
+    var d = ev.detail || {};
+    if (d.tab !== "atlas" || !d.params || !Object.keys(d.params).length) return;
+    pendingRoute = d.params;
+    if (G) followPending();
+  });
+  document.addEventListener("embarch:route-done", function () { if (M) M.routeDone(); });
 
   // A code-layer node, an external system, a peripheral, an MCU pin: a box (a dot for a pin)
   // that stays readable at every zoom (a billboard, counter-scaled).
@@ -281,9 +356,9 @@
     return n ? n.name : "";
   }
 
-  function buildPart(n) {
+  function buildPart(n, parent) {
     var s = n.sym, k = n.sym_kind, upright = s.w <= 12;
-    var g = el("g", { "class": "at-n at-part k-part sym-" + k + " st-" + n.status + (n.dni ? " dni" : "") + (n.mcu ? " mcu" : ""), "data-id": n.id }, layerEls[n.L].n);
+    var g = el("g", { "class": "at-n at-part k-part sym-" + k + " st-" + n.status + (n.dni ? " dni" : "") + (n.mcu ? " mcu" : ""), "data-id": n.id }, parent || layerEls[n.L].n);
     var body;
     if (BODY[k] && !(k === "testpoint" && !s.pins.length)) body = BODY[k];
     else if (k === "transistor") body = "M-10,0 a10,10 0 1 0 20,0 a10,10 0 1 0 -20,0 M-10,0 H-5 M-5,-5 V5 M-2,-6 V6 M-2,-4 H0 V-10 M-2,4 H0 V10";
@@ -401,6 +476,7 @@
   function render() {
     if (!G) return;
     if (!view.w) measure();
+    if (M) { M.render(); return; }
     var r = { width: view.w, height: view.h }, z = cam.z;
     root.setAttribute("transform", "translate(" + fx(r.width / 2) + "," + fx(r.height / 2) + ") scale(" + z.toFixed(5) + ") translate(" + fx(-cam.x) + "," + fx(-cam.y) + ")");
     if (z !== lastZ) {
@@ -456,6 +532,7 @@
 
   function fit(now) {
     if (!G) return;
+    if (M) { measure(); M.fit(now); return; }
     var xs = [], ys = [];
     for (var L = 0; L < NL; L++) {
       if (hidden[L]) continue;
@@ -485,6 +562,7 @@
     })(t0);
   }
   function centerOn(id, z) {
+    if (M) { M.go(id); return; }
     var n = byId[id];
     if (!n) return;
     if (hidden[n.L]) { hidden[n.L] = false; buildChips(); }
@@ -562,6 +640,7 @@
   }
 
   function select(id) {
+    if (M) { M.select(id); return; }
     sel = id && byId[id] ? id : null;
     selNet = null; selPin = null;
     clearMarks();
@@ -581,6 +660,7 @@
 
   function selectNet(netId, partId, pinIx) {
     if (!nets[netId]) return;
+    if (M) { M.selectNet(netId, partId, pinIx); return; }
     sel = partId || null; selNet = netId; selPin = pinIx == null ? null : pinIx;
     clearMarks();
     svg.classList.add("has-sel");
@@ -655,6 +735,7 @@
 
   svg.addEventListener("click", function (ev) {
     if (moved) return;
+    if (M) { M.click(ev); return; }
     var hit = ev.target.closest("[data-net]");
     var nd = ev.target.closest(".at-n");
     if (hit && nd && byId[nd.dataset.id] && byId[nd.dataset.id].kind === "part") {
@@ -665,6 +746,7 @@
     select(null);
   });
   svg.addEventListener("dblclick", function (ev) {
+    if (M) { M.dblclick(ev); return; }
     var nd = ev.target.closest(".at-n");
     if (nd) { select(nd.dataset.id); centerOn(nd.dataset.id, Math.max(cam.z, 2.2)); }
   });
@@ -685,6 +767,12 @@
     if (!problems.length) return;
     problemIx = (ix + problems.length) % problems.length;
     var p = problems[problemIx];
+    if (M) {
+      document.getElementById("atlas-p-count").textContent = (problemIx + 1) + "/" + problems.length;
+      document.getElementById("atlas-problem-pop").classList.remove("open");
+      M.problem(p);
+      return;
+    }
     var first = p.nodes.filter(function (i) { return byId[i]; })[0];
     if (!first) return;
     select(first);
@@ -823,6 +911,7 @@
   function renderInspector(focus) {
     citeSeq = 0; citeList = [];
     if (!G) { ins.innerHTML = ""; return; }
+    if (M) { M.inspect(focus); return; }
     var h = "";
     if (focus) h += '<div class="at-sec">' + problemHTML(focus) + "</div>";
     if (selNet) h += netInspector(selNet);
@@ -839,7 +928,11 @@
     h += '<div class="at-kv"><span class="k">commit</span><span class="mono">' + esc((G.commit || "").slice(0, 12)) + '</span><span class="k">app</span><span class="mono">' + esc(G.app || "") +
       '</span><span class="k">built</span><span class="mono">' + esc(G.created || "") + "</span></div>";
     if (G.summary) h += '<div class="at-sec muted">' + esc(G.summary) + "</div>";
-    h += '<div class="at-sec"><h4>Checks</h4><div class="at-src-list">';
+    return h + overviewTail();
+  }
+
+  function overviewTail() {
+    var h = '<div class="at-sec"><h4>Checks</h4><div class="at-src-list">';
     (G.checks || []).forEach(function (c) {
       var ok = c.candidates === 0;
       h += '<div class="at-src-row"><span>' + esc(c.check) + '</span><span class="badge ' + (ok ? "badge-success" : "badge-warning") + '">' + c.passed + "/" + c.ran + "</span></div>";
@@ -899,12 +992,20 @@
   }
 
   function nodeInspector(n, focus) {
+    return nodeHead(n) + nodeBody(n, focus);
+  }
+
+  function nodeHead(n) {
     var h = '<div class="at-kicker">' + esc(kindName(n)) + " · " + esc(layerName(n)) + '</div><div class="at-title' + (n.kind === "part" || n.kind === "pin" ? " mono" : "") + '">' + esc(n.label) + "</div>";
-    h += '<div class="at-badges">' + statusBadge(n.status) + (n.cluster ? '<span class="badge badge-neutral">' + esc(clusterOf(n)) + "</span>" : "") +
+    h += '<div class="at-badges">' + statusBadge(n.status) + (n.cluster && !M ? '<span class="badge badge-neutral">' + esc(clusterOf(n)) + "</span>" : "") +
       (n.zephyr ? '<span class="badge badge-neutral">zephyr</span>' : "") + (n.built === false ? '<span class="badge badge-warning">' + esc(n.sub) + "</span>" : "") +
       (n.dni ? '<span class="badge badge-warning">DNI</span>' : "") + "</div>";
     if (n.path) h += '<div class="at-path">' + esc(n.path) + "</div>";
-    var kv = [];
+    return h;
+  }
+
+  function nodeBody(n, focus) {
+    var h = "", kv = [];
     if (n.kind === "part") {
       if (n.mpn) kv.push(["MPN", n.mpn]);
       if (n.value) kv.push(["value", n.value]);
@@ -1002,8 +1103,10 @@
   ins.addEventListener("click", function (ev) {
     var t = ev.target;
     var go = t.closest("[data-go]");
+    if (go && M) { M.go(go.dataset.go); return; }
     if (go) { select(go.dataset.go); centerOn(go.dataset.go); return; }
     var ng = t.closest("[data-netgo]");
+    if (ng && M) { M.go("net:" + ng.dataset.netgo); return; }
     if (ng) {
       var mem = netMembers(ng.dataset.netgo);
       selectNet(ng.dataset.netgo, mem[0] && mem[0].part, mem[0] && mem[0].k);
@@ -1019,11 +1122,12 @@
       return;
     }
     var fn = t.closest("[data-fn]");
-    if (fn && sel) {
-      var f = byId[sel].functions[+fn.dataset.fn];
+    var fnOf = M ? M.selected() : sel;
+    if (fn && fnOf && byId[fnOf]) {
+      var f = byId[fnOf].functions[+fn.dataset.fn];
       var box = document.getElementById("atlas-fn-cite");
       citeSeq = citeList.length;
-      box.innerHTML = citeHTML({ t: "code", root: byId[sel].root || "fw", path: f.path, line: f.line });
+      box.innerHTML = citeHTML({ t: "code", root: byId[fnOf].root || "fw", path: f.path, line: f.line });
       loadCode(box.querySelector(".at-cite"), citeList[citeList.length - 1]);
     }
   });
@@ -1049,6 +1153,7 @@
     schedule();
   }, { passive: false });
   document.getElementById("atlas-tilt").addEventListener("input", function (e) {
+    if (M) return;
     setTilt(e.target.value / 100);
     if (sel) { cam.x = byId[sel].px; cam.y = byId[sel].py; render(); } else fit(true);
   });
@@ -1074,9 +1179,10 @@
   }
 
   // search: parts, pins, nets, modules, functions
-  var sInput = document.getElementById("atlas-search"), sRes = document.getElementById("atlas-search-results"), sIndex = [], sHits = [];
+  var sInput = document.getElementById("atlas-search"), sRes = document.getElementById("atlas-search-results"), sIndex = [], sHits = [], sHl = 0;
   function buildSearch() {
     sIndex = [];
+    if (M) { sIndex = M.searchIndex(); return; }
     nodes.forEach(function (n) {
       sIndex.push({ key: (n.label + " " + (n.mpn || "") + " " + (n.value || "") + " " + (n.sub || "")).toLowerCase(), id: n.id, label: n.label, where: layerName(n) });
       (n.functions || []).forEach(function (f) { sIndex.push({ key: f.name.toLowerCase(), id: n.id, label: f.name + "()", where: n.label }); });
@@ -1087,15 +1193,15 @@
     });
   }
   sInput.addEventListener("input", function () {
-    var q = sInput.value.trim().toLowerCase();
-    sRes.innerHTML = ""; sHits = [];
+    var q = sInput.value.trim().toLowerCase().replace(/^why\s+/, "");
+    sRes.innerHTML = ""; sHits = []; sHl = 0;
     if (!q) { sRes.classList.remove("open"); return; }
     var exact = [], part = [];
     sIndex.forEach(function (it) {
       if (it.key.indexOf(q) < 0) return;
       (it.label.toLowerCase() === q || it.key.split(" ")[0] === q ? exact : part).push(it);
     });
-    sHits = exact.concat(part).slice(0, 10);
+    sHits = exact.concat(part).slice(0, 12);
     sHits.forEach(function (it, i) {
       var b = document.createElement("button");
       b.type = "button";
@@ -1109,6 +1215,7 @@
   function pick(it) {
     sRes.classList.remove("open");
     sInput.blur();
+    if (M) { M.pick(it); return; }
     if (it.net) {
       var mem = netMembers(it.net);
       selectNet(it.net, mem[0] && mem[0].part, mem[0] && mem[0].k);
@@ -1119,17 +1226,24 @@
     centerOn(it.id, byId[it.id].kind === "part" ? Math.max(cam.z, 1.6) : Math.max(cam.z, 0.9));
   }
   sInput.addEventListener("keydown", function (e) {
-    if (e.key === "Enter" && sHits[0]) pick(sHits[0]);
+    if (e.key === "Enter" && sHits[sHl]) pick(sHits[sHl]);
     if (e.key === "Escape") { sRes.classList.remove("open"); sInput.blur(); }
+    if ((e.key === "ArrowDown" || e.key === "ArrowUp") && sHits.length) {
+      e.preventDefault();
+      sHl = (sHl + (e.key === "ArrowDown" ? 1 : sHits.length - 1)) % sHits.length;
+      Array.prototype.forEach.call(sRes.children, function (b, i) { b.classList.toggle("hl", i === sHl); });
+    }
   });
   document.addEventListener("keydown", function (e) {
     if (!panel.classList.contains("active") || !G) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (M && M.key(e)) { e.preventDefault(); return; }
     if (e.key === "/") { e.preventDefault(); sInput.focus(); }
     else if (e.key === "n") gotoProblem(problemIx + 1);
     else if (e.key === "p") gotoProblem(problemIx < 0 ? problems.length - 1 : problemIx - 1);
     else if (e.key === "f") fit();
-    else if (e.key === "t") animateTilt(T > 0.5 ? 0 : 1);
+    else if (e.key === "t" && !M) animateTilt(T > 0.5 ? 0 : 1);
     else if (e.key === "Escape") select(null);
   });
   window.addEventListener("resize", function () { if (panel.classList.contains("active")) { measure(); schedule(); } });
@@ -1156,6 +1270,11 @@
     select: select, selectNet: selectNet, gotoProblem: gotoProblem, setTilt: setTilt, fit: fit,
     zoom: function (z) { cam.z = z; render(); },
     center: function (id, z) { var n = byId[id]; cam.x = n.px; cam.y = n.py; if (z) cam.z = z; render(); },
-    state: function () { return { atlas: atlasId, nodes: nodes.length, edges: edges.length, sel: sel, net: selNet, z: cam.z, T: T, problems: problems.length }; }
+    state: function () { return { atlas: atlasId, nodes: nodes.length, edges: edges.length, sel: sel, net: selNet, z: cam.z, T: T, problems: problems.length, schema: G ? G.schema : null }; },
+    map: function () { return M ? M.state() : null; },
+    go: function (a) { return M ? M.go(a) : false; },
+    key: function (k) { return M ? M.key({ key: k }) : false; },
+    resolve: function (a) { return M ? M.resolves(a) : false; },
+    look: function (x, y, z) { cam.x = x; cam.y = y; cam.z = z; render(); }
   };
 })();

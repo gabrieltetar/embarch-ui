@@ -141,6 +141,8 @@ def main() -> int:
         st = wait("return window.__atlas && window.__atlas.state().nodes ? window.__atlas.state() : null")
         g = json.loads(FIXTURE.read_text())
         check("the map loads the atlas's graph", st and st["nodes"] == g["counts"]["nodes"], st)
+        check("a schema-1 atlas draws as the layered view, not as the footprint map",
+              js("return window.__atlas.map()") is None and js("return document.querySelectorAll('#atlas-map .at-rgn').length") > 0)
         parts = [n for n in g["nodes"] if n["kind"] == "part"]
         check("every part on both boards is drawn", js("return document.querySelectorAll('#atlas-map .at-part').length") == len(parts))
         check("resistors are zigzag symbols, ICs and connectors boxes",

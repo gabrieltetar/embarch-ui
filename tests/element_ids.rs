@@ -47,7 +47,7 @@ use std::collections::{HashMap, HashSet};
 const INDEX_HTML: &str = include_str!("../assets/index.html");
 const APP_JS: &str = include_str!("../assets/app.js");
 /// The Atlas tab's map, served beside `app.js` and held to the same two rules.
-const ATLAS_JS: &str = include_str!("../assets/atlas.js");
+const ATLAS_JS: &str = concat!(include_str!("../assets/atlas.js"), include_str!("../assets/atlas-map.js"));
 /// The Topology tab's bench canvas, a file of its own and held to the same two rules.
 const BENCH_JS: &str = include_str!("../assets/bench.js");
 /// The part editor, which builds its dialog's markup itself: held to the same two rules.
