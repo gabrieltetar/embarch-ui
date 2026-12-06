@@ -4,6 +4,7 @@ use serde_json::Value;
 
 const FIXTURE: &str = include_str!("fixtures/atlas/pl1/graph.v2.json");
 const FIXTURE_V3: &str = include_str!("fixtures/atlas/pl1/graph.v3.json");
+const FIXTURE_V3_CHANGED: &str = include_str!("fixtures/atlas/pl1/graph.v3.changed.json");
 const MAP_JS: &str = include_str!("../assets/atlas-map.js");
 const ATLAS_JS: &str = include_str!("../assets/atlas.js");
 const STYLE_CSS: &str = include_str!("../assets/style.css");
@@ -18,6 +19,10 @@ fn graph() -> Value {
 
 fn graph_v3() -> Value {
     serde_json::from_str(FIXTURE_V3).expect("the PL-1 schema-3 fixture parses")
+}
+
+fn graph_v3_changed() -> Value {
+    serde_json::from_str(FIXTURE_V3_CHANGED).expect("the PL-1 build B fixture parses")
 }
 
 fn token_lists(level: &Value) -> Vec<(&str, Vec<&str>)> {
@@ -57,7 +62,7 @@ fn the_fixture_is_a_schema_2_graph_that_still_holds_schema_1() {
 #[test]
 fn every_level_token_is_one_the_tab_draws() {
     let mut unknown = BTreeSet::new();
-    for g in [graph(), graph_v3()] {
+    for g in [graph(), graph_v3(), graph_v3_changed()] {
         for level in g["map"]["levels"].as_array().unwrap() {
             for (list, tokens) in token_lists(level) {
                 let prefix = if list == "draw" { "d-" } else { "l-" };
@@ -118,6 +123,26 @@ fn every_coordinate_the_tab_draws_from_is_inside_the_floor() {
         for chip in chain["chips"].as_array().unwrap() {
             inside(chip, chip["label"].as_str().unwrap());
         }
+    }
+}
+
+#[test]
+fn build_b_names_its_base_serves_the_changed_lens_and_draws_ghosts_on_the_floor() {
+    let g = graph_v3_changed();
+    let base = g["changes"]["base"].as_str().expect("build B names its base");
+    assert!(base.starts_with("pl1@"));
+    let entities = g["changes"]["entities"].as_object().unwrap();
+    let lens = g["map"]["lenses"].as_array().unwrap().iter().find(|l| l["id"] == "changed").expect("the changed lens is served");
+    for mark in strs(lens, "marks") {
+        assert!(entities.contains_key(mark), "the changed lens marks {mark}, which changes does not name");
+    }
+    let (w, h) = (g["map"]["w"].as_f64().unwrap(), g["map"]["h"].as_f64().unwrap());
+    let ghosts = g["map"]["ghosts"].as_array().unwrap();
+    assert!(!ghosts.is_empty());
+    for gh in ghosts {
+        let id = gh["id"].as_str().unwrap();
+        assert_eq!(entities[id]["kind"], "removed", "ghost {id} is not a removed entity");
+        assert!(gh["x"].as_f64().unwrap() >= 0.0 && gh["x"].as_f64().unwrap() <= w && gh["y"].as_f64().unwrap() <= h, "ghost {id} lies off the floor");
     }
 }
 
@@ -215,6 +240,8 @@ fn the_map_restates_no_served_vocabulary() {
         "MAP.home",
         "MAP.core",
         "MAP.moved",
+        "MAP.ghosts",
+
         "G.why",
         "G.planes",
         "G.story",

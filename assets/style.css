@@ -2958,7 +2958,6 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .mp-fl-reason { white-space: normal; }
 .mp-f.strip.oneline > .mp-f-rect { stroke-dasharray: none; stroke: var(--border-strong); fill: var(--bg-surface); }
 .mp-fl.strip.oneline { justify-content: center; padding-top: 0; padding-bottom: 0; }
-.mp-f.gone > .mp-f-rect, .mp-g.gone > .mp-g-rect, .mp-p.gone > .mp-p-rect { stroke-dasharray: 3 4; fill: none !important; stroke: var(--text-tertiary); }
 .mp-g.empty > .mp-g-rect { stroke-dasharray: 2 5; fill: none !important; }
 
 .mp-zl { position: absolute; transform: translateY(calc(-100% - 6px)); display: flex; align-items: baseline; gap: 8px; white-space: nowrap; overflow: hidden; font: 650 10.5px var(--font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--text-tertiary); pointer-events: none; }
@@ -2966,13 +2965,16 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .mp-zl-drafted { font-weight: 500; letter-spacing: .04em; text-transform: none; color: var(--mp-proposed); }
 
 .mp-p { display: none; }
-.mp-on .mp-p.d-periph-block, .mp-on .mp-p.d-group-block, .mp-on .mp-p.d-group-outline { display: block; }
+.mp-on .mp-p.d-periph-block { display: block; }
 .mp-p-rect { fill: var(--bg-surface); stroke: var(--accent); stroke-width: 1.4; }
 .mp-p.ref > .mp-p-rect { stroke-dasharray: 5 3; fill: none; }
 .mp-p.ol-dashed > .mp-p-rect { stroke: var(--mp-proposed); }
 .mp-p:hover > .mp-p-rect { stroke-width: 2.2; }
 .mp-pl { position: absolute; box-sizing: border-box; display: none; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1px; padding: 0 7px; overflow: hidden; pointer-events: none; font-family: var(--font-ui); }
-.mp-on .mp-pl.d-periph-block, .mp-on .mp-pl.d-group-block, .mp-on .mp-pl.d-group-outline { display: flex; }
+.mp-on .mp-pl.d-periph-block { display: flex; }
+.mp-p-line { fill: none; stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 4 4; stroke-opacity: .7; vector-effect: non-scaling-stroke; }
+.mp-link.ol-dashed .mp-link-line { stroke-dasharray: 7 5; }
+.mp-link.ol-dotted .mp-link-line { stroke-dasharray: 1.5 5; stroke-linecap: round; }
 
 .mp-pl-name { font: 650 11.5px var(--font-mono); color: var(--accent-strong); white-space: nowrap; }
 .mp-pl-scope { font-size: 10px; color: var(--text-tertiary); white-space: nowrap; }
@@ -3065,5 +3067,7 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .show-changed .mp-ghost.k-part:not(.d-part-symbol), .show-changed .mp-ghl.k-part:not(.d-part-symbol),
 .show-changed .mp-ghost.k-feature:not(.d-feature-tile):not(.d-feature-outline), .show-changed .mp-ghl.k-feature:not(.d-feature-tile):not(.d-feature-outline) { display: none; }
 #atlas-map .mp-face.with-block .mp-face-lbl { display: none; }
-.mp-on .mp-gl.stage.d-chain-ribbon .mp-gl-tab { top: 9px; }
 .mp-fl.strip.oneline .mp-fl-head .mp-name { white-space: nowrap; display: block; text-overflow: ellipsis; max-width: 100%; }
+.mp-on .mp-pl .mp-pl-name, .mp-on .mp-pl .mp-pl-scope { display: none; }
+.mp-on .mp-pl.l-periph-name .mp-pl-name, .mp-on .mp-pl.l-periph-name .mp-pl-scope { display: block; }
+.mp-on .mp-pl.sm.l-periph-name .mp-pl-scope { display: none; }

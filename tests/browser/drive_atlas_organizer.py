@@ -14,6 +14,7 @@ BASE = addr.gecko_url()
 FIXTURES = REPO / "tests" / "fixtures" / "atlas" / "pl1"
 V3 = FIXTURES / "graph.v3.json"
 V2 = FIXTURES / "graph.v2.json"
+CHANGED = FIXTURES / "graph.v3.changed.json"
 SYNTH_CORE_GROUPS = 60
 SYNTH_SUBS = 5
 
@@ -97,7 +98,9 @@ def project(tmp: Path):
         "synth": ("0000000000a3", big_core(base)),
         "future": ("0000000000a4", future),
         "v2": ("0000000000a5", json.loads(V2.read_text())),
-        "changed": ("0000000000a7", with_changes(base, "pl1@" + head[:12])),
+        "base": (json.loads(CHANGED.read_text())["changes"]["base"].split("@")[1], base),
+        "changed": ("b2c3d4e5f6a7", json.loads(CHANGED.read_text())),
+
     }
     ids = {}
     for k, (commit, g) in atlases.items():
@@ -161,26 +164,6 @@ def up_chain(g, key):
         out.insert(0, ups[0][0])
         at = ups[0][0]
     return out
-
-
-GHOST = "grp:main:u9"
-
-
-def with_changes(g, base_id):
-    g = copy.deepcopy(g)
-    sense = next(x for x in g["groups"] if x["id"] == "grp:main:charge-sense")
-    next(m for m in sense["members"] if m["id"] == "hw:main:R17")["changed"] = [{"field": "value", "was": "20 mΩ", "now": "25 mΩ"}]
-    charging = next(f for f in g["map"]["footprints"] if f["id"] == "feat:charging")
-    g["map"]["footprints"].append({"id": GHOST, "kind": "group", "parent": "feat:charging", "board": "main",
-                                   "x": charging["x"] + charging["w"] - 240.0, "y": charging["y"] + 60.0, "w": 220.0, "h": 150.0, "ghost": True})
-    g["changes"] = {"base": base_id, "warnings": [], "entities": {
-        "hw:main:R17": {"kind": "changed", "was": {"value": "20 mΩ"}, "now": {"value": "25 mΩ"}, "why": None},
-        "grp:main:j5": {"kind": "moved", "was": "feat:debug", "now": None, "why": "the driver code:fw:drivers/expansion is not in this build"},
-        "feat:log-storage": {"kind": "changed", "was": {"tier": "transport"}, "now": {"tier": "core"}, "why": "made_at moved to store"},
-        "net:main:VREF_2V5": {"kind": "renamed", "was": "net:main:VREF_RAW", "now": "net:main:VREF_2V5", "why": None},
-        GHOST: {"kind": "removed", "was": "Old charge LED", "now": None, "why": "its parts left the board"},
-    }}
-    return g
 
 
 def overlaps(rects):
@@ -409,36 +392,44 @@ def main() -> int:
 
         open_atlas(ids["changed"])
         pick = lambda aid: js("var s=document.querySelector('#atlas-elev .mp-changed-pick'); s.value=arguments[0]; s.dispatchEvent(new Event('change', {bubbles: true})); return s.value", [aid])
-        check("an atlas with changes opens with the changed view off and its ghost hidden",
-              state()["changed"] is None and shown(".mp-ghost") == 0 and js("return !!document.querySelector('#atlas-elev .mp-changed-pick')"))
-        pick(ids["head"])
+        lens_c = next(l for l in changed["map"]["lenses"] if l["id"] == "changed")
+        ghost = changed["map"]["ghosts"][0]
+        check("an atlas with changes opens with the changed view off and its ghosts hidden",
+              state()["changed"] is None and not lens_c["on"] and shown(".mp-ghost") == 0 and js("return !!document.querySelector('#atlas-elev .mp-changed-pick')"))
+        pick(changed["changes"]["base"])
         settle()
-        ents = changed["changes"]["entities"]
-        drawn_ids = sorted(k for k in ents if any(f["id"] == k for f in changed["map"]["footprints"]))
+        footprinted = {f["id"] for f in changed["map"]["footprints"]}
         lit = sorted(set(js("return [...document.querySelectorAll('#atlas-map .lm-changed[data-id]')].map(e => e.dataset.id)")))
         chip = js("var c=document.querySelector('.mp-lens.lens-k-changed'); return c ? [c.classList.contains('on'), c.querySelector('b').textContent] : null")
-        check("picking the base turns on the changed lens, and it marks exactly the entities of changes", state()["changedOn"] and lit == drawn_ids and chip == [True, str(len(ents))], (lit, drawn_ids, chip))
-        hidden_at_home = shown(".mp-ghost[data-id=\"%s\"]" % GHOST) == 0
-        js("window.__atlas.go('feat:charging')")
+        check("picking the base turns on the served changed lens, and it marks exactly its entities",
+              state()["changedOn"] and lit == sorted(m for m in lens_c["marks"] if m in footprinted) and chip == [True, str(lens_c["count"])], (lit, chip))
+        js("window.__atlas.go(arguments[0])", [ghost["id"]])
         settle()
-        check("the removed group is a ghost at its old place, dashed and struck, drawn where its tile draws its groups",
-              hidden_at_home and
-
-              shown(".mp-ghost[data-id=\"%s\"]" % GHOST) == 1 and js("return !!document.querySelector('.mp-ghost[data-id=\"%s\"] .mp-ghost-strike')" % GHOST)
-              and js("return getComputedStyle(document.querySelector('.mp-ghost[data-id=\"%s\"] .mp-ghost-rect')).strokeDasharray" % GHOST) not in ("none", ""))
-        js("window.__atlas.go('grp:main:j5')")
+        g_box = js(
+"var r=document.querySelector('.mp-ghost[data-id=\"'+arguments[0]+'\"] .mp-ghost-rect'); return r && getComputedStyle(r.parentNode).display !== 'none' ? [+r.getAttribute('x'), +r.getAttribute('y'), +r.getAttribute('width'), getComputedStyle(r).strokeDasharray] : null", [ghost["id"]])
+        check("the removed part is a ghost at its tombstone, dashed and struck, drawn where its group draws its parts",
+              g_box and abs(g_box[0] + g_box[2] / 2 - ghost["x"]) < 0.2 and g_box[3] not in ("none", "")
+              and js("return !!document.querySelector('.mp-ghost[data-id=\"'+arguments[0]+'\"] .mp-ghost-strike')", [ghost["id"]]), g_box)
+        moved = next(a for a, e in changed["changes"]["entities"].items() if e["kind"] == "moved")
+        js("window.__atlas.go(arguments[0])", [moved])
         settle()
         first = js("var r=document.querySelector('#atlas-inspector .mp-rung'); return r ? [r.dataset.rung, r.textContent] : null")
-        debug_name = next(f["name"] for f in changed["features"] if f["id"] == "feat:debug")
-        check("the why panel opens with the changed rung: was, now and the reason", first and first[0] == "changed" and debug_name + " → none" in first[1] and "drivers/expansion" in first[1], first)
-
-        js("window.__atlas.go('grp:main:charge-sense')")
+        mv = changed["changes"]["entities"][moved]
+        was_name = next(f["name"] for f in changed["features"] if f["id"] == mv["was"])
+        check("the why panel opens with the changed rung: was, now and the reason",
+              first and first[0] == "changed" and was_name + " → none" in first[1] and mv["why"] in first[1], first)
+        part = next(a for a, e in changed["changes"]["entities"].items() if e["kind"] == "changed" and a.startswith("hw:"))
+        host = next(x["id"] for x in changed["groups"] if any(m["id"] == part for m in x["members"]))
+        pe = changed["changes"]["entities"][part]
+        js("window.__atlas.go(arguments[0])", [host])
         settle()
-        badge = js("return [...document.querySelectorAll('#atlas-inspector .mp-wn')].map(e => e.textContent)")
-        check("a member whose value changed carries its was → now badge", badge == ["value 20 mΩ → 25 mΩ"], badge)
-        js("window.__atlas.go(arguments[0])", [GHOST])
+        badge = js("return [...document.querySelectorAll('#atlas-inspector .mp-wn.since')].map(e => e.textContent)")
+        field = next(iter(pe["now"]))
+        check("a member that changed since the base carries its was → now badge", badge == ["%s %s → %s" % (field, pe["was"][field], pe["now"][field])], badge)
+        js("window.__atlas.go(arguments[0])", [ghost["id"]])
         settle()
-        check("a ghost selects as what was removed, and why", state()["sel"] == GHOST and "its parts left the board" in js("return document.getElementById('atlas-inspector').textContent"))
+        check("a ghost selects as what was removed", state()["sel"] == ghost["id"] and ghost["name"] in js("return document.querySelector('#atlas-inspector .at-title').textContent")
+              and "Removed since" in js("return document.getElementById('atlas-inspector').textContent"))
         pick(ids["changed"])
         settle()
         msg = js("var m=document.querySelector('#atlas-elev .mp-changed-state'); return m ? m.textContent : ''")
@@ -446,7 +437,8 @@ def main() -> int:
         pick(ids["v2"])
         settle()
         msg = js("var m=document.querySelector('#atlas-elev .mp-changed-state'); return m ? m.textContent : ''")
-        check("picking an atlas it holds no changes against prints the command that makes them", "join --base " + ids["v2"] in msg, msg)
+        check("picking an atlas it holds no changes against prints the command that makes them",
+              "embarch-atlas join %s --base %s" % (ids["changed"], ids["v2"]) in msg, msg)
 
         open_atlas(ids["v2"])
 

@@ -4,7 +4,7 @@
  "board": "pl1",
  "boards": [
   {
-   "groups_key": "9b6f1a96fbe2",
+   "groups_key": "b7e5297ccec9",
    "label": "main",
    "name": "board main schematic",
    "not_grouped": [
@@ -13,7 +13,7 @@
     "hw:main:TP3"
    ],
    "revision": null,
-   "roles_key": "3b72a95863a5"
+   "roles_key": "c38a500ad0f2"
   }
  ],
  "changes": null,
@@ -532,7 +532,9 @@
     "p": 5,
     "t": "doc"
    },
-   "features": [],
+   "features": [
+    "feat:ph-measurement"
+   ],
    "id": "req:PL-001",
    "kind": "req",
    "label": "PL-001",
@@ -546,7 +548,9 @@
     "p": 5,
     "t": "doc"
    },
-   "features": [],
+   "features": [
+    "feat:charging"
+   ],
    "id": "req:PL-002",
    "kind": "req",
    "label": "PL-002",
@@ -857,14 +861,26 @@
    ],
    "prov": "engineer-confirmed",
    "purpose": "Charges the cell from USB at up to 500 mA and reports the charge current.",
-   "requirements": [],
+   "requirements": [
+    {
+     "basis": "id printed under the heading",
+     "cite": {
+      "doc": "pl1-prd@1.2",
+      "p": 7,
+      "t": "doc"
+     },
+     "id": "req:PL-002",
+     "missing": false,
+     "prov": "deterministic"
+    }
+   ],
    "roll": {
     "groups": 3,
     "info": 0,
     "mis": 0,
     "not_grouped": 0,
     "parts": 22,
-    "proposed": 6,
+    "proposed": 7,
     "test_points": 1,
     "unv": 0
    },
@@ -982,20 +998,20 @@
    "drafted": "2026-12-01",
    "dt": [
     {
-     "basis": "chain of grp:main:log-flash: spi1.cs-gpios",
+     "basis": null,
      "cite": null,
      "id": "dt:spi1",
      "missing": false,
-     "prov": "deterministic"
+     "prov": "engineer-declared"
     }
    ],
    "externals": [],
    "groups": [
     {
-     "basis": null,
+     "basis": "its chain reaches dt:spi1",
      "cite": null,
      "id": "grp:main:log-flash",
-     "prov": "llm-unverified"
+     "prov": "deterministic"
     }
    ],
    "id": "feat:log-storage",
@@ -1022,13 +1038,13 @@
    "peripherals": [
     {
      "id": "periph:GPIOA",
-     "prov": "llm-unverified",
+     "prov": "deterministic",
      "scope": "shared",
      "via": "pin:PA4"
     },
     {
      "id": "periph:SPI1",
-     "prov": "deterministic",
+     "prov": "engineer-declared",
      "scope": "dedicated",
      "via": "dt:spi1"
     }
@@ -1054,7 +1070,7 @@
     "mis": 0,
     "not_grouped": 0,
     "parts": 5,
-    "proposed": 5,
+    "proposed": 4,
     "test_points": 0,
     "unv": 0
    },
@@ -1251,14 +1267,26 @@
    ],
    "prov": "engineer-confirmed",
    "purpose": "Measures the probe voltage and logs a calibrated pH value every 10 s.",
-   "requirements": [],
+   "requirements": [
+    {
+     "basis": "id printed under the heading",
+     "cite": {
+      "doc": "pl1-prd@1.2",
+      "p": 5,
+      "t": "doc"
+     },
+     "id": "req:PL-001",
+     "missing": false,
+     "prov": "deterministic"
+    }
+   ],
    "roll": {
     "groups": 4,
     "info": 0,
     "mis": 0,
     "not_grouped": 0,
     "parts": 23,
-    "proposed": 8,
+    "proposed": 9,
     "test_points": 2,
     "unv": 0
    },
@@ -1533,7 +1561,7 @@
    "worst": "ok"
   }
  ],
- "fw": "/tmp/oub-pl1-on7064ot/fw",
+ "fw": "/tmp/oub-ab-kbact_zl/fw",
  "groups": [
   {
    "aliases": [],
@@ -2273,7 +2301,7 @@
    "id": "grp:main:gain-filter",
    "instance": null,
    "internal_nets": [
-    "net:main:PH_GAIN_FB",
+    "net:main:NetR4_1",
     "net:main:PH_GAIN_OUT"
    ],
    "layout": "page",
@@ -2834,9 +2862,9 @@
    "empty": false,
    "enables": [],
    "home": {
-    "basis": null,
+    "basis": "its chain reaches dt:spi1",
     "feature": "feat:log-storage",
-    "prov": "llm-unverified"
+    "prov": "deterministic"
    },
    "id": "grp:main:log-flash",
    "instance": null,
@@ -4367,8 +4395,8 @@
       "label": "probe voltage",
       "stage": 0,
       "w": 96.0,
-      "x": 102.0,
-      "y": 208.0
+      "x": 241.5,
+      "y": 81.0
      },
      {
       "at": "grp:main:probe-buffer",
@@ -4381,8 +4409,8 @@
       "label": "buffer",
       "stage": 1,
       "w": 96.0,
-      "x": 210.0,
-      "y": 208.0
+      "x": 349.5,
+      "y": 81.0
      },
      {
       "at": "grp:main:gain-filter",
@@ -4399,8 +4427,8 @@
       "label": "gain and filter",
       "stage": 2,
       "w": 96.0,
-      "x": 611.0,
-      "y": 208.0
+      "x": 759.5,
+      "y": 81.0
      },
      {
       "at": "periph:ADC1",
@@ -4413,8 +4441,8 @@
       "label": "convert",
       "stage": 3,
       "w": 96.0,
-      "x": 1094.0,
-      "y": 1018.0
+      "x": 1102.0,
+      "y": 81.0
      },
      {
       "at": "feat:log-storage",
@@ -4427,8 +4455,8 @@
       "label": "store",
       "stage": 4,
       "w": 96.0,
-      "x": 1839.0,
-      "y": 104.0
+      "x": 2094.0,
+      "y": 81.0
      },
      {
       "at": "feat:ble-link",
@@ -4441,8 +4469,8 @@
       "label": "send",
       "stage": 5,
       "w": 96.0,
-      "x": 2585.0,
-      "y": 104.0
+      "x": 2766.5,
+      "y": 81.0
      },
      {
       "at": "ext:phone-app",
@@ -4455,8 +4483,8 @@
       "label": "phone app",
       "stage": 6,
       "w": 96.0,
-      "x": 2693.0,
-      "y": 104.0
+      "x": 2874.5,
+      "y": 81.0
      }
     ],
     "id": "chain:ph",
@@ -4465,32 +4493,32 @@
     "prov": "llm-unverified",
     "pts": [
      [
-      150.0,
-      220.0
+      289.5,
+      93.0
      ],
      [
-      258.0,
-      220.0
+      397.5,
+      93.0
      ],
      [
-      659.0,
-      220.0
+      807.5,
+      93.0
      ],
      [
-      1142.0,
-      1030.0
+      1150.0,
+      93.0
      ],
      [
-      1887.0,
-      116.0
+      2142.0,
+      93.0
      ],
      [
-      2633.0,
-      116.0
+      2814.5,
+      93.0
      ],
      [
-      2741.0,
-      116.0
+      2922.5,
+      93.0
      ]
     ],
     "route": "axis",
@@ -4514,6 +4542,7 @@
     "board": null,
     "card": false,
     "h": 341.0,
+    "head": 86.0,
     "id": "feat:ble-link",
     "kind": "feature",
     "parent": null,
@@ -4539,6 +4568,8 @@
     "kind": "periph",
     "of": "periph:RADIO",
     "parent": "feat:ble-link",
+    "prov": "llm-unverified",
+    "scope": "dedicated",
     "w": 120.0,
     "x": 2599.0,
     "y": 220.0
@@ -4547,6 +4578,7 @@
     "board": null,
     "card": false,
     "h": 917.0,
+    "head": 86.0,
     "id": "feat:charging",
     "kind": "feature",
     "parent": null,
@@ -4592,6 +4624,8 @@
     "kind": "periph",
     "of": "periph:GPIOB",
     "parent": "feat:charging",
+    "prov": "engineer-confirmed",
+    "scope": "dedicated",
     "w": 120.0,
     "x": 206.0,
     "y": 1266.0
@@ -4600,6 +4634,7 @@
     "board": null,
     "card": false,
     "h": 377.0,
+    "head": 86.0,
     "id": "feat:debug",
     "kind": "feature",
     "parent": null,
@@ -4622,6 +4657,7 @@
     "board": null,
     "card": false,
     "h": 408.0,
+    "head": 86.0,
     "id": "feat:log-storage",
     "kind": "feature",
     "parent": null,
@@ -4647,6 +4683,8 @@
     "kind": "periph",
     "of": "periph:SPI1",
     "parent": "feat:log-storage",
+    "prov": "engineer-declared",
+    "scope": "dedicated",
     "w": 120.0,
     "x": 1853.0,
     "y": 220.0
@@ -4655,6 +4693,7 @@
     "board": null,
     "card": false,
     "h": 988.0,
+    "head": 86.0,
     "id": "feat:mcu-core",
     "kind": "feature",
     "parent": null,
@@ -4700,6 +4739,8 @@
     "kind": "periph",
     "of": "periph:ADC1",
     "parent": "feat:mcu-core",
+    "prov": "engineer-confirmed",
+    "scope": "shared",
     "w": 120.0,
     "x": 1090.0,
     "y": 1030.0
@@ -4711,6 +4752,8 @@
     "kind": "periph",
     "of": "periph:GPIOA",
     "parent": "feat:mcu-core",
+    "prov": "deterministic",
+    "scope": "shared",
     "w": 120.0,
     "x": 1228.0,
     "y": 1030.0
@@ -4722,6 +4765,8 @@
     "kind": "periph",
     "of": "periph:IWDG",
     "parent": "feat:mcu-core",
+    "prov": "deterministic",
+    "scope": "none",
     "w": 120.0,
     "x": 1366.0,
     "y": 1030.0
@@ -4733,6 +4778,8 @@
     "kind": "periph",
     "of": "periph:RCC",
     "parent": "feat:mcu-core",
+    "prov": "deterministic",
+    "scope": "none",
     "w": 120.0,
     "x": 1504.0,
     "y": 1030.0
@@ -4741,6 +4788,7 @@
     "board": null,
     "card": false,
     "h": 794.0,
+    "head": 86.0,
     "id": "feat:ph-measurement",
     "kind": "feature",
     "parent": null,
@@ -4804,6 +4852,7 @@
     "board": null,
     "card": false,
     "h": 701.0,
+    "head": 86.0,
     "id": "feat:power-tree",
     "kind": "feature",
     "parent": null,
@@ -4847,6 +4896,7 @@
     "h": 375.0,
     "id": "map:unassigned",
     "kind": "unassigned",
+    "name": "Used by no feature",
     "parent": null,
     "w": 454.0,
     "x": 188.0,
@@ -4878,6 +4928,7 @@
     "h": 60.0,
     "id": "map:no-home",
     "kind": "no-home",
+    "name": "No home, serves features",
     "parent": null,
     "w": 220.0,
     "x": 688.0,
@@ -4888,6 +4939,7 @@
     "h": 216.0,
     "id": "map:not-grouped:main",
     "kind": "not-grouped",
+    "name": "Not grouped · board main",
     "parent": null,
     "w": 220,
     "x": 954.0,
@@ -4903,21 +4955,39 @@
   },
   "lenses": [
    {
-    "count": 12,
+    "count": 30,
     "id": "proposed",
     "marks": [
      "feat:ble-link",
+     "feat:charging",
      "feat:debug",
      "feat:log-storage",
+     "feat:ph-measurement",
      "feat:ph-temp-comp",
+     "feat:power-tree",
      "grp:main:ant1",
+     "grp:main:battery",
+     "grp:main:charge-sense",
+     "grp:main:charger",
      "grp:main:d4",
      "grp:main:gain-filter",
      "grp:main:j5",
+     "grp:main:ldo-3v3",
+     "grp:main:log-flash",
+     "grp:main:lse-crystal",
+     "grp:main:mcu-core",
+     "grp:main:probe-buffer",
      "grp:main:rt1",
+     "grp:main:swd",
      "grp:main:u5",
+     "grp:main:usb-input",
+     "grp:main:vbat-divider",
      "hw:main:C37",
-     "hw:main:R10"
+     "hw:main:R10",
+     "link:ble-link:mcu-core:signal",
+     "link:debug:mcu-core:signal",
+     "link:log-storage:mcu-core:bus",
+     "link:log-storage:mcu-core:signal"
     ],
     "name": "Proposed",
     "note": "drafts no engineer has confirmed",
@@ -5160,6 +5230,7 @@
       "draw": [
        "feature-outline",
        "group-block",
+       "periph-block",
        "feature-link",
        "strip"
       ],
@@ -5181,20 +5252,23 @@
       "draw": [
        "feature-tile",
        "feature-link",
-       "group-outline"
+       "group-outline",
+       "periph-block"
       ],
       "label": [
        "feature-name",
        "feature-purpose",
        "feature-prov",
        "feature-roll",
-       "group-name"
+       "group-name",
+       "periph-name"
       ]
      },
      "sch": {
       "draw": [
        "feature-outline",
        "group-block",
+       "periph-block",
        "group-port",
        "test-point-dot",
        "strip"
@@ -5219,22 +5293,24 @@
      "feat": {
       "draw": [
        "feature-tile",
-       "group-outline"
+       "group-outline",
+       "periph-block"
       ],
       "label": [
        "feature-name",
        "group-name",
-       "group-purpose"
+       "group-purpose",
+       "periph-name"
       ]
      },
      "sch": {
       "draw": [
        "feature-outline",
        "group-outline",
+       "periph-block",
        "group-port",
        "part-symbol",
-       "test-point-dot",
-       "wire"
+       "test-point-dot"
       ],
       "label": [
        "group-name",
@@ -5242,7 +5318,8 @@
        "refdes",
        "value",
        "role",
-       "net-name"
+       "net-name",
+       "periph-name"
       ]
      }
     }
@@ -5267,9 +5344,9 @@
      "sch": {
       "draw": [
        "group-outline",
+       "periph-block",
        "part-symbol",
        "test-point-dot",
-       "wire",
        "pin-stub"
       ],
       "label": [
@@ -5296,6 +5373,7 @@
     "nets": [
      "net:main:RF_OUT"
     ],
+    "prov": "llm-unverified",
     "pts": [
      [
       2820.0,
@@ -5321,6 +5399,7 @@
      "net:main:CHG_STAT_N",
      "net:main:ICHG_SENSE"
     ],
+    "prov": "engineer-confirmed",
     "pts": [
      [
       578.0,
@@ -5345,6 +5424,7 @@
     "nets": [
      "net:main:VBAT_SENSE_N"
     ],
+    "prov": "engineer-confirmed",
     "pts": [
      [
       955.0,
@@ -5368,6 +5448,7 @@
      "net:main:SWDIO",
      "net:main:SWO"
     ],
+    "prov": "deterministic",
     "pts": [
      [
       1718.0,
@@ -5390,6 +5471,7 @@
      "net:main:LOG_SPI_MOSI",
      "net:main:LOG_SPI_SCK"
     ],
+    "prov": "llm-unverified",
     "pts": [
      [
       1835.0,
@@ -5410,6 +5492,7 @@
     "nets": [
      "net:main:LOG_FLASH_NCS"
     ],
+    "prov": "llm-unverified",
     "pts": [
      [
       1835.0,
@@ -5431,6 +5514,7 @@
      "net:main:PH_ADC",
      "net:main:PH_TEMP_ADC"
     ],
+    "prov": "engineer-confirmed",
     "pts": [
      [
       1072.0,
@@ -5451,6 +5535,7 @@
     "nets": [
      "net:main:VBAT_ADC"
     ],
+    "prov": "engineer-confirmed",
     "pts": [
      [
       1314.0,
@@ -6151,7 +6236,7 @@
     }
    }
   },
-  "w": 3094.0,
+  "w": 3140.0,
   "warnings": [],
   "zones": [
    {
@@ -6330,6 +6415,256 @@
   ]
  },
  "near": {
+  "check:doc-part-not-on-board:PL-009:SSD1306": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": null,
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "check",
+   "label": "requirement PL-009 names SSD1306, which no board holds",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "check:group-no-driver:grp:main:d4": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": null,
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "check",
+   "label": "grp:main:d4 reaches MCU pins and no driver binds what it rea",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "check:group-no-driver:grp:main:j5": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": null,
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "check",
+   "label": "grp:main:j5 reaches MCU pins and no driver binds what it rea",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "check:group-no-driver:grp:main:lse-crystal": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": null,
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "check",
+   "label": "grp:main:lse-crystal reaches MCU pins and no driver binds wh",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "check:group-no-driver:grp:main:swd": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": null,
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "check",
+   "label": "grp:main:swd reaches MCU pins and no driver binds what it re",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "check:periph-no-feature:periph:IWDG": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": null,
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "check",
+   "label": "periph:IWDG is in use and no feature reaches it",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "check:periph-no-feature:periph:RCC": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": null,
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "check",
+   "label": "periph:RCC is in use and no feature reaches it",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "check:supply-no-source:net:main:VBAT": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": null,
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "check",
+   "label": "main:VBAT: no part is proven to drive this supply",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "check:supply-no-source:net:main:VBUS_PROT": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": null,
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "check",
+   "label": "main:VBUS_PROT: no part is proven to drive this supply",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "check:unused-not-dormant:feat:debug": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": null,
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "check",
+   "label": "no devicetree use reaches feat:debug in this build, and the ",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
   "code:fw:app/ble_svc": {
    "above": [],
    "at": {
@@ -7348,6 +7683,11 @@
      "dt:isense",
      "isense",
      "?"
+    ],
+    [
+     "req:PL-002",
+     "PL-002",
+     "?"
     ]
    ],
    "at": {
@@ -7500,7 +7840,13 @@
     ]
    ],
    "e": null,
-   "flags": [],
+   "flags": [
+    [
+     "check:unused-not-dormant:feat:debug",
+     "no devicetree use reaches feat:debug in this build, and the ",
+     ""
+    ]
+   ],
    "kind": "feature",
    "label": "Storage and debug",
    "mark": "?",
@@ -7540,7 +7886,7 @@
     [
      "dt:spi1",
      "spi1",
-     "?"
+     ""
     ],
     [
      "req:PL-004",
@@ -7783,6 +8129,11 @@
     [
      "dt:adc1",
      "adc1",
+     "?"
+    ],
+    [
+     "req:PL-001",
+     "PL-001",
      "?"
     ]
    ],
@@ -8384,11 +8735,6 @@
    ],
    "next": [
     [
-     "grp:main:mcu-core",
-     "MCU decoupling and reset",
-     "?"
-    ],
-    [
      "periph:ADC1",
      "ADC1",
      "?"
@@ -8507,13 +8853,7 @@
     "GPIOB",
     ""
    ],
-   "next": [
-    [
-     "grp:main:mcu-core",
-     "MCU decoupling and reset",
-     "?"
-    ]
-   ],
+   "next": [],
    "prev": [
     [
      "grp:main:ldo-3v3",
@@ -8592,6 +8932,11 @@
      "q:orphan:net:main:STAT_LED",
      "G6 MCU · LED-0402-GRN (D4) hangs on STAT_LED, MCU pin",
      ""
+    ],
+    [
+     "check:group-no-driver:grp:main:d4",
+     "grp:main:d4 reaches MCU pins and no driver binds what it rea",
+     ""
     ]
    ],
    "kind": "group",
@@ -8599,13 +8944,7 @@
    "mark": "?",
    "n": null,
    "next": [],
-   "prev": [
-    [
-     "grp:main:mcu-core",
-     "MCU decoupling and reset",
-     "?"
-    ]
-   ],
+   "prev": [],
    "s": null,
    "up": [],
    "w": [
@@ -8705,8 +9044,8 @@
      "?"
     ],
     [
-     "net:main:PH_GAIN_FB",
-     "PH_GAIN_FB",
+     "net:main:NetR4_1",
+     "NetR4_1",
      "?"
     ],
     [
@@ -8726,17 +9065,22 @@
      "periph:ADC1",
      "ADC1",
      "?"
-    ],
-    [
-     "grp:main:mcu-core",
-     "MCU decoupling and reset",
-     "?"
     ]
    ],
    "prev": [
     [
      "grp:main:probe-buffer",
      "Probe input buffer",
+     "?"
+    ],
+    [
+     "grp:main:ldo-3v3",
+     "3.3 V LDO",
+     "?"
+    ],
+    [
+     "grp:main:u5",
+     "pH front end · REF3025 (U5)",
      "?"
     ]
    ],
@@ -8909,6 +9253,11 @@
      "q:orphan:net:main:EXP_GPIO",
      "G6 Storage and debug · HDR-1X5-2MM (J5) hangs on EXP_",
      ""
+    ],
+    [
+     "check:group-no-driver:grp:main:j5",
+     "grp:main:j5 reaches MCU pins and no driver binds what it rea",
+     ""
     ]
    ],
    "kind": "group",
@@ -9013,6 +9362,11 @@
      "?"
     ],
     [
+     "grp:main:gain-filter",
+     "Gain and anti-alias filter",
+     "?"
+    ],
+    [
      "grp:main:j5",
      "Storage and debug · HDR-1X5-2MM (J5)",
      "?"
@@ -9025,6 +9379,11 @@
     [
      "grp:main:mcu-core",
      "MCU decoupling and reset",
+     "?"
+    ],
+    [
+     "grp:main:probe-buffer",
+     "Probe input buffer",
      "?"
     ],
     [
@@ -9138,11 +9497,6 @@
    "n": null,
    "next": [
     [
-     "grp:main:mcu-core",
-     "MCU decoupling and reset",
-     "?"
-    ],
-    [
      "periph:SPI1",
      "SPI1",
      "?"
@@ -9152,11 +9506,6 @@
     [
      "grp:main:ldo-3v3",
      "3.3 V LDO",
-     "?"
-    ],
-    [
-     "grp:main:mcu-core",
-     "MCU decoupling and reset",
      "?"
     ],
     [
@@ -9225,7 +9574,13 @@
     ]
    ],
    "e": null,
-   "flags": [],
+   "flags": [
+    [
+     "check:group-no-driver:grp:main:lse-crystal",
+     "grp:main:lse-crystal reaches MCU pins and no driver binds wh",
+     ""
+    ]
+   ],
    "kind": "group",
    "label": "32.768 kHz crystal",
    "mark": "",
@@ -9437,16 +9792,6 @@
    "n": null,
    "next": [
     [
-     "grp:main:d4",
-     "MCU · LED-0402-GRN (D4)",
-     "?"
-    ],
-    [
-     "grp:main:log-flash",
-     "SPI flash",
-     "?"
-    ],
-    [
      "periph:SPI1",
      "SPI1",
      "?"
@@ -9456,31 +9801,6 @@
     [
      "grp:main:ldo-3v3",
      "3.3 V LDO",
-     "?"
-    ],
-    [
-     "grp:main:charge-sense",
-     "Charge-current sense amplifier",
-     "?"
-    ],
-    [
-     "grp:main:charger",
-     "Charger",
-     "?"
-    ],
-    [
-     "grp:main:gain-filter",
-     "Gain and anti-alias filter",
-     "?"
-    ],
-    [
-     "grp:main:log-flash",
-     "SPI flash",
-     "?"
-    ],
-    [
-     "grp:main:rt1",
-     "Probe temperature divider",
      "?"
     ],
     [
@@ -9626,7 +9946,18 @@
      "?"
     ]
    ],
-   "prev": [],
+   "prev": [
+    [
+     "grp:main:ldo-3v3",
+     "3.3 V LDO",
+     "?"
+    ],
+    [
+     "grp:main:u5",
+     "pH front end · REF3025 (U5)",
+     "?"
+    ]
+   ],
    "s": [
     "feat:ph-temp-comp",
     "Temperature compensation",
@@ -9715,17 +10046,18 @@
    "n": null,
    "next": [
     [
-     "grp:main:mcu-core",
-     "MCU decoupling and reset",
-     "?"
-    ],
-    [
      "periph:ADC1",
      "ADC1",
      "?"
     ]
    ],
-   "prev": [],
+   "prev": [
+    [
+     "grp:main:u5",
+     "pH front end · REF3025 (U5)",
+     "?"
+    ]
+   ],
    "s": null,
    "up": [
     [
@@ -9797,7 +10129,13 @@
     ]
    ],
    "e": null,
-   "flags": [],
+   "flags": [
+    [
+     "check:group-no-driver:grp:main:swd",
+     "grp:main:swd reaches MCU pins and no driver binds what it re",
+     ""
+    ]
+   ],
    "kind": "group",
    "label": "SWD header",
    "mark": "",
@@ -9895,7 +10233,23 @@
     "Gain and anti-alias filter",
     "?"
    ],
-   "next": [],
+   "next": [
+    [
+     "grp:main:gain-filter",
+     "Gain and anti-alias filter",
+     "?"
+    ],
+    [
+     "grp:main:probe-buffer",
+     "Probe input buffer",
+     "?"
+    ],
+    [
+     "grp:main:rt1",
+     "Probe temperature divider",
+     "?"
+    ]
+   ],
    "prev": [
     [
      "grp:main:ldo-3v3",
@@ -14467,6 +14821,37 @@
    "up": [],
    "w": null
   },
+  "net:main:NetR4_1": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "NetR4_1",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:gain-filter",
+     "Gain and anti-alias filter",
+     "?"
+    ]
+   ],
+   "w": null
+  },
   "net:main:PH_ADC": {
    "above": [],
    "at": {
@@ -14515,37 +14900,6 @@
    "prev": [],
    "s": null,
    "up": [],
-   "w": null
-  },
-  "net:main:PH_GAIN_FB": {
-   "above": [],
-   "at": {
-    "feature": null,
-    "grid": null,
-    "group": null,
-    "plane": "sch",
-    "stage": null,
-    "tier": null
-   },
-   "below": [],
-   "beside": [],
-   "down": [],
-   "e": null,
-   "flags": [],
-   "kind": "net",
-   "label": "PH_GAIN_FB",
-   "mark": "",
-   "n": null,
-   "next": [],
-   "prev": [],
-   "s": null,
-   "up": [
-    [
-     "grp:main:gain-filter",
-     "Gain and anti-alias filter",
-     "?"
-    ]
-   ],
    "w": null
   },
   "net:main:PH_GAIN_OUT": {
@@ -15089,6 +15443,11 @@
      "q:supply:net:main:VBAT",
      "G6 main:VBAT has no proven source. Which part makes i",
      ""
+    ],
+    [
+     "check:supply-no-source:net:main:VBAT",
+     "main:VBAT: no part is proven to drive this supply",
+     ""
     ]
    ],
    "kind": "net",
@@ -15287,6 +15646,11 @@
     [
      "q:supply:net:main:VBUS_PROT",
      "G6 main:VBUS_PROT has no proven source. Which part ma",
+     ""
+    ],
+    [
+     "check:supply-no-source:net:main:VBUS_PROT",
+     "main:VBUS_PROT: no part is proven to drive this supply",
      ""
     ]
    ],
@@ -15726,7 +16090,13 @@
     "RCC",
     ""
    ],
-   "flags": [],
+   "flags": [
+    [
+     "check:periph-no-feature:periph:IWDG",
+     "periph:IWDG is in use and no feature reaches it",
+     ""
+    ]
+   ],
    "kind": "periph",
    "label": "IWDG",
    "mark": "",
@@ -15822,7 +16192,13 @@
    "beside": [],
    "down": [],
    "e": null,
-   "flags": [],
+   "flags": [
+    [
+     "check:periph-no-feature:periph:RCC",
+     "periph:RCC is in use and no feature reaches it",
+     ""
+    ]
+   ],
    "kind": "periph",
    "label": "RCC",
    "mark": "",
@@ -16593,7 +16969,13 @@
     "stage": null,
     "tier": null
    },
-   "below": [],
+   "below": [
+    [
+     "feat:ph-measurement",
+     "pH measurement",
+     "?"
+    ]
+   ],
    "beside": [],
    "down": [],
    "e": null,
@@ -16618,7 +17000,13 @@
     "stage": null,
     "tier": null
    },
-   "below": [],
+   "below": [
+    [
+     "feat:charging",
+     "Charging",
+     "?"
+    ]
+   ],
    "beside": [],
    "down": [],
    "e": null,
@@ -16752,7 +17140,13 @@
    "beside": [],
    "down": [],
    "e": null,
-   "flags": [],
+   "flags": [
+    [
+     "check:doc-part-not-on-board:PL-009:SSD1306",
+     "requirement PL-009 names SSD1306, which no board holds",
+     ""
+    ]
+   ],
    "kind": "req",
    "label": "PL-009",
    "mark": "",
@@ -17295,6 +17689,22 @@
    ],
    "rail": false
   },
+  "main:NetR4_1": {
+   "board": "main",
+   "ground": false,
+   "group": "grp:main:gain-filter",
+   "groups": [
+    "grp:main:gain-filter"
+   ],
+   "name": "NetR4_1",
+   "pins": [
+    "C5-2",
+    "R3-2",
+    "R4-1",
+    "U8-4"
+   ],
+   "rail": false
+  },
   "main:PH_ADC": {
    "board": "main",
    "fw": {
@@ -17338,22 +17748,6 @@
     "U3-1",
     "U3-4",
     "U8-3"
-   ],
-   "rail": false
-  },
-  "main:PH_GAIN_FB": {
-   "board": "main",
-   "ground": false,
-   "group": "grp:main:gain-filter",
-   "groups": [
-    "grp:main:gain-filter"
-   ],
-   "name": "PH_GAIN_FB",
-   "pins": [
-    "C5-2",
-    "R3-2",
-    "R4-1",
-    "U8-4"
    ],
    "rail": false
   },
@@ -21121,7 +21515,7 @@
      },
      {
       "n": "2",
-      "net": "main:PH_GAIN_FB",
+      "net": "main:NetR4_1",
       "nm": null,
       "s": "b",
       "x": 0,
@@ -24321,7 +24715,7 @@
      },
      {
       "n": "2",
-      "net": "main:PH_GAIN_FB",
+      "net": "main:NetR4_1",
       "nm": null,
       "s": "b",
       "x": 0,
@@ -24513,10 +24907,10 @@
      "t": "doc"
     },
     "kind": "feedback",
-    "net": "net:main:PH_GAIN_FB",
+    "net": "net:main:NetR4_1",
     "of": "hw:main:U8",
     "prov": "deterministic",
-    "text": "feedback network of U8 on PH_GAIN_FB"
+    "text": "feedback network of U8 on NetR4_1"
    },
    "sheet": "pH front end",
    "status": "ok",
@@ -24532,7 +24926,7 @@
     "pins": [
      {
       "n": "1",
-      "net": "main:PH_GAIN_FB",
+      "net": "main:NetR4_1",
       "nm": null,
       "s": "t",
       "x": 0,
@@ -26486,7 +26880,7 @@
      },
      {
       "n": "4",
-      "net": "main:PH_GAIN_FB",
+      "net": "main:NetR4_1",
       "nm": "IN-",
       "s": "r",
       "x": 33.0,
@@ -26685,7 +27079,7 @@
   {
    "drawn": true,
    "id": "feat",
-   "key": "features#7f6f",
+   "key": "features#d5e8",
    "moved": [
     "hw:main:C7",
     "hw:main:R31",
@@ -27248,6 +27642,30 @@
     "text": "PL-003 \"Send readings to the phone app over BLE\""
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ble-link",
+    "text": "transport: BLE link"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -27294,14 +27712,42 @@
     "text": "Charging"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-002",
+    "text": "PL-002 \"Charge from USB at up to 500 mA\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:charging",
+    "text": "power: Charging"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -27431,6 +27877,30 @@
     "text": "no requirement is linked to this feature"
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:debug",
+    "text": "service: Storage and debug"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -27471,11 +27941,35 @@
     "text": "PL-004 \"Keep 30 days of readings\""
    },
    {
-    "basis": null,
+    "basis": "the product story",
     "cite": null,
     "detail": null,
     "empty": false,
     "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:log-storage",
+    "text": "core: Log storage"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
+    "basis": "its chain reaches dt:spi1",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
     "rung": "implemented-by",
     "target": "grp:main:log-flash",
     "text": "SPI flash"
@@ -27501,11 +27995,11 @@
     "text": "zephyr:drivers/spi/spi_ll_stm32"
    },
    {
-    "basis": "chain of grp:main:log-flash: spi1.cs-gpios",
+    "basis": null,
     "cite": null,
     "detail": null,
     "empty": false,
-    "prov": "deterministic",
+    "prov": "engineer-declared",
     "rung": "implemented-by",
     "target": "dt:spi1",
     "text": "spi1"
@@ -27536,6 +28030,30 @@
     "rung": "needed-by",
     "target": null,
     "text": "no requirement is linked to this feature"
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:mcu-core",
+    "text": "platform: MCU core"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -27584,14 +28102,42 @@
     "text": "pH measurement"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-001",
+    "text": "PL-001 \"Log pH every 10 s\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -27694,6 +28240,30 @@
     "text": "PL-006 \"Compensate pH for temperature from 5 to 45 °C\""
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -27744,6 +28314,30 @@
     "rung": "needed-by",
     "target": null,
     "text": "no requirement is linked to this feature"
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "engineer-declared",
+    "rung": "tier",
+    "target": "feat:power-tree",
+    "text": "power: Power tree"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -27881,6 +28475,30 @@
     "text": "PL-003 \"Send readings to the phone app over BLE\""
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ble-link",
+    "text": "transport: BLE link"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -27926,6 +28544,30 @@
     "rung": "needed-by",
     "target": null,
     "text": "no requirement is linked to this feature"
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "engineer-declared",
+    "rung": "tier",
+    "target": "feat:power-tree",
+    "text": "power: Power tree"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -28009,14 +28651,42 @@
     "text": "Charging"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-002",
+    "text": "PL-002 \"Charge from USB at up to 500 mA\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:charging",
+    "text": "power: Charging"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -28090,14 +28760,42 @@
     "text": "Charging"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-002",
+    "text": "PL-002 \"Charge from USB at up to 500 mA\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:charging",
+    "text": "power: Charging"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "devicetree, netlist",
@@ -28198,14 +28896,42 @@
     "text": "pH measurement"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-001",
+    "text": "PL-001 \"Log pH every 10 s\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "ELF, devicetree, netlist",
@@ -28258,6 +28984,30 @@
     "rung": "needed-by",
     "target": null,
     "text": "no requirement is linked to this feature"
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:mcu-core",
+    "text": "platform: MCU core"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -28354,6 +29104,16 @@
     "text": "3.3 V LDO"
    },
    {
+    "basis": "U7-5 pin VOUT drives it; 9 consumer groups in 5 top-level features",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "enables",
+    "target": "net:main:VDD_3V3",
+    "text": "supplies main:VDD_3V3, shared"
+   },
+   {
     "basis": "its home is Power tree (engineer-confirmed)",
     "cite": null,
     "detail": "The cell, its protection and the 3.3 V rail.",
@@ -28372,6 +29132,30 @@
     "rung": "needed-by",
     "target": null,
     "text": "no requirement is linked to this feature"
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "engineer-declared",
+    "rung": "tier",
+    "target": "feat:power-tree",
+    "text": "power: Power tree"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -28401,7 +29185,7 @@
     "text": "SPI flash"
    },
    {
-    "basis": "its home is Log storage (llm-unverified)",
+    "basis": "its chain reaches dt:spi1",
     "cite": {
      "doc": "pl1-prd@1.2",
      "p": 9,
@@ -28427,6 +29211,30 @@
     "rung": "needed-by",
     "target": "req:PL-004",
     "text": "PL-004 \"Keep 30 days of readings\""
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:log-storage",
+    "text": "core: Log storage"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "devicetree, netlist",
@@ -28511,6 +29319,30 @@
     "text": "no requirement is linked to this feature"
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:mcu-core",
+    "text": "platform: MCU core"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": "times the sampling period",
@@ -28573,6 +29405,30 @@
     "text": "no requirement is linked to this feature"
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:mcu-core",
+    "text": "platform: MCU core"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -28614,14 +29470,42 @@
     "text": "pH measurement"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-001",
+    "text": "PL-001 \"Log pH every 10 s\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "adc1 is driven by zephyr:drivers/adc/adc_stm32.c",
@@ -28677,6 +29561,30 @@
     "rung": "needed-by",
     "target": "req:PL-006",
     "text": "PL-006 \"Compensate pH for temperature from 5 to 45 °C\""
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -28741,6 +29649,30 @@
     "text": "no requirement is linked to this feature"
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:debug",
+    "text": "service: Storage and debug"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -28768,6 +29700,16 @@
     "text": "pH front end · REF3025 (U5)"
    },
    {
+    "basis": "U5-2 pin OUT drives it; 3 consumer groups in 1 top-level features; unknown: main:C7 is in no group, main:TP3 is in no group",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "enables",
+    "target": "net:main:VREF_RAW",
+    "text": "supplies main:VREF_RAW, unknown"
+   },
+   {
     "basis": "its home is pH measurement (llm-unverified)",
     "cite": {
      "doc": "pl1-prd@1.2",
@@ -28782,14 +29724,42 @@
     "text": "pH measurement"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-001",
+    "text": "PL-001 \"Log pH every 10 s\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -28833,14 +29803,42 @@
     "text": "Charging"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-002",
+    "text": "PL-002 \"Charge from USB at up to 500 mA\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:charging",
+    "text": "power: Charging"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -28888,6 +29886,30 @@
     "rung": "needed-by",
     "target": null,
     "text": "no requirement is linked to this feature"
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "engineer-declared",
+    "rung": "tier",
+    "target": "feat:power-tree",
+    "text": "power: Power tree"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -28965,6 +29987,30 @@
     "text": "PL-003 \"Send readings to the phone app over BLE\""
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ble-link",
+    "text": "transport: BLE link"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -29021,14 +30067,42 @@
     "text": "pH measurement"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-001",
+    "text": "PL-001 \"Log pH every 10 s\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "adc1 is driven by zephyr:drivers/adc/adc_stm32.c",
@@ -29087,14 +30161,42 @@
     "text": "Charging"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-002",
+    "text": "PL-002 \"Charge from USB at up to 500 mA\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:charging",
+    "text": "power: Charging"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "devicetree, netlist",
@@ -29173,14 +30275,42 @@
     "text": "Charging"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-002",
+    "text": "PL-002 \"Charge from USB at up to 500 mA\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:charging",
+    "text": "power: Charging"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -29225,6 +30355,16 @@
     "text": "3.3 V LDO"
    },
    {
+    "basis": "U7-5 pin VOUT drives it; 9 consumer groups in 5 top-level features",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "enables",
+    "target": "net:main:VDD_3V3",
+    "text": "supplies main:VDD_3V3, shared"
+   },
+   {
     "basis": "its home is Power tree (engineer-confirmed)",
     "cite": null,
     "detail": "The cell, its protection and the 3.3 V rail.",
@@ -29243,6 +30383,30 @@
     "rung": "needed-by",
     "target": null,
     "text": "no requirement is linked to this feature"
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "engineer-declared",
+    "rung": "tier",
+    "target": "feat:power-tree",
+    "text": "power: Power tree"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -29287,6 +30451,16 @@
     "text": "3.3 V LDO"
    },
    {
+    "basis": "U7-5 pin VOUT drives it; 9 consumer groups in 5 top-level features",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "enables",
+    "target": "net:main:VDD_3V3",
+    "text": "supplies main:VDD_3V3, shared"
+   },
+   {
     "basis": "its home is Power tree (engineer-confirmed)",
     "cite": null,
     "detail": "The cell, its protection and the 3.3 V rail.",
@@ -29305,6 +30479,30 @@
     "rung": "needed-by",
     "target": null,
     "text": "no requirement is linked to this feature"
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "engineer-declared",
+    "rung": "tier",
+    "target": "feat:power-tree",
+    "text": "power: Power tree"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -29349,6 +30547,16 @@
     "text": "3.3 V LDO"
    },
    {
+    "basis": "U7-5 pin VOUT drives it; 9 consumer groups in 5 top-level features",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "enables",
+    "target": "net:main:VDD_3V3",
+    "text": "supplies main:VDD_3V3, shared"
+   },
+   {
     "basis": "its home is Power tree (engineer-confirmed)",
     "cite": null,
     "detail": "The cell, its protection and the 3.3 V rail.",
@@ -29367,6 +30575,30 @@
     "rung": "needed-by",
     "target": null,
     "text": "no requirement is linked to this feature"
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "engineer-declared",
+    "rung": "tier",
+    "target": "feat:power-tree",
+    "text": "power: Power tree"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -29429,6 +30661,30 @@
     "rung": "needed-by",
     "target": null,
     "text": "no requirement is linked to this feature"
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "engineer-declared",
+    "rung": "tier",
+    "target": "feat:power-tree",
+    "text": "power: Power tree"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -29533,6 +30789,30 @@
     "text": "no requirement is linked to this feature"
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "engineer-declared",
+    "rung": "tier",
+    "target": "feat:power-tree",
+    "text": "power: Power tree"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": "its chain reaches dt:adc1",
@@ -29610,6 +30890,30 @@
     "text": "no requirement is linked to this feature"
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:mcu-core",
+    "text": "platform: MCU core"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -29675,6 +30979,30 @@
     "rung": "needed-by",
     "target": null,
     "text": "no requirement is linked to this feature"
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:mcu-core",
+    "text": "platform: MCU core"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -29744,6 +31072,30 @@
     "text": "no requirement is linked to this feature"
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:mcu-core",
+    "text": "platform: MCU core"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -29800,14 +31152,42 @@
     "text": "pH measurement"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-001",
+    "text": "PL-001 \"Log pH every 10 s\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "adc1 is driven by zephyr:drivers/adc/adc_stm32.c",
@@ -29877,6 +31257,30 @@
     "text": "no requirement is linked to this feature"
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:mcu-core",
+    "text": "platform: MCU core"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -29944,6 +31348,30 @@
     "text": "no requirement is linked to this feature"
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:mcu-core",
+    "text": "platform: MCU core"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -30000,14 +31428,42 @@
     "text": "Charging"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-002",
+    "text": "PL-002 \"Charge from USB at up to 500 mA\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:charging",
+    "text": "power: Charging"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -30107,6 +31563,30 @@
     "text": "no requirement is linked to this feature"
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:mcu-core",
+    "text": "platform: MCU core"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -30172,6 +31652,30 @@
     "rung": "needed-by",
     "target": null,
     "text": "no requirement is linked to this feature"
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:mcu-core",
+    "text": "platform: MCU core"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -30241,6 +31745,30 @@
     "text": "no requirement is linked to this feature"
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:mcu-core",
+    "text": "platform: MCU core"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -30308,6 +31836,30 @@
     "text": "no requirement is linked to this feature"
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:mcu-core",
+    "text": "platform: MCU core"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -30373,6 +31925,30 @@
     "rung": "needed-by",
     "target": null,
     "text": "no requirement is linked to this feature"
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:mcu-core",
+    "text": "platform: MCU core"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -30452,6 +32028,30 @@
     "text": "no requirement is linked to this feature"
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:mcu-core",
+    "text": "platform: MCU core"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": "the radio needs the HSE clock",
@@ -30518,14 +32118,42 @@
     "text": "pH measurement"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-001",
+    "text": "PL-001 \"Log pH every 10 s\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "ELF, devicetree, netlist",
@@ -30593,6 +32221,30 @@
     "rung": "needed-by",
     "target": null,
     "text": "no requirement is linked to this feature"
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:mcu-core",
+    "text": "platform: MCU core"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -30675,6 +32327,30 @@
     "text": "PL-003 \"Send readings to the phone app over BLE\""
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ble-link",
+    "text": "transport: BLE link"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -30745,6 +32421,30 @@
     "text": "PL-003 \"Send readings to the phone app over BLE\""
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ble-link",
+    "text": "transport: BLE link"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -30812,6 +32512,30 @@
     "text": "no requirement is linked to this feature"
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:mcu-core",
+    "text": "platform: MCU core"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": "times the sampling period",
@@ -30864,7 +32588,7 @@
     "text": "SPI flash"
    },
    {
-    "basis": "its home is Log storage (llm-unverified)",
+    "basis": "its chain reaches dt:spi1",
     "cite": {
      "doc": "pl1-prd@1.2",
      "p": 9,
@@ -30890,6 +32614,30 @@
     "rung": "needed-by",
     "target": "req:PL-004",
     "text": "PL-004 \"Keep 30 days of readings\""
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:log-storage",
+    "text": "core: Log storage"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "devicetree, netlist",
@@ -30987,6 +32735,30 @@
     "rung": "needed-by",
     "target": null,
     "text": "no requirement is linked to this feature"
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:debug",
+    "text": "service: Storage and debug"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -31128,6 +32900,30 @@
     "text": "no requirement is linked to this feature"
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:mcu-core",
+    "text": "platform: MCU core"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -31184,14 +32980,42 @@
     "text": "pH measurement"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-001",
+    "text": "PL-001 \"Log pH every 10 s\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "ELF, devicetree, netlist",
@@ -31250,14 +33074,42 @@
     "text": "pH measurement"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-001",
+    "text": "PL-001 \"Log pH every 10 s\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "ELF, devicetree, netlist",
@@ -31302,6 +33154,16 @@
     "text": "pH front end · REF3025 (U5)"
    },
    {
+    "basis": "U5-2 pin OUT drives it; 3 consumer groups in 1 top-level features; unknown: main:C7 is in no group, main:TP3 is in no group",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "enables",
+    "target": "net:main:VREF_RAW",
+    "text": "supplies main:VREF_RAW, unknown"
+   },
+   {
     "basis": "its home is pH measurement (llm-unverified)",
     "cite": {
      "doc": "pl1-prd@1.2",
@@ -31316,14 +33178,42 @@
     "text": "pH measurement"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-001",
+    "text": "PL-001 \"Log pH every 10 s\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -31423,6 +33313,30 @@
     "text": "PL-006 \"Compensate pH for temperature from 5 to 45 °C\""
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": "its chain reaches dt:adc1",
@@ -31489,14 +33403,42 @@
     "text": "Charging"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-002",
+    "text": "PL-002 \"Charge from USB at up to 500 mA\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:charging",
+    "text": "power: Charging"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "devicetree, netlist",
@@ -31575,14 +33517,42 @@
     "text": "pH measurement"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-001",
+    "text": "PL-001 \"Log pH every 10 s\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "adc1 is driven by zephyr:drivers/adc/adc_stm32.c",
@@ -31641,14 +33611,42 @@
     "text": "Charging"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-002",
+    "text": "PL-002 \"Charge from USB at up to 500 mA\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:charging",
+    "text": "power: Charging"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -31707,14 +33705,42 @@
     "text": "Charging"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-002",
+    "text": "PL-002 \"Charge from USB at up to 500 mA\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:charging",
+    "text": "power: Charging"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "devicetree, netlist",
@@ -31845,14 +33871,42 @@
     "text": "Charging"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-002",
+    "text": "PL-002 \"Charge from USB at up to 500 mA\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:charging",
+    "text": "power: Charging"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -31911,14 +33965,42 @@
     "text": "Charging"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-002",
+    "text": "PL-002 \"Charge from USB at up to 500 mA\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:charging",
+    "text": "power: Charging"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -31963,6 +34045,16 @@
     "text": "pH front end · REF3025 (U5)"
    },
    {
+    "basis": "U5-2 pin OUT drives it; 3 consumer groups in 1 top-level features; unknown: main:C7 is in no group, main:TP3 is in no group",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "enables",
+    "target": "net:main:VREF_RAW",
+    "text": "supplies main:VREF_RAW, unknown"
+   },
+   {
     "basis": "its home is pH measurement (llm-unverified)",
     "cite": {
      "doc": "pl1-prd@1.2",
@@ -31977,14 +34069,42 @@
     "text": "pH measurement"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-001",
+    "text": "PL-001 \"Log pH every 10 s\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -32038,14 +34158,42 @@
     "text": "Charging"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-002",
+    "text": "PL-002 \"Charge from USB at up to 500 mA\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:charging",
+    "text": "power: Charging"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -32103,6 +34251,30 @@
     "rung": "needed-by",
     "target": null,
     "text": "no requirement is linked to this feature"
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "engineer-declared",
+    "rung": "tier",
+    "target": "feat:power-tree",
+    "text": "power: Power tree"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -32207,6 +34379,30 @@
     "text": "no requirement is linked to this feature"
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:debug",
+    "text": "service: Storage and debug"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -32258,14 +34454,42 @@
     "text": "pH measurement"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-001",
+    "text": "PL-001 \"Log pH every 10 s\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "adc1 is driven by zephyr:drivers/adc/adc_stm32.c",
@@ -32402,6 +34626,30 @@
     "text": "no requirement is linked to this feature"
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:mcu-core",
+    "text": "platform: MCU core"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -32467,6 +34715,30 @@
     "rung": "needed-by",
     "target": null,
     "text": "no requirement is linked to this feature"
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:mcu-core",
+    "text": "platform: MCU core"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -32539,6 +34811,30 @@
     "text": "PL-003 \"Send readings to the phone app over BLE\""
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ble-link",
+    "text": "transport: BLE link"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -32609,6 +34905,30 @@
     "text": "PL-003 \"Send readings to the phone app over BLE\""
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ble-link",
+    "text": "transport: BLE link"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -32664,6 +34984,30 @@
     "rung": "needed-by",
     "target": null,
     "text": "no requirement is linked to this feature"
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "engineer-declared",
+    "rung": "tier",
+    "target": "feat:power-tree",
+    "text": "power: Power tree"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -32762,14 +35106,42 @@
     "text": "pH measurement"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-001",
+    "text": "PL-001 \"Log pH every 10 s\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "adc1 is driven by zephyr:drivers/adc/adc_stm32.c",
@@ -32828,14 +35200,42 @@
     "text": "Charging"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-002",
+    "text": "PL-002 \"Charge from USB at up to 500 mA\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:charging",
+    "text": "power: Charging"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "devicetree, netlist",
@@ -32914,14 +35314,42 @@
     "text": "Charging"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-002",
+    "text": "PL-002 \"Charge from USB at up to 500 mA\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:charging",
+    "text": "power: Charging"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -32980,14 +35408,42 @@
     "text": "Charging"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-002",
+    "text": "PL-002 \"Charge from USB at up to 500 mA\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:charging",
+    "text": "power: Charging"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -33050,6 +35506,30 @@
     "rung": "needed-by",
     "target": null,
     "text": "no requirement is linked to this feature"
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "engineer-declared",
+    "rung": "tier",
+    "target": "feat:power-tree",
+    "text": "power: Power tree"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -33154,6 +35634,30 @@
     "text": "no requirement is linked to this feature"
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "engineer-declared",
+    "rung": "tier",
+    "target": "feat:power-tree",
+    "text": "power: Power tree"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": "its chain reaches dt:adc1",
@@ -33224,6 +35728,30 @@
     "rung": "needed-by",
     "target": null,
     "text": "no requirement is linked to this feature"
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "engineer-declared",
+    "rung": "tier",
+    "target": "feat:power-tree",
+    "text": "power: Power tree"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -33303,6 +35831,30 @@
     "text": "no requirement is linked to this feature"
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:mcu-core",
+    "text": "platform: MCU core"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -33359,14 +35911,42 @@
     "text": "Charging"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-002",
+    "text": "PL-002 \"Charge from USB at up to 500 mA\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:charging",
+    "text": "power: Charging"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -33455,14 +36035,42 @@
     "text": "Charging"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-002",
+    "text": "PL-002 \"Charge from USB at up to 500 mA\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:charging",
+    "text": "power: Charging"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -33551,14 +36159,42 @@
     "text": "Charging"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-002",
+    "text": "PL-002 \"Charge from USB at up to 500 mA\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:charging",
+    "text": "power: Charging"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -33647,14 +36283,42 @@
     "text": "pH measurement"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-001",
+    "text": "PL-001 \"Log pH every 10 s\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "adc1 is driven by zephyr:drivers/adc/adc_stm32.c",
@@ -33713,14 +36377,42 @@
     "text": "Charging"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-002",
+    "text": "PL-002 \"Charge from USB at up to 500 mA\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:charging",
+    "text": "power: Charging"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -33809,14 +36501,42 @@
     "text": "Charging"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-002",
+    "text": "PL-002 \"Charge from USB at up to 500 mA\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:charging",
+    "text": "power: Charging"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -34060,6 +36780,30 @@
     "text": "no requirement is linked to this feature"
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:mcu-core",
+    "text": "platform: MCU core"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -34154,7 +36898,7 @@
     "text": "SPI flash"
    },
    {
-    "basis": "its home is Log storage (llm-unverified)",
+    "basis": "its chain reaches dt:spi1",
     "cite": {
      "doc": "pl1-prd@1.2",
      "p": 9,
@@ -34180,6 +36924,30 @@
     "rung": "needed-by",
     "target": "req:PL-004",
     "text": "PL-004 \"Keep 30 days of readings\""
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:log-storage",
+    "text": "core: Log storage"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "devicetree, netlist",
@@ -34254,7 +37022,7 @@
     "text": "SPI flash"
    },
    {
-    "basis": "its home is Log storage (llm-unverified)",
+    "basis": "its chain reaches dt:spi1",
     "cite": {
      "doc": "pl1-prd@1.2",
      "p": 9,
@@ -34280,6 +37048,30 @@
     "rung": "needed-by",
     "target": "req:PL-004",
     "text": "PL-004 \"Keep 30 days of readings\""
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:log-storage",
+    "text": "core: Log storage"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "devicetree, netlist",
@@ -34354,7 +37146,7 @@
     "text": "SPI flash"
    },
    {
-    "basis": "its home is Log storage (llm-unverified)",
+    "basis": "its chain reaches dt:spi1",
     "cite": {
      "doc": "pl1-prd@1.2",
      "p": 9,
@@ -34380,6 +37172,30 @@
     "rung": "needed-by",
     "target": "req:PL-004",
     "text": "PL-004 \"Keep 30 days of readings\""
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:log-storage",
+    "text": "core: Log storage"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "devicetree, netlist",
@@ -34479,6 +37295,30 @@
     "text": "no requirement is linked to this feature"
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:debug",
+    "text": "service: Storage and debug"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -34535,14 +37375,42 @@
     "text": "pH measurement"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-001",
+    "text": "PL-001 \"Log pH every 10 s\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "ELF, devicetree, netlist",
@@ -34612,6 +37480,30 @@
     "text": "no requirement is linked to this feature"
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:debug",
+    "text": "service: Storage and debug"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -34663,7 +37555,7 @@
     "prov": "deterministic",
     "rung": "role",
     "target": "hw:main:U8",
-    "text": "feedback network of U8 on PH_GAIN_FB"
+    "text": "feedback network of U8 on NetR4_1"
    },
    {
     "basis": "sheet pH front end; anchor U8; private nets PH_GAIN_FB, PH_GAIN_OUT",
@@ -34695,14 +37587,42 @@
     "text": "pH measurement"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-001",
+    "text": "PL-001 \"Log pH every 10 s\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "ELF, devicetree, netlist",
@@ -34761,14 +37681,42 @@
     "text": "pH measurement"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-001",
+    "text": "PL-001 \"Log pH every 10 s\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "ELF, devicetree, netlist",
@@ -34813,6 +37761,16 @@
     "text": "pH front end · REF3025 (U5)"
    },
    {
+    "basis": "U5-2 pin OUT drives it; 3 consumer groups in 1 top-level features; unknown: main:C7 is in no group, main:TP3 is in no group",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "enables",
+    "target": "net:main:VREF_RAW",
+    "text": "supplies main:VREF_RAW, unknown"
+   },
+   {
     "basis": "its home is pH measurement (llm-unverified)",
     "cite": {
      "doc": "pl1-prd@1.2",
@@ -34827,14 +37785,42 @@
     "text": "pH measurement"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-001",
+    "text": "PL-001 \"Log pH every 10 s\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -34907,6 +37893,30 @@
     "text": "PL-006 \"Compensate pH for temperature from 5 to 45 °C\""
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": "its chain reaches dt:adc1",
@@ -34972,14 +37982,42 @@
     "text": "Charging"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-002",
+    "text": "PL-002 \"Charge from USB at up to 500 mA\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:charging",
+    "text": "power: Charging"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "devicetree, netlist",
@@ -35058,14 +38096,42 @@
     "text": "Charging"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-002",
+    "text": "PL-002 \"Charge from USB at up to 500 mA\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:charging",
+    "text": "power: Charging"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "devicetree, netlist",
@@ -35158,6 +38224,30 @@
     "text": "PL-006 \"Compensate pH for temperature from 5 to 45 °C\""
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": "its chain reaches dt:adc1",
@@ -35224,14 +38314,42 @@
     "text": "pH measurement"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-001",
+    "text": "PL-001 \"Log pH every 10 s\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "adc1 is driven by zephyr:drivers/adc/adc_stm32.c",
@@ -35301,6 +38419,30 @@
     "text": "no requirement is linked to this feature"
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:debug",
+    "text": "service: Storage and debug"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -35357,14 +38499,42 @@
     "text": "pH measurement"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-001",
+    "text": "PL-001 \"Log pH every 10 s\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "ELF, devicetree, netlist",
@@ -35450,14 +38620,42 @@
     "text": "Charging"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-002",
+    "text": "PL-002 \"Charge from USB at up to 500 mA\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:charging",
+    "text": "power: Charging"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -35552,6 +38750,30 @@
     "text": "no requirement is linked to this feature"
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "engineer-declared",
+    "rung": "tier",
+    "target": "feat:power-tree",
+    "text": "power: Power tree"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": "its chain reaches code:fw:app/power_mgr",
@@ -35634,6 +38856,16 @@
     "text": "3.3 V LDO"
    },
    {
+    "basis": "U7-5 pin VOUT drives it; 9 consumer groups in 5 top-level features",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "enables",
+    "target": "net:main:VDD_3V3",
+    "text": "supplies main:VDD_3V3, shared"
+   },
+   {
     "basis": "its home is Power tree (engineer-confirmed)",
     "cite": null,
     "detail": "The cell, its protection and the 3.3 V rail.",
@@ -35652,6 +38884,30 @@
     "rung": "needed-by",
     "target": null,
     "text": "no requirement is linked to this feature"
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "engineer-declared",
+    "rung": "tier",
+    "target": "feat:power-tree",
+    "text": "power: Power tree"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -35696,6 +38952,16 @@
     "text": "3.3 V LDO"
    },
    {
+    "basis": "U7-5 pin VOUT drives it; 9 consumer groups in 5 top-level features",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "enables",
+    "target": "net:main:VDD_3V3",
+    "text": "supplies main:VDD_3V3, shared"
+   },
+   {
     "basis": "its home is Power tree (engineer-confirmed)",
     "cite": null,
     "detail": "The cell, its protection and the 3.3 V rail.",
@@ -35714,6 +38980,30 @@
     "rung": "needed-by",
     "target": null,
     "text": "no requirement is linked to this feature"
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "engineer-declared",
+    "rung": "tier",
+    "target": "feat:power-tree",
+    "text": "power: Power tree"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -35786,6 +39076,30 @@
     "text": "PL-003 \"Send readings to the phone app over BLE\""
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ble-link",
+    "text": "transport: BLE link"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -35853,6 +39167,30 @@
     "text": "no requirement is linked to this feature"
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:debug",
+    "text": "service: Storage and debug"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -35915,6 +39253,30 @@
     "text": "no requirement is linked to this feature"
    },
    {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:mcu-core",
+    "text": "platform: MCU core"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
+   },
+   {
     "basis": null,
     "cite": null,
     "detail": null,
@@ -35966,14 +39328,42 @@
     "text": "Charging"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-002",
+    "text": "PL-002 \"Charge from USB at up to 500 mA\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:charging",
+    "text": "power: Charging"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "devicetree, netlist",
@@ -36047,14 +39437,42 @@
     "text": "pH measurement"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-001",
+    "text": "PL-001 \"Log pH every 10 s\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "adc1 is driven by zephyr:drivers/adc/adc_stm32.c",
@@ -36108,14 +39526,42 @@
     "text": "Charging"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-002",
+    "text": "PL-002 \"Charge from USB at up to 500 mA\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:charging",
+    "text": "power: Charging"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -36185,6 +39631,16 @@
     "text": "pH front end · REF3025 (U5)"
    },
    {
+    "basis": "U5-2 pin OUT drives it; 3 consumer groups in 1 top-level features; unknown: main:C7 is in no group, main:TP3 is in no group",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "enables",
+    "target": "net:main:VREF_RAW",
+    "text": "supplies main:VREF_RAW, unknown"
+   },
+   {
     "basis": "its home is pH measurement (llm-unverified)",
     "cite": {
      "doc": "pl1-prd@1.2",
@@ -36199,14 +39655,42 @@
     "text": "pH measurement"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-001",
+    "text": "PL-001 \"Log pH every 10 s\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -36246,7 +39730,7 @@
     "text": "SPI flash"
    },
    {
-    "basis": "its home is Log storage (llm-unverified)",
+    "basis": "its chain reaches dt:spi1",
     "cite": {
      "doc": "pl1-prd@1.2",
      "p": 9,
@@ -36272,6 +39756,30 @@
     "rung": "needed-by",
     "target": "req:PL-004",
     "text": "PL-004 \"Keep 30 days of readings\""
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:log-storage",
+    "text": "core: Log storage"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "devicetree, netlist",
@@ -36341,6 +39849,16 @@
     "text": "3.3 V LDO"
    },
    {
+    "basis": "U7-5 pin VOUT drives it; 9 consumer groups in 5 top-level features",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "enables",
+    "target": "net:main:VDD_3V3",
+    "text": "supplies main:VDD_3V3, shared"
+   },
+   {
     "basis": "its home is Power tree (engineer-confirmed)",
     "cite": null,
     "detail": "The cell, its protection and the 3.3 V rail.",
@@ -36359,6 +39877,30 @@
     "rung": "needed-by",
     "target": null,
     "text": "no requirement is linked to this feature"
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "engineer-declared",
+    "rung": "tier",
+    "target": "feat:power-tree",
+    "text": "power: Power tree"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -36412,14 +39954,42 @@
     "text": "pH measurement"
    },
    {
-    "basis": null,
+    "basis": "id printed under the heading",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 5,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "deterministic",
+    "rung": "needed-by",
+    "target": "req:PL-001",
+    "text": "PL-001 \"Log pH every 10 s\""
+   },
+   {
+    "basis": "the product story",
     "cite": null,
     "detail": null,
-    "empty": true,
-    "prov": null,
-    "rung": "needed-by",
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:ph-measurement",
+    "text": "core: pH measurement"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
     "target": null,
-    "text": "no requirement is linked to this feature"
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": "ELF, devicetree, netlist",
@@ -36487,6 +40057,30 @@
     "rung": "needed-by",
     "target": null,
     "text": "no requirement is linked to this feature"
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:mcu-core",
+    "text": "platform: MCU core"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,
@@ -36564,6 +40158,30 @@
     "rung": "needed-by",
     "target": null,
     "text": "no requirement is linked to this feature"
+   },
+   {
+    "basis": "the product story",
+    "cite": null,
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "tier",
+    "target": "feat:mcu-core",
+    "text": "platform: MCU core"
+   },
+   {
+    "basis": "the product story",
+    "cite": {
+     "doc": "pl1-prd@1.2",
+     "p": 2,
+     "t": "doc"
+    },
+    "detail": null,
+    "empty": false,
+    "prov": "llm-unverified",
+    "rung": "product",
+    "target": null,
+    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
    },
    {
     "basis": null,

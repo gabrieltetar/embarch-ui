@@ -97,11 +97,16 @@
       (partsIn[f.id] = partsIn[f.id] || []).push(id);
     });
 
-    var drawFps = MAP.footprints.filter(function (f) { return TILE_KINDS[f.kind] && !f.ghost; });
+    var drawFps = MAP.footprints.filter(function (f) { return TILE_KINDS[f.kind]; });
     var featFps = drawFps.filter(function (f) { return f.kind !== "not-grouped"; });
-    var contFps = MAP.footprints.filter(function (f) { return (f.kind === "group" || f.kind === "not-grouped") && !f.ghost; });
-    var blockFps = MAP.footprints.filter(function (f) { return BLOCK_KINDS[f.kind] && !f.ghost; });
-    var ghostFps = MAP.footprints.filter(function (f) { return f.ghost; });
+    var contFps = MAP.footprints.filter(function (f) { return f.kind === "group" || f.kind === "not-grouped"; });
+    var blockFps = MAP.footprints.filter(function (f) { return BLOCK_KINDS[f.kind]; });
+    var ghosts = {}, ghostFps = (MAP.ghosts || []).map(function (gh) {
+      var part = gh.kind === "part", r = { id: gh.id, kind: gh.kind, "in": gh["in"] || null, name: gh.name,
+        x: part ? gh.x - gh.w / 2 : gh.x, y: part ? gh.y - gh.h / 2 : gh.y, w: gh.w, h: gh.h };
+      ghosts[gh.id] = r;
+      return r;
+    });
     var blocksIn = {};
     blockFps.forEach(function (f) { if (f.parent) blocksIn[f.parent] = 1; });
 
@@ -110,6 +115,7 @@
       var top = fp[featChain(f.id)[0]];
       tierOf[f.id] = top && top.tier ? top.tier : null;
     });
+    ghostFps.forEach(function (gh) { tierOf[gh.id] = gh["in"] ? tierOf[gh["in"]] || null : null; });
     var headH = {};
     MAP.footprints.forEach(function (f) {
       var all = f.h, fonly = f.h;
@@ -117,7 +123,7 @@
         all = Math.min(all, c.y - f.y);
         if (c.kind !== "group" && !BLOCK_KINDS[c.kind]) fonly = Math.min(fonly, c.y - f.y);
       });
-      headH[f.id] = { all: all, feat: fonly };
+      headH[f.id] = f.head != null ? { all: f.head, feat: f.head } : { all: all, feat: fonly };
     });
 
     var level = 0, focus = { f: null, g: null, p: null }, tokCache = {}, tokEls = [];
@@ -154,6 +160,7 @@
     function isTP(n) { return !!tpSet[n.id] || n.sym_kind === "testpoint"; }
     function lens(id) { return LENSES.filter(function (l) { return l.id === id; })[0]; }
     function stripName(f) {
+      if (f.name) return f.name;
       if (f.kind === "origin-card") return "MCU" + (ORIGIN && ORIGIN.entity ? " · " + nameOf(ORIGIN.entity) : "");
       return (STRIP_NAME[f.kind] || f.kind) + (f.board ? " · " + f.board : "");
     }
@@ -183,7 +190,7 @@
     function resolve(addr) {
       if (!addr) return null;
       var n, m, k;
-      if (fp[addr] && fp[addr].ghost) return { kind: "ghost", id: addr, o: fp[addr] };
+      if (ghosts[addr]) return { kind: "ghost", id: addr, o: ghosts[addr] };
       if (addr === "map:origin" && fp[addr]) return { kind: "origin", id: addr, o: fp[addr] };
       if (/^ref:/.test(addr)) return fp[addr] && fp[addr].of && fp[addr].of !== addr ? resolve(fp[addr].of) : null;
       if (/^map:/.test(addr)) return fp[addr] ? { kind: "strip", id: addr, o: fp[addr] } : null;
@@ -214,7 +221,8 @@
     }
     function pathOf(r) {
       if (!r) return [];
-      if (r.kind === "feature" || r.kind === "strip" || r.kind === "origin" || r.kind === "ghost") return featChain(r.id);
+      if (r.kind === "feature" || r.kind === "strip" || r.kind === "origin") return featChain(r.id);
+      if (r.kind === "ghost") return featChain(r.o["in"] || "").concat([r.id]);
       if (r.kind === "group") return featChain(r.id);
       if (r.kind === "node" && fp[r.id]) return featChain(r.id);
       if (r.kind === "part" || r.kind === "pad") {
@@ -226,6 +234,7 @@
     function nameOf(id) {
       if (feats[id]) return feats[id].name;
       if (groups[id]) return groups[id].name;
+      if (ghosts[id]) return ghosts[id].name || ghostName(ghosts[id]);
       var n = H.node(id);
       if (n) return n.kind === "part" ? n.ref : n.label;
       if (fp[id]) return stripName(fp[id]);
@@ -288,7 +297,6 @@
       if (ORIGIN && ORIGIN.tile === f.id) s += " origin";
       if (f.card) s += " nohw";
       if (f.chip) s += " oneline";
-      if (f.ghost) s += " gone";
       if (o) return "feat k-" + o.kind + (f.parent ? " sub" : "") + olClass(o.prov) + " w-" + o.worst + s;
       return (f.kind === "origin-card" ? "ocard" : "strip") + " k-" + f.kind + s;
     }
@@ -363,7 +371,7 @@
     contFps.forEach(function (f) {
       var o = groups[f.id], host;
       if (o) {
-        host = el("g", { "class": "mp-g" + olClass(o.prov) + " w-" + o.worst + (o.empty ? " empty" : "") + (f.ghost ? " gone" : ""), "data-id": o.id }, gGroups);
+        host = el("g", { "class": "mp-g" + olClass(o.prov) + " w-" + o.worst + (o.empty ? " empty" : ""), "data-id": o.id }, gGroups);
         el("rect", { "class": "mp-g-rect", x: fx(f.x), y: fx(f.y), width: fx(f.w), height: fx(f.h), rx: 5 }, host);
         elOf[o.id] = host;
       } else {
@@ -413,7 +421,8 @@
     function pathD(pts) { return "M" + pts.map(function (p) { return fx(p[0]) + "," + fx(p[1]); }).join("L"); }
     (MAP.links || []).forEach(function (l, i) {
       var d = pathD(l.pts);
-      var g = tokEl(el("g", { "class": "mp-link k-" + l.kind, "data-link": i }, gLinks), null);
+      var g = tokEl(el("g", { "class": "mp-link k-" + l.kind + (l.prov ? olClass(l.prov) : ""), "data-link": i }, gLinks), null);
+
       if (l.id) elOf[l.id] = g;
       el("path", { "class": "mp-link-hit", d: d }, g);
       el("path", { "class": "mp-link-line", d: d, "stroke-width": fx(1.4 + Math.min(l.n, 6) * 0.75) }, g);
@@ -439,14 +448,16 @@
 
     blockFps.forEach(function (f) {
       var ref = f.kind === "periph-ref", real = ref ? fp[f.of] : f, ent = periphEntry({ of: f.of, parent: real ? real.parent : f.parent });
-      var n = H.node(f.of), prov = ent ? ent.prov : null, name = n ? n.label : String(f.of).replace(/^periph:/, "");
-      var g = tokEl(el("g", { "class": "mp-p" + (ref ? " ref" : "") + olClass(prov) + (f.ghost ? " gone" : ""), "data-id": ref ? f.id : f.of }, gGroups), tierOf[f.id]);
+      var n = H.node(f.of), prov = f.prov || (ent ? ent.prov : null), scope = f.scope || (ent ? ent.scope : null);
+      var name = n ? n.label : String(f.of).replace(/^periph:/, "");
+      var g = tokEl(el("g", { "class": "mp-p" + (ref ? " ref" : "") + olClass(prov), "data-id": ref ? f.id : f.of }, gGroups), tierOf[f.id]);
+      if (ref && (f.pts || []).length > 1) el("path", { "class": "mp-p-line", d: pathD(f.pts) }, g);
       el("rect", { "class": "mp-p-rect", x: fx(f.x), y: fx(f.y), width: fx(f.w), height: fx(f.h), rx: 3 }, g);
-      el("title", {}, g).textContent = name + (ent ? " · " + ent.scope + (ent.via ? " · " + ent.via : "") : "") + (ref ? " · stands in for the block on the origin tile" : "");
+      el("title", {}, g).textContent = name + (scope ? " · " + scope : "") + (ent && ent.via ? " · " + ent.via : "") + (ref ? " · stands in for the block on the origin tile" : "");
       if (!ref) elOf[f.of] = g;
       var l = tokEl(document.createElement("div"), tierOf[f.id]);
       l.className = "mp-pl" + (ref ? " ref" : "") + olClass(prov);
-      l.innerHTML = '<span class="mp-pl-name">' + esc(name) + "</span>" + tagHTML(prov) + (ent ? '<span class="mp-pl-scope">' + esc(ent.scope) + "</span>" : "");
+      l.innerHTML = '<span class="mp-pl-name">' + esc(name) + "</span>" + tagHTML(prov) + (scope ? '<span class="mp-pl-scope">' + esc(scope) + "</span>" : "");
       labels.appendChild(l);
       if (!ref) lblOf[f.of] = l;
       blockEls.push({ f: f, g: g, l: l, ref: ref });
@@ -456,9 +467,11 @@
       if (v == null || v === "") return "none";
       if (typeof v === "string") return resolve(v) ? nameOf(v) : v;
       if (typeof v !== "object") return String(v);
+      if (Array.isArray(v)) return v.length ? v.map(fmtVal).join(", ") : "none";
       return Object.keys(v).map(function (k) { return k + " " + fmtVal(v[k]); }).join(", ");
     }
     function ghostName(f) {
+      if (f.name) return f.name;
       var ch = CHANGED[f.id], was = ch ? ch.was : null;
       if (typeof was === "string" && was && !/^[a-z]+:/.test(was)) return was;
       if (was && typeof was === "object" && (was.name || was.ref || was.label)) return was.name || was.ref || was.label;
@@ -473,7 +486,6 @@
       elOf[f.id] = g;
       var l = tokEl(document.createElement("div"), tierOf[f.id]);
       l.className = "mp-ghl k-" + f.kind;
-
       l.innerHTML = '<span class="mp-ghl-name">' + esc(ghostName(f)) + '</span><span class="mp-ghl-k">removed</span>';
       labels.appendChild(l);
       lblOf[f.id] = l;
@@ -637,7 +649,7 @@
 
     function blockShown(id) {
       var t = fp[id] ? tok(id) : null;
-      return !!t && !!(t["d-periph-block"] || t["d-group-block"] || t["d-group-outline"]);
+      return !!t && !!t["d-periph-block"];
     }
     function syncClasses() {
       var lv = MAP.levels[level];
@@ -852,7 +864,8 @@
       var r = resolve(id);
       if (!r) return;
       if (r.kind === "feature" || r.kind === "strip" || r.kind === "origin") flyRect(fp[r.id], r.o.kind === "not-grouped" ? flyFill("group") : flyFill("feature"));
-      else if (r.kind === "group" || r.kind === "ghost") flyRect(fp[r.id], flyFill("group"));
+      else if (r.kind === "group") flyRect(fp[r.id], flyFill("group"));
+      else if (r.kind === "ghost") flyRect(r.o.kind === "part" && fp[r.o["in"]] ? fp[r.o["in"]] : r.o, flyFill("group"));
 
       else if (r.kind === "node" && fp[r.id]) flyRect(fp[fp[r.id].parent] || fp[r.id], flyFill("feature"));
       else if (r.kind === "part" || r.kind === "pad") {
@@ -1015,7 +1028,9 @@
         flyTo(r.id);
         return true;
       }
+      if (r.kind === "ghost" && r.o.kind === "part" && !drawsParts(plane)) setPlane(partPlane);
       if (r.kind === "feature" || r.kind === "strip" || r.kind === "origin" || r.kind === "ghost" || (r.kind === "node" && fp[r.id])) {
+
         if (opts.link && opts.plane) setPlane(opts.plane);
         select(r.id);
         flyTo(r.id);
@@ -1561,7 +1576,7 @@
       (o.members || []).forEach(function (m) {
         var n = H.node(m.id), role = m.role || (n && n.role);
         h += '<div class="mp-member' + (m.missing ? " missing" : "") + '">' + (m.missing ? '<span class="mono muted">' + esc(m.id.replace(/^hw:[^:]*:/, "")) + '</span><span class="badge badge-warning">missing</span>' : goBtn(m.id, null, m.prov)) +
-          '<span class="mp-member-role">' + esc(role && role.text ? role.text : n ? (n.mpn || n.value || "") : "") + "</span>" + wasNowHTML(m.changed) + "</div>";
+          '<span class="mp-member-role">' + esc(role && role.text ? role.text : n ? (n.mpn || n.value || "") : "") + "</span>" + wasNowHTML(m.changed) + wasNowHTML(sinceBase(m.id)) + "</div>";
       });
       h += "</div></div>";
       if ((o.ports || []).length) {
@@ -1583,20 +1598,28 @@
         (n.member_prov ? '<span class="badge badge-neutral"><i class="mp-pv ol-' + pv(n.member_prov).outline + '"></i>membership ' + esc(pv(n.member_prov).name) + "</span>" : "") + "</div>";
       if (n.role && n.role.text) h += '<div class="mp-purpose">' + esc(n.role.text) + tagHTML(n.role.prov) + "</div>";
       var mem = n.group && groups[n.group] ? (groups[n.group].members || []).filter(function (m) { return m.id === n.id; })[0] : null;
-      if (mem && (mem.changed || []).length) h += '<div class="mp-row mp-was">' + wasNowHTML(mem.changed) + "</div>";
+      if ((mem && (mem.changed || []).length) || sinceBase(n.id).length) h += '<div class="mp-row mp-was">' + wasNowHTML(mem ? mem.changed : []) + wasNowHTML(sinceBase(n.id)) + "</div>";
       return h + whyHTML(n.id) + H.nodeBody(n, focus) + actionsHTML({ kind: "part", id: n.id, o: n });
+    }
+    function sinceBase(id) {
+      var ch = changedOn() ? CHANGED[id] : null, keys = {};
+      if (!ch || ch.kind !== "changed" || !ch.was || !ch.now || typeof ch.was !== "object" || Array.isArray(ch.was)) return [];
+      Object.keys(ch.was).concat(Object.keys(ch.now)).forEach(function (k) { keys[k] = 1; });
+      return Object.keys(keys).map(function (k) { return { field: k, was: ch.was[k], now: ch.now[k], since: true }; });
     }
     function wasNowHTML(list) {
       return (list || []).map(function (c) {
-        return '<span class="mp-wn" title="changed since it was confirmed">' + esc(c.field) + " " + '<s>' + esc(fmtVal(c.was)) + "</s> → <b>" + esc(fmtVal(c.now)) + "</b></span>";
+        return '<span class="mp-wn' + (c.since ? " since" : "") + '" title="' + (c.since ? "changed since " + esc(CHANGES.base) : "changed since it was confirmed") + '">' + esc(c.field) + " " + "<s>" + esc(fmtVal(c.was)) + "</s> → <b>" + esc(fmtVal(c.now)) + "</b></span>";
+
       }).join("");
     }
     function ghostPanel(r) {
       var ch = CHANGED[r.id] || {}, f = r.o;
       var h = '<div class="at-kicker">Removed' + (CHANGES && CHANGES.base ? " since " + esc(CHANGES.base) : "") + '</div><div class="at-title mp-ghost-title">' + esc(ghostName(f)) + "</div>";
-      if (ch.was != null) h += '<div class="mp-purpose">was ' + esc(fmtVal(ch.was)) + "</div>";
+      if (ch.was != null && fmtVal(ch.was) !== ghostName(f)) h += '<div class="mp-purpose">was ' + esc(fmtVal(ch.was)) + "</div>";
+
       if (ch.why) h += '<div class="mp-count-line">because ' + esc(ch.why) + "</div>";
-      if (f.parent) h += '<div class="at-sec"><h4>Where it was</h4><div class="mp-row">' + goBtn(f.parent) + "</div></div>";
+      if (f["in"]) h += '<div class="at-sec"><h4>Where it was</h4><div class="mp-row">' + goBtn(f["in"]) + "</div></div>";
       return h + '<div class="mp-actions"><span class="mono mp-addr">' + esc(r.id) + "</span></div>";
     }
 
@@ -1863,7 +1886,8 @@
       if (!changedBase) return "";
       if (changedBase === G.atlas) return "no change: this is the atlas on the map";
       if (changedOn()) return changedLens && changedLens.count ? changedLens.count + " changed since " + changedBase : "no change since " + changedBase;
-      return "this atlas holds what changed since " + (CHANGES && CHANGES.base ? CHANGES.base : "no base") + " only. To compare with " + changedBase + ": embarch-atlas join --base " + changedBase;
+      return "this atlas holds what changed since " + (CHANGES && CHANGES.base ? CHANGES.base : "no base") + " only. To compare with " + changedBase + ": embarch-atlas join " + G.atlas + " --base " + changedBase;
+
     }
     function changedHTML() {
       var list = (H.atlases ? H.atlases() : []).slice();
