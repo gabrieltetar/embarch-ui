@@ -4,7 +4,8 @@
   var STRIP_NAME = { "unassigned": "No feature yet", "not-grouped": "Not grouped", "no-home": "No home, serves a feature" };
   var TILE_KINDS = { "feature": 1, "unassigned": 1, "not-grouped": 1, "no-home": 1, "origin-card": 1 };
   var BLOCK_KINDS = { "periph": 1, "periph-ref": 1 };
-  var CHAIN_TIER = "core";
+  var CHAIN_TIER = "core", CHANGED_LENS = "changed";
+
   var NODE_PLANE = { dt: "bind", req: "prod" };
   var READABLE_PX = 6.2;
   var TP_LABEL_CHAR_PX = 6.3, TP_LABEL_H_PX = 14;
@@ -73,8 +74,15 @@
     var levelIx = {};
     MAP.levels.forEach(function (lv, i) { levelIx[lv.container] = i; });
 
+    var CHANGED = CHANGES && CHANGES.entities ? CHANGES.entities : {};
+    var LENSES = MAP.lenses.slice(), changedLens = LENSES.filter(function (l) { return l.id === CHANGED_LENS; })[0] || null;
+    if (!changedLens && CHANGES) {
+      changedLens = { id: CHANGED_LENS, name: "Changed", on: false, marks: Object.keys(CHANGED), count: Object.keys(CHANGED).length, note: "what changed since " + (CHANGES.base || "the base atlas") };
+      LENSES.push(changedLens);
+    }
+    var changedBase = changedLens && changedLens.on && CHANGES ? CHANGES.base : null;
     var lensOn = {}, lensMarks = {}, tpSet = {};
-    MAP.lenses.forEach(function (l) {
+    LENSES.forEach(function (l) {
       lensOn[l.id] = !!l.on;
       l.marks.forEach(function (a) { (lensMarks[a] = lensMarks[a] || []).push(l.id); });
       if (l.id === "test-points") l.marks.forEach(function (a) { tpSet[a] = 1; });
@@ -89,10 +97,11 @@
       (partsIn[f.id] = partsIn[f.id] || []).push(id);
     });
 
-    var drawFps = MAP.footprints.filter(function (f) { return TILE_KINDS[f.kind]; });
+    var drawFps = MAP.footprints.filter(function (f) { return TILE_KINDS[f.kind] && !f.ghost; });
     var featFps = drawFps.filter(function (f) { return f.kind !== "not-grouped"; });
-    var contFps = MAP.footprints.filter(function (f) { return f.kind === "group" || f.kind === "not-grouped"; });
-    var blockFps = MAP.footprints.filter(function (f) { return BLOCK_KINDS[f.kind]; });
+    var contFps = MAP.footprints.filter(function (f) { return (f.kind === "group" || f.kind === "not-grouped") && !f.ghost; });
+    var blockFps = MAP.footprints.filter(function (f) { return BLOCK_KINDS[f.kind] && !f.ghost; });
+    var ghostFps = MAP.footprints.filter(function (f) { return f.ghost; });
     var blocksIn = {};
     blockFps.forEach(function (f) { if (f.parent) blocksIn[f.parent] = 1; });
 
@@ -143,7 +152,7 @@
     function tagHTML(p) { var t = pv(p).tag; return t ? '<span class="mp-tag" title="' + esc(t) + '">' + esc(t) + "</span>" : ""; }
     function olClass(p) { return " ol-" + pv(p).outline + (pv(p).proposed ? " unc" : ""); }
     function isTP(n) { return !!tpSet[n.id] || n.sym_kind === "testpoint"; }
-    function lens(id) { return MAP.lenses.filter(function (l) { return l.id === id; })[0]; }
+    function lens(id) { return LENSES.filter(function (l) { return l.id === id; })[0]; }
     function stripName(f) {
       if (f.kind === "origin-card") return "MCU" + (ORIGIN && ORIGIN.entity ? " · " + nameOf(ORIGIN.entity) : "");
       return (STRIP_NAME[f.kind] || f.kind) + (f.board ? " · " + f.board : "");
@@ -174,6 +183,7 @@
     function resolve(addr) {
       if (!addr) return null;
       var n, m, k;
+      if (fp[addr] && fp[addr].ghost) return { kind: "ghost", id: addr, o: fp[addr] };
       if (addr === "map:origin" && fp[addr]) return { kind: "origin", id: addr, o: fp[addr] };
       if (/^ref:/.test(addr)) return fp[addr] && fp[addr].of && fp[addr].of !== addr ? resolve(fp[addr].of) : null;
       if (/^map:/.test(addr)) return fp[addr] ? { kind: "strip", id: addr, o: fp[addr] } : null;
@@ -204,7 +214,7 @@
     }
     function pathOf(r) {
       if (!r) return [];
-      if (r.kind === "feature" || r.kind === "strip" || r.kind === "origin") return featChain(r.id);
+      if (r.kind === "feature" || r.kind === "strip" || r.kind === "origin" || r.kind === "ghost") return featChain(r.id);
       if (r.kind === "group") return featChain(r.id);
       if (r.kind === "node" && fp[r.id]) return featChain(r.id);
       if (r.kind === "part" || r.kind === "pad") {
@@ -243,11 +253,12 @@
     var gLinks = el("g", { "class": "mp-links" }, root);
     var gFeats = el("g", { "class": "mp-feats" }, root);
     var gGroups = el("g", { "class": "mp-groups" }, root);
+    var gGhosts = el("g", { "class": "mp-ghosts" }, root);
     var gChains = el("g", { "class": "mp-chains" }, root);
     var gOver = el("g", { "class": "mp-over" }, root);
     var pulse = el("circle", { "class": "at-pulse", r: 10 }, gOver);
     var elOf = {}, lblOf = {}, partsG = {}, shown = {}, ports = [], linkEls = [], billboards = {}, tpEls = [];
-    var zoneEls = [], blockEls = [], chipEls = [], faceEls = [], originEl = null;
+    var zoneEls = [], blockEls = [], chipEls = [], faceEls = [], ghostEls = [], originEl = null;
 
     function rollHTML(r) {
       var h = "", lp = lens("proposed"), lt = lens("test-points"), ln = lens("not-grouped");
@@ -282,6 +293,10 @@
       return (f.kind === "origin-card" ? "ocard" : "strip") + " k-" + f.kind + s;
     }
     function stripCount(f) { return (kids[f.id] || []).length + (partsIn[f.id] || []).length; }
+    function chgHTML(id) {
+      var ch = CHANGED[id];
+      return ch ? '<span class="mp-chg" title="' + esc(ch.kind + (ch.why ? ": " + ch.why : "")) + '">Δ</span>' : "";
+    }
     drawFps.slice().sort(function (a, b) { return depthOf(a) - depthOf(b); }).forEach(function (f) {
       var o = feats[f.id], flags = tileFlags(f, o);
       var g = tokEl(el("g", { "class": "mp-f " + flags, "data-id": f.id }, gFeats), tierOf[f.id]);
@@ -293,7 +308,7 @@
       if (o) {
         var tierTag = f.parent ? "" : tierTagHTML(o.tier);
         l.innerHTML = '<div class="mp-fl-head tk-feature-name">' + (o.kind !== "product" && !tierTag ? '<span class="mp-kick">' + esc(o.kind) + "</span>" : "") +
-          '<span class="mp-name">' + esc(o.name) + "</span>" + tagHTML(o.prov) + tierTag + '<span class="mp-roll tk-feature-roll">' + rollHTML(o.roll || {}) + "</span></div>" +
+          '<span class="mp-name">' + esc(o.name) + "</span>" + tagHTML(o.prov) + tierTag + chgHTML(f.id) + '<span class="mp-roll tk-feature-roll">' + rollHTML(o.roll || {}) + "</span></div>" +
           '<div class="mp-fl-purpose tk-feature-purpose">' + tagHTML(o.prov) + esc(o.purpose || "") + "</div>" +
           (f.card ? '<div class="mp-fl-meta mp-fl-card">no circuit group and no peripheral found for it</div>' : "") +
           '<div class="mp-fl-meta tk-feature-roll">' + esc(countsText(o)) + '</div><div class="mp-fl-meta tk-feature-prov"><i class="mp-pv ol-' + pv(o.prov).outline + '"></i>' + esc(provLine(o.prov, o)) + "</div>";
@@ -363,7 +378,7 @@
       (o.ports || []).forEach(function (p) { if (p.x != null && p.y != null) buildPort(pg, f, p); });
       var l = tokEl(document.createElement("div"), tierOf[f.id]);
       l.className = "mp-gl" + olClass(o.prov) + " w-" + o.worst + (o.empty ? " empty" : "");
-      l.innerHTML = '<div class="mp-gl-tab tk-group-name"><span class="mp-name">' + esc(o.name) + "</span>" + tagHTML(o.prov) +
+      l.innerHTML = '<div class="mp-gl-tab tk-group-name"><span class="mp-name">' + esc(o.name) + "</span>" + tagHTML(o.prov) + chgHTML(o.id) +
         '<span class="mp-roll tk-group-roll">' + rollHTML(o.roll || {}) + "</span></div>" +
         '<div class="mp-gl-body"><div class="mp-gl-purpose tk-group-purpose">' + tagHTML(o.prov) + esc(o.purpose || "") + "</div>" +
         '<div class="mp-gl-meta tk-group-roll">' + esc(countsText(o)) + (o.status !== "confirmed" && o.status !== "proposed" ? " · " + esc((VOC.item_status || {})[o.status] || o.status) : "") + "</div></div>";
@@ -434,6 +449,34 @@
       labels.appendChild(l);
       if (!ref) lblOf[f.of] = l;
       blockEls.push({ f: f, g: g, l: l, ref: ref });
+    });
+
+    function fmtVal(v) {
+      if (v == null || v === "") return "none";
+      if (typeof v === "string") return resolve(v) ? nameOf(v) : v;
+      if (typeof v !== "object") return String(v);
+      return Object.keys(v).map(function (k) { return k + " " + fmtVal(v[k]); }).join(", ");
+    }
+    function ghostName(f) {
+      var ch = CHANGED[f.id], was = ch ? ch.was : null;
+      if (typeof was === "string" && was && !/^[a-z]+:/.test(was)) return was;
+      if (was && typeof was === "object" && (was.name || was.ref || was.label)) return was.name || was.ref || was.label;
+      return String(f.id).replace(/^[a-z]+:([^:]+:)?/, "");
+    }
+    ghostFps.forEach(function (f) {
+      var ch = CHANGED[f.id];
+      var g = tokEl(el("g", { "class": "mp-ghost k-" + f.kind, "data-id": f.id }, gGhosts), tierOf[f.id]);
+      el("rect", { "class": "mp-ghost-rect", x: fx(f.x), y: fx(f.y), width: fx(f.w), height: fx(f.h), rx: 5 }, g);
+      el("path", { "class": "mp-ghost-strike", d: "M" + fx(f.x) + "," + fx(f.y) + "L" + fx(f.x + f.w) + "," + fx(f.y + f.h) }, g);
+      el("title", {}, g).textContent = ghostName(f) + " · removed" + (CHANGES && CHANGES.base ? " since " + CHANGES.base : "") + (ch && ch.why ? " · " + ch.why : "");
+      elOf[f.id] = g;
+      var l = tokEl(document.createElement("div"), tierOf[f.id]);
+      l.className = "mp-ghl k-" + f.kind;
+
+      l.innerHTML = '<span class="mp-ghl-name">' + esc(ghostName(f)) + '</span><span class="mp-ghl-k">removed</span>';
+      labels.appendChild(l);
+      lblOf[f.id] = l;
+      ghostEls.push({ f: f, g: g, l: l });
     });
 
     var invEls = [];
@@ -595,7 +638,8 @@
       var lv = MAP.levels[level];
       applyTokens();
       var c = ["atlas-map-wrap", "mp-on", "pl-" + plane, "lv-" + level];
-      MAP.lenses.forEach(function (l) { if (lensOn[l.id]) c.push("lens-" + l.id); });
+      LENSES.forEach(function (l) { if (lensOn[l.id]) c.push("lens-" + l.id); });
+      if (changedOn()) c.push("show-changed");
       if (hideUnc) c.push("hide-unc");
       if (sel || selNet || selLink != null) c.push("mp-sel");
       if (FONT * cam.z >= READABLE_PX) c.push("lod-read");
@@ -687,7 +731,12 @@
         b.l.classList.toggle("xs", b.f.w * z < BLOCK_LABEL_MIN_PX || b.f.h * z < 14);
         b.l.classList.toggle("sm", b.f.h * z < 34);
       });
+      ghostEls.forEach(function (gh) {
+        placeBox(gh.l, gh.f, z);
+        gh.l.classList.toggle("xs", gh.f.w * z < BLOCK_LABEL_MIN_PX || gh.f.h * z < 12);
+      });
       chipEls.forEach(function (c) {
+
         placeBox(c.l, c.c, z);
         c.l.classList.toggle("xs", c.c.w * z < CHIP_LABEL_MIN_PX || c.c.h * z < 11);
       });
@@ -793,7 +842,8 @@
       var r = resolve(id);
       if (!r) return;
       if (r.kind === "feature" || r.kind === "strip" || r.kind === "origin") flyRect(fp[r.id], r.o.kind === "not-grouped" ? flyFill("group") : flyFill("feature"));
-      else if (r.kind === "group") flyRect(fp[r.id], flyFill("group"));
+      else if (r.kind === "group" || r.kind === "ghost") flyRect(fp[r.id], flyFill("group"));
+
       else if (r.kind === "node" && fp[r.id]) flyRect(fp[fp[r.id].parent] || fp[r.id], flyFill("feature"));
       else if (r.kind === "part" || r.kind === "pad") {
         var pid = r.kind === "pad" ? r.part : r.id, a = ap[pid], n = r.o;
@@ -955,7 +1005,7 @@
         flyTo(r.id);
         return true;
       }
-      if (r.kind === "feature" || r.kind === "strip" || r.kind === "origin" || (r.kind === "node" && fp[r.id])) {
+      if (r.kind === "feature" || r.kind === "strip" || r.kind === "origin" || r.kind === "ghost" || (r.kind === "node" && fp[r.id])) {
         if (opts.link && opts.plane) setPlane(opts.plane);
         select(r.id);
         flyTo(r.id);
@@ -1115,6 +1165,7 @@
     function setLens(id, on) {
       if (!lens(id)) return;
       lensOn[id] = on == null ? !lensOn[id] : !!on;
+      if (id === CHANGED_LENS) { changedBase = lensOn[id] && CHANGES ? CHANGES.base : null; drawElev(); inspect(focusProb); }
       drawLensChips();
       syncClasses();
       H.schedule();
@@ -1138,7 +1189,7 @@
       H.schedule();
     }
     function drawLensChips() {
-      lensEl.innerHTML = MAP.lenses.map(function (l, i) {
+      lensEl.innerHTML = LENSES.map(function (l, i) {
         return '<button type="button" class="at-chip mp-lens lens-k-' + esc(l.id) + (lensOn[l.id] ? " on" : "") + '" data-lens="' + esc(l.id) + '" aria-pressed="' + (lensOn[l.id] ? "true" : "false") +
           '" title="' + esc((l.note || l.name) + " (" + (i + 1) + ")") + '">' + esc(l.name) + " <b>" + l.count + "</b></button>";
       }).join("");
@@ -1151,7 +1202,7 @@
       else if (k === "u") setHideUnc();
       else if (k === "f") cycle();
       else if (k === "?") { keysOpen = !keysOpen; drawLegend(); }
-      else if (/^[1-9]$/.test(k) && MAP.lenses[+k - 1]) setLens(MAP.lenses[+k - 1].id);
+      else if (/^[1-9]$/.test(k) && LENSES[+k - 1]) setLens(LENSES[+k - 1].id);
       else if (k === "t") return true;
       else return false;
       if (inspectorPane.classList.contains("closed") !== wasClosed) { wasClosed = !wasClosed; H.measure(); H.schedule(); }
@@ -1245,7 +1296,7 @@
           ' title="' + esc(p.name + " · " + (p.key || "") + " · " + stateText(p)) + '"><span class="mp-slab-edge"></span><span class="mp-slab-name">' + esc(p.name) + "</span>" +
           (by[p.id] ? '<span class="mp-slab-cut">' + by[p.id].length + "</span>" : "") +
           (p.drawn ? '<span class="mp-slab-key">' + esc(p.key || "") + "</span>" : "") + '<span class="mp-slab-state">' + esc(stateText(p)) + "</span>" + (p.id === "feat" && STORY ? '<span class="mp-slab-story">' + esc(storyLine()) + "</span>" : "") + "</button>";
-      }).join("") + '</div><div class="mp-elev-foot"><kbd>[</kbd> <kbd>]</kbd> step a plane</div>' + legendHTML();
+      }).join("") + '</div><div class="mp-elev-foot"><kbd>[</kbd> <kbd>]</kbd> step a plane</div>' + changedHTML() + legendHTML();
     }
 
     function chipLabel(id) {
@@ -1305,10 +1356,17 @@
       var ok = !!resolve(id);
       return (ok ? '<button type="button" class="at-link" data-go="' + esc(id) + '">' + esc(label || nameOf(id)) + "</button>" : '<span class="muted">' + esc(label || id) + "</span>") + (prov ? tagHTML(prov) : "");
     }
+    function changedRung(id) {
+      var ch = changedOn() ? CHANGED[id] : null;
+      if (!ch) return "";
+      return '<div class="mp-rung chg" data-rung="changed"><span class="mp-rung-k">changed</span><div class="mp-rung-b"><div class="mp-rung-t">' +
+        esc(ch.kind) + (ch.was != null || ch.now != null ? ": " + esc(fmtVal(ch.was)) + " → " + esc(fmtVal(ch.now)) : "") + "</div>" +
+        (ch.why ? '<div class="mp-rung-d">because ' + esc(ch.why) + "</div>" : "") + '<div class="mp-rung-p">since ' + esc(CHANGES.base || "the base atlas") + "</div></div></div>";
+    }
     function whyHTML(id) {
-      var rungs = (G.why || {})[id];
-      if (!rungs || !rungs.length) return "";
-      var h = '<div class="at-sec"><h4>Why is this here</h4><div class="mp-why">';
+      var rungs = (G.why || {})[id] || [], chg = changedRung(id);
+      if (!rungs.length && !chg) return "";
+      var h = '<div class="at-sec"><h4>Why is this here</h4><div class="mp-why">' + chg;
       rungs.forEach(function (r) {
         var t = r.target && resolve(r.target), o = t && (t.kind === "feature" || t.kind === "group") ? t.o : null;
         h += '<div class="mp-rung' + (r.empty ? " empty" : "") + (r.rung === "problem" ? " prob" : "") + '" data-rung="' + esc(r.rung) + '"><span class="mp-rung-k">' + esc(String(r.rung).replace(/-/g, " ")) + '</span><div class="mp-rung-b"><div class="mp-rung-t">' +
@@ -1493,7 +1551,7 @@
       (o.members || []).forEach(function (m) {
         var n = H.node(m.id), role = m.role || (n && n.role);
         h += '<div class="mp-member' + (m.missing ? " missing" : "") + '">' + (m.missing ? '<span class="mono muted">' + esc(m.id.replace(/^hw:[^:]*:/, "")) + '</span><span class="badge badge-warning">missing</span>' : goBtn(m.id, null, m.prov)) +
-          '<span class="mp-member-role">' + esc(role && role.text ? role.text : n ? (n.mpn || n.value || "") : "") + "</span></div>";
+          '<span class="mp-member-role">' + esc(role && role.text ? role.text : n ? (n.mpn || n.value || "") : "") + "</span>" + wasNowHTML(m.changed) + "</div>";
       });
       h += "</div></div>";
       if ((o.ports || []).length) {
@@ -1514,7 +1572,22 @@
       h += '<div class="at-badges">' + H.statusBadge(n.status) + (n.dni ? '<span class="badge badge-warning">DNI</span>' : "") +
         (n.member_prov ? '<span class="badge badge-neutral"><i class="mp-pv ol-' + pv(n.member_prov).outline + '"></i>membership ' + esc(pv(n.member_prov).name) + "</span>" : "") + "</div>";
       if (n.role && n.role.text) h += '<div class="mp-purpose">' + esc(n.role.text) + tagHTML(n.role.prov) + "</div>";
+      var mem = n.group && groups[n.group] ? (groups[n.group].members || []).filter(function (m) { return m.id === n.id; })[0] : null;
+      if (mem && (mem.changed || []).length) h += '<div class="mp-row mp-was">' + wasNowHTML(mem.changed) + "</div>";
       return h + whyHTML(n.id) + H.nodeBody(n, focus) + actionsHTML({ kind: "part", id: n.id, o: n });
+    }
+    function wasNowHTML(list) {
+      return (list || []).map(function (c) {
+        return '<span class="mp-wn" title="changed since it was confirmed">' + esc(c.field) + " " + '<s>' + esc(fmtVal(c.was)) + "</s> → <b>" + esc(fmtVal(c.now)) + "</b></span>";
+      }).join("");
+    }
+    function ghostPanel(r) {
+      var ch = CHANGED[r.id] || {}, f = r.o;
+      var h = '<div class="at-kicker">Removed' + (CHANGES && CHANGES.base ? " since " + esc(CHANGES.base) : "") + '</div><div class="at-title mp-ghost-title">' + esc(ghostName(f)) + "</div>";
+      if (ch.was != null) h += '<div class="mp-purpose">was ' + esc(fmtVal(ch.was)) + "</div>";
+      if (ch.why) h += '<div class="mp-count-line">because ' + esc(ch.why) + "</div>";
+      if (f.parent) h += '<div class="at-sec"><h4>Where it was</h4><div class="mp-row">' + goBtn(f.parent) + "</div></div>";
+      return h + '<div class="mp-actions"><span class="mono mp-addr">' + esc(r.id) + "</span></div>";
     }
 
     function nodePanel(r, focus) {
@@ -1579,8 +1652,10 @@
       var h = '<div class="at-kicker">Product</div><div class="at-title">' + esc((G.product || {}).name || G.target || "") + '</div><div class="at-path">' + esc(G.atlas) + "</div>";
       h += '<div class="at-badges"><span class="badge badge-danger">' + c.mismatches + " " + esc(VOC.status.mis) + '</span><span class="badge badge-warning">' + c.unverified + " " + esc(VOC.status.unv) +
         '</span><span class="badge badge-neutral">' + c.features + " features · " + c.groups + " groups · " + c.part + " parts</span></div>";
+      if (changedOn()) (CHANGES.warnings || []).forEach(function (w) { h += '<div class="mp-warn">' + esc(w) + "</div>"; });
       (MAP.warnings || []).forEach(function (w) { h += '<div class="mp-warn">' + esc(w.text || w.message || w.kind || JSON.stringify(w)) + "</div>"; });
       if (MAP.panel) h += panelHTML();
+
       else h += '<div class="at-sec"><h4>What it does</h4><div class="mp-ov-feats">' + tops.map(tierFeatureHTML).join("") + "</div></div>";
       var drafts = G.features.concat(G.groups).filter(function (o) { return o.confirm_cmd; });
       if (drafts.length) {
@@ -1617,6 +1692,7 @@
       else if (selR.kind === "entity") h += entityPanel(selR);
       else if (selR.kind === "strip") h += stripPanel(selR);
       else if (selR.kind === "origin") h += originPanel(selR);
+      else if (selR.kind === "ghost") h += ghostPanel(selR);
       ins.innerHTML = h;
       ins.scrollTop = 0;
       H.wireCites();
@@ -1664,6 +1740,10 @@
       var id = b.getAttribute("data-crumb");
       if (!id) { select(null); fit(); return; }
       go(id);
+    };
+    elevEl.onchange = function (ev) {
+      var s = ev.target.closest(".mp-changed-pick");
+      if (s) setChangedBase(s.value);
     };
     elevEl.onclick = function (ev) {
       if (ev.target.closest("[data-keys]")) { keysOpen = !keysOpen; drawElev(); return; }
@@ -1734,7 +1814,7 @@
       });
       (G.problems || []).forEach(function (p) { out.push({ key: lc(p.id, p.title), addr: "prob:" + p.id, label: p.id + " · " + p.title, where: VOC.status[p.sev] || p.sev }); });
       (G.trails || []).forEach(function (t) { out.push({ key: lc(t.title, t.id), addr: t.id, label: t.title, where: "trail" }); });
-      MAP.lenses.forEach(function (l) { out.push({ key: lc(l.name, l.id.replace(/-/g, " "), l.note || ""), lens: l.id, label: l.name, where: "lens · " + l.count }); });
+      LENSES.forEach(function (l) { out.push({ key: lc(l.name, l.id.replace(/-/g, " "), l.note || ""), lens: l.id, label: l.name, where: "lens · " + l.count }); });
       return out;
     }
     function pick(it) {
@@ -1768,6 +1848,35 @@
       noteEl.hidden = true;
     }
 
+    function changedOn() { return !!changedBase && !!CHANGES && changedBase === CHANGES.base; }
+    function changedMsg() {
+      if (!changedBase) return "";
+      if (changedBase === G.atlas) return "no change: this is the atlas on the map";
+      if (changedOn()) return changedLens && changedLens.count ? changedLens.count + " changed since " + changedBase : "no change since " + changedBase;
+      return "this atlas holds what changed since " + (CHANGES && CHANGES.base ? CHANGES.base : "no base") + " only. To compare with " + changedBase + ": embarch-atlas join --base " + changedBase;
+    }
+    function changedHTML() {
+      var list = (H.atlases ? H.atlases() : []).slice();
+      if (CHANGES && CHANGES.base && !list.some(function (a) { return a.id === CHANGES.base; })) list.push({ id: CHANGES.base, graph: false });
+      if (!list.length) return "";
+      var opts = '<option value="">nothing</option>' + list.map(function (a) {
+        var base = CHANGES && a.id === CHANGES.base;
+        return '<option value="' + esc(a.id) + '"' + (a.id === changedBase ? " selected" : "") + ">" + esc(a.id) +
+          (base ? " · base, " + (changedLens ? changedLens.count : 0) + " changed" : a.id === G.atlas ? " · on the map" : "") + "</option>";
+      }).join("");
+      var warn = changedOn() ? (CHANGES.warnings || []).map(function (w) { return '<div class="mp-changed-warn">' + esc(w) + "</div>"; }).join("") : "";
+      return '<div class="mp-changed"><div class="mp-elev-h">Changed since</div>' + warn + '<select class="mp-changed-pick" title="Mark what changed since another atlas">' + opts + "</select>" +
+        (changedMsg() ? '<div class="mp-changed-state' + (changedOn() ? " on" : "") + '">' + esc(changedMsg()) + "</div>" : "") + "</div>";
+    }
+    function setChangedBase(id) {
+      changedBase = id || null;
+      if (changedLens) lensOn[CHANGED_LENS] = changedOn();
+      drawLensChips();
+      drawElev();
+      syncClasses();
+      inspect(focusProb);
+      H.schedule();
+    }
     function storyLine() {
       var q = STORY.questions || {};
       return "story " + ((VOC.item_status || {})[STORY.status] || STORY.status) + (q.open ? " · " + q.open + (q.open === 1 ? " question" : " questions") : "");
@@ -1786,7 +1895,7 @@
 
     function close() {
       ins.removeEventListener("click", insClick, true);
-      crumbsEl.onclick = elevEl.onclick = coreEl.onclick = coreEl.onmouseover = coreEl.onmouseout = lensEl.onclick = uncBtn.onclick = null;
+      crumbsEl.onclick = elevEl.onclick = elevEl.onchange = coreEl.onclick = coreEl.onmouseover = coreEl.onmouseout = lensEl.onclick = uncBtn.onclick = null;
       [crumbsEl, elevEl, coreEl, lensEl, levelEl, noteEl].forEach(function (e) { e.textContent = ""; });
       while (labels.firstChild) labels.removeChild(labels.firstChild);
       if (movedEl && movedEl.parentNode) movedEl.parentNode.removeChild(movedEl);
@@ -1808,7 +1917,7 @@
       Object.keys(partsG).forEach(function (k) { if (partsG[k].built) built++; });
       return { plane: plane, level: MAP.levels[level].id, sel: sel, net: selNet, link: selLink, z: cam.z, focus: focus, lenses: lensOn, hideUnc: hideUnc, built: built,
         crumbs: Array.prototype.map.call(crumbsEl.querySelectorAll(".mp-crumb"), function (b) { return b.textContent; }), trail: trail ? trail.id : null, marks: marks.slice(),
-        stop: stops().length ? ["home", "core"][stopIx] : null, view: viewBox(), schema: G.schema };
+        stop: stops().length ? ["home", "core"][stopIx] : null, view: viewBox(), schema: G.schema, changed: changedBase, changedOn: changedOn() };
     }
 
     drawLensChips();

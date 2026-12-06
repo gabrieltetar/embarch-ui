@@ -249,6 +249,8 @@
       gotoProblem: gotoProblem,
       zoomRange: function (lo, hi) { zMin = lo; zMax = hi; },
       atlasId: function () { return atlasId; },
+      atlases: function () { return index ? index.atlases.map(function (a) { return { id: a.id, graph: a.graph, created: a.created }; }) : []; },
+
       note: routeNote
     };
   }
