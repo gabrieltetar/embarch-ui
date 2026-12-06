@@ -82,6 +82,13 @@ def project(tmp: Path):
     variant["map"]["moved"] = {"mode": "floor", "ids": ["feat:debug"], "reason": "answering a tier question moved Debug into its zone"}
     next(f for f in variant["map"]["footprints"] if f["id"] == "feat:debug")["card"] = True
     next(f for f in variant["features"] if f.get("requirements"))["requirements"][0]["historic"] = True
+    drawer = variant["map"]["drawer"]
+    variant["map"]["origin"] = {"x": drawer["x"] + drawer["w"] + 40.0, "y": drawer["y"], "entity": "grp:main:mcu-core", "tile": None, "rung": 3,
+                                "reason": "no features file: the MCU's group has no feature to stand in", "faces": [], "unused": 0}
+    variant["map"]["footprints"].append({"id": "map:origin", "kind": "origin-card", "parent": None, "board": None,
+                                         "x": variant["map"]["origin"]["x"], "y": variant["map"]["origin"]["y"], "w": 300.0, "h": 90.0})
+    proposed = next(l for l in variant["map"]["lenses"] if l["id"] == "proposed")
+    proposed["marks"].append(variant["map"]["links"][0]["id"])
     future = copy.deepcopy(base)
     future["schema"] = 4
     atlases = {
@@ -336,7 +343,19 @@ def main() -> int:
         check("a requirement link from a history section is struck through",
 
               js("var e=document.querySelector('#atlas-inspector .mp-req.historic .mp-req-text'); return e && getComputedStyle(e).textDecorationLine") == "line-through")
+        js("window.__atlas.go('map:origin')")
+        settle()
+        card = js("var e=document.querySelector('.mp-fl.ocard'); return e ? e.textContent : ''")
+        check("a rung-3 origin is a card that names the MCU and says why", js("return !!document.querySelector('.mp-f.ocard[data-id=\"map:origin\"]')")
+              and variant["map"]["origin"]["reason"] in card and state()["sel"] == "map:origin" and "rung" in js("return document.getElementById('atlas-inspector').textContent"), card)
+        link_id = variant["map"]["links"][0]["id"]
+        js("window.__atlas.select(null); window.__atlas.key('u')")
+        settle()
+        check("Hide unconfirmed hides a link the proposed lens marks by its id",
+              js("var e=document.querySelector('.mp-link[data-link=\"0\"]'); return e && getComputedStyle(e).display") == "none", link_id)
+        js("window.__atlas.key('u')")
         js("location.hash = '#atlas?focus=feat:debug&atlas=pl1@0000000000ff'")
+
         settle()
         note = js("var n=document.getElementById('route-note'); return n && !n.hidden ? n.textContent : ''")
         check("a link to an atlas the project lacks says so and stays", "pl1@0000000000ff" in note and js("return window.__atlas.state().atlas") == ids["variant"], note)
