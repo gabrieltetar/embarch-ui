@@ -199,6 +199,7 @@
       if (/^feat:/.test(addr)) { n = feats[addr] || feats[alias[addr]]; return n ? { kind: "feature", id: n.id, o: n } : null; }
       if (/^grp:/.test(addr)) { n = groups[addr] || groups[alias[addr]]; return n ? { kind: "group", id: n.id, o: n } : null; }
       if (/^hw:/.test(addr)) { n = H.node(addr); return n && n.kind === "part" ? { kind: "part", id: n.id, o: n } : null; }
+      if (/^ext:/.test(addr) && fp[addr] && fp[addr].kind === "outside") return { kind: "outside", id: addr, o: fp[addr] };
       if (/^(pin|periph|code|ext):/.test(addr)) { n = H.node(addr); return n ? { kind: "node", id: n.id, o: n } : null; }
       if (/^net:/.test(addr)) { n = H.net(addr.slice(4)); return n ? { kind: "net", id: addr, key: addr.slice(4), o: n } : null; }
       if (/^pad:/.test(addr)) {
@@ -1081,7 +1082,7 @@
         return true;
       }
       if (r.kind === "ghost" && r.o.kind === "part" && !drawsParts(plane)) setPlane(partPlane);
-      if (r.kind === "feature" || r.kind === "strip" || r.kind === "origin" || r.kind === "ghost" || (r.kind === "node" && fp[r.id])) {
+      if (r.kind === "feature" || r.kind === "strip" || r.kind === "origin" || r.kind === "ghost" || r.kind === "outside" || (r.kind === "node" && fp[r.id])) {
 
         if (opts.link && opts.plane) setPlane(opts.plane);
         select(r.id);
@@ -1722,6 +1723,26 @@
         '<div class="at-sec"><h4>Nets · ' + l.nets.length + '</h4><div class="mp-row">' + l.nets.map(function (n) { return goBtn(n, netName(netKey(n))); }).join("") + "</div></div>";
     }
 
+    function outsidePanel(r) {
+      var f = r.o, o = f.outside || {}, key = "timebase:" + f.id;
+      var h = '<div class="at-kicker">Outside the product</div><div class="at-title">' + esc(f.name || f.id) + '</div><div class="at-path">' + esc(f.id + " · " + (o.note || "")) + "</div>";
+      if (o.combines) h += '<div class="mp-purpose">' + esc(o.combines) + "</div>";
+      var lanes = (MAP.lanes || []).filter(function (l) { return l.sink === f.id || l.source === f.id; });
+      if (lanes.length) {
+        h += '<div class="at-sec"><h4>Chains · ' + lanes.length + '</h4><div class="mp-members">';
+        lanes.forEach(function (l) {
+          var steps = l.marks.map(function (m) { return esc(m.label) + (m.hop && m.hop.medium ? " (" + esc(m.hop.medium) + ")" : ""); }).join(" → ");
+          h += '<div class="mp-member"><span class="mp-member-role"><b>' + esc(l.name) + "</b> · " + steps + "</span></div>";
+        });
+        h += "</div></div>";
+      }
+      var found = [];
+      Object.keys(G.info || {}).forEach(function (cls) { G.info[cls].forEach(function (p) { if (p.key === key) found.push(p); }); });
+      (G.problems || []).forEach(function (p) { if (p.key === key) found.push(p); });
+      found.forEach(function (p) { h += '<div class="at-sec">' + H.problemHTML({ id: p.id || p.cls, title: p.title, settle: p.settle, sev: p.sev, rows: p.rows || [] }) + "</div>"; });
+      return h;
+    }
+
     function stripPanel(r) {
       var f = r.o, ln = lens("not-grouped");
       var h = '<div class="at-kicker">Strip</div><div class="at-title">' + esc(stripName(f)) + "</div>" + (ln && ln.note ? '<div class="mp-purpose">' + esc(ln.note) + "</div>" : "");
@@ -1780,6 +1801,7 @@
       else if (selR.kind === "strip") h += stripPanel(selR);
       else if (selR.kind === "origin") h += originPanel(selR);
       else if (selR.kind === "ghost") h += ghostPanel(selR);
+      else if (selR.kind === "outside") h += outsidePanel(selR);
       ins.innerHTML = h;
       ins.scrollTop = 0;
       H.wireCites();

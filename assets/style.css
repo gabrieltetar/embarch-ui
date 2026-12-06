@@ -1968,6 +1968,7 @@ table.data-table {
 .at-problem { overflow: hidden; border: 1px solid var(--danger); background: var(--danger-soft-bg); border-radius: 10px; padding: 10px 12px; }
 .at-problem.unv { border-color: var(--warning); border-style: dashed; background: var(--warning-soft-bg); }
 .at-problem.warn { border-color: var(--warning); background: var(--warning-soft-bg); }
+.at-problem.info { border-color: var(--info); background: var(--info-soft-bg); }
 .at-problem-title { font-weight: 650; font-size: 13px; overflow-wrap: anywhere; }
 .at-settle { font-size: 11.5px; margin-top: 4px; }
 .at-src-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
