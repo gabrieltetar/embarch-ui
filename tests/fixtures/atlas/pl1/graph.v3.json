@@ -1533,7 +1533,7 @@
    "worst": "ok"
   }
  ],
- "fw": "/tmp/oub-pl1-yc4qpb00/fw",
+ "fw": "/tmp/oub-pl1-on7064ot/fw",
  "groups": [
   {
    "aliases": [],
@@ -6329,7 +6329,10441 @@
    }
   ]
  },
- "near": {},
+ "near": {
+  "code:fw:app/ble_svc": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "code",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "feat:ble-link",
+     "BLE link",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "module",
+   "label": "app/ble_svc",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "code:fw:app/ph_logger": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "code",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "feat:ph-measurement",
+     "pH measurement",
+     ""
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "module",
+   "label": "app/ph_logger",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "code:fw:app/power_mgr": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "code",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "code:fw:drivers/charger",
+     "drivers/charger",
+     "?"
+    ],
+    [
+     "code:fw:drivers/isense",
+     "drivers/isense",
+     "?"
+    ],
+    [
+     "feat:charging",
+     "Charging",
+     ""
+    ],
+    [
+     "feat:power-tree",
+     "Power tree",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "module",
+   "label": "app/power_mgr",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "code:fw:drivers/adc_afe": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "code",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "module",
+   "label": "drivers/adc_afe",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "code:fw:drivers/charger": {
+   "above": [
+    [
+     "code:fw:app/power_mgr",
+     "app/power_mgr",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "code",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "dt:charger",
+     "charger",
+     "?"
+    ],
+    [
+     "feat:charging",
+     "Charging",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "module",
+   "label": "drivers/charger",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "code:fw:drivers/isense": {
+   "above": [
+    [
+     "code:fw:app/power_mgr",
+     "app/power_mgr",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "code",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "dt:isense",
+     "isense",
+     "?"
+    ],
+    [
+     "feat:charging",
+     "Charging",
+     "?"
+    ],
+    [
+     "feat:power-tree",
+     "Power tree",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "module",
+   "label": "drivers/isense",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "code:fw:lib/logstore": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "code",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "feat:log-storage",
+     "Log storage",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "module",
+   "label": "lib/logstore",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "code:fw:lib/ph_cal": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "code",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "feat:ph-measurement",
+     "pH measurement",
+     ""
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "module",
+   "label": "lib/ph_cal",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "code:zephyr:drivers/adc/adc_stm32": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "code",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "dt:adc1",
+     "adc1",
+     "?"
+    ],
+    [
+     "dt:vbat",
+     "vbat",
+     "?"
+    ],
+    [
+     "feat:charging",
+     "Charging",
+     "?"
+    ],
+    [
+     "feat:ph-measurement",
+     "pH measurement",
+     "?"
+    ],
+    [
+     "feat:ph-temp-comp",
+     "Temperature compensation",
+     "?"
+    ],
+    [
+     "feat:power-tree",
+     "Power tree",
+     "?"
+    ],
+    [
+     "periph:ADC1",
+     "ADC1",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "module",
+   "label": "drivers/adc/adc_stm32",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "code:zephyr:drivers/clock_control/clock_stm32": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "code",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "periph:RCC",
+     "RCC",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "module",
+   "label": "drivers/clock_control/clock_stm32",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "code:zephyr:drivers/flash/spi_nor": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "code",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "module",
+   "label": "drivers/flash/spi_nor",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "code:zephyr:drivers/gpio/gpio_stm32": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "code",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "periph:GPIOA",
+     "GPIOA",
+     "?"
+    ],
+    [
+     "periph:GPIOB",
+     "GPIOB",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "module",
+   "label": "drivers/gpio/gpio_stm32",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "code:zephyr:drivers/spi/spi_ll_stm32": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "code",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "dt:spi1",
+     "spi1",
+     "?"
+    ],
+    [
+     "feat:log-storage",
+     "Log storage",
+     "?"
+    ],
+    [
+     "periph:SPI1",
+     "SPI1",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "module",
+   "label": "drivers/spi/spi_ll_stm32",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "code:zephyr:subsys/bluetooth": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "code",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "feat:ble-link",
+     "BLE link",
+     "?"
+    ],
+    [
+     "periph:RADIO",
+     "RADIO",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "module",
+   "label": "subsys/bluetooth",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "dt:adc1": {
+   "above": [
+    [
+     "code:zephyr:drivers/adc/adc_stm32",
+     "drivers/adc/adc_stm32",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "bind",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "feat:charging",
+     "Charging",
+     "?"
+    ],
+    [
+     "feat:ph-measurement",
+     "pH measurement",
+     "?"
+    ],
+    [
+     "feat:ph-temp-comp",
+     "Temperature compensation",
+     "?"
+    ],
+    [
+     "feat:power-tree",
+     "Power tree",
+     "?"
+    ],
+    [
+     "pin:PA0",
+     "PA0",
+     "?"
+    ],
+    [
+     "pin:PA1",
+     "PA1",
+     "?"
+    ],
+    [
+     "pin:PA2",
+     "PA2",
+     "?"
+    ],
+    [
+     "pin:PA3",
+     "PA3",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "dt",
+   "label": "adc1",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "dt:charger": {
+   "above": [
+    [
+     "code:fw:drivers/charger",
+     "drivers/charger",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "bind",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "feat:charging",
+     "Charging",
+     "?"
+    ],
+    [
+     "pin:PB2",
+     "PB2",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "dt",
+   "label": "charger",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "dt:gpioa": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "bind",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "dt",
+   "label": "gpioa",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "dt:gpiob": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "bind",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "dt",
+   "label": "gpiob",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "dt:isense": {
+   "above": [
+    [
+     "code:fw:drivers/isense",
+     "drivers/isense",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "bind",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "feat:charging",
+     "Charging",
+     "?"
+    ],
+    [
+     "feat:power-tree",
+     "Power tree",
+     "?"
+    ],
+    [
+     "pin:PA1",
+     "PA1",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "dt",
+   "label": "isense",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "dt:radio": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "bind",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "dt",
+   "label": "radio",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "dt:rcc": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "bind",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "dt",
+   "label": "rcc",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "dt:spi1": {
+   "above": [
+    [
+     "code:zephyr:drivers/spi/spi_ll_stm32",
+     "drivers/spi/spi_ll_stm32",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "bind",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "feat:log-storage",
+     "Log storage",
+     "?"
+    ],
+    [
+     "pin:PA4",
+     "PA4",
+     "?"
+    ],
+    [
+     "pin:PA5",
+     "PA5",
+     "?"
+    ],
+    [
+     "pin:PA6",
+     "PA6",
+     "?"
+    ],
+    [
+     "pin:PA7",
+     "PA7",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "dt",
+   "label": "spi1",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "dt:vbat": {
+   "above": [
+    [
+     "code:zephyr:drivers/adc/adc_stm32",
+     "drivers/adc/adc_stm32",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "bind",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "feat:power-tree",
+     "Power tree",
+     "?"
+    ],
+    [
+     "pin:PA3",
+     "PA3",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "dt",
+   "label": "vbat",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "feat:ble-link": {
+   "above": [
+    [
+     "code:fw:app/ble_svc",
+     "app/ble_svc",
+     "?"
+    ],
+    [
+     "code:zephyr:subsys/bluetooth",
+     "subsys/bluetooth",
+     "?"
+    ],
+    [
+     "req:PL-003",
+     "PL-003",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": "feat:ble-link",
+    "grid": {
+     "col": 2,
+     "order": 3,
+     "row": 0,
+     "zone": "transport"
+    },
+    "group": null,
+    "plane": "feat",
+    "stage": "chain:ph#5",
+    "tier": "transport"
+   },
+   "below": [],
+   "beside": [
+    [
+     "feat:charging",
+     "Charging",
+     "?"
+    ],
+    [
+     "feat:debug",
+     "Storage and debug",
+     "?"
+    ],
+    [
+     "feat:log-storage",
+     "Log storage",
+     "?"
+    ],
+    [
+     "feat:mcu-core",
+     "MCU core",
+     "?"
+    ],
+    [
+     "feat:ph-measurement",
+     "pH measurement",
+     "?"
+    ],
+    [
+     "feat:power-tree",
+     "Power tree",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "grp:main:ant1",
+     "Antenna matching network",
+     "?"
+    ],
+    [
+     "periph:RADIO",
+     "RADIO",
+     "?"
+    ]
+   ],
+   "e": null,
+   "flags": [],
+   "kind": "feature",
+   "label": "BLE link",
+   "mark": "?",
+   "n": null,
+   "next": [],
+   "prev": [
+    [
+     "feat:log-storage",
+     "Log storage",
+     "?"
+    ]
+   ],
+   "s": [
+    "feat:debug",
+    "Storage and debug",
+    "?"
+   ],
+   "up": [
+    [
+     "product",
+     "PL-1 pocket pH logger",
+     "?"
+    ]
+   ],
+   "w": [
+    "feat:log-storage",
+    "Log storage",
+    "?"
+   ]
+  },
+  "feat:charging": {
+   "above": [
+    [
+     "code:fw:app/power_mgr",
+     "app/power_mgr",
+     ""
+    ],
+    [
+     "code:fw:drivers/charger",
+     "drivers/charger",
+     "?"
+    ],
+    [
+     "code:fw:drivers/isense",
+     "drivers/isense",
+     "?"
+    ],
+    [
+     "code:zephyr:drivers/adc/adc_stm32",
+     "drivers/adc/adc_stm32",
+     "?"
+    ],
+    [
+     "dt:adc1",
+     "adc1",
+     "?"
+    ],
+    [
+     "dt:charger",
+     "charger",
+     "?"
+    ],
+    [
+     "dt:isense",
+     "isense",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": "feat:charging",
+    "grid": {
+     "col": -2,
+     "order": 0,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": null,
+    "plane": "feat",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [
+    [
+     "feat:ble-link",
+     "BLE link",
+     "?"
+    ],
+    [
+     "feat:debug",
+     "Storage and debug",
+     "?"
+    ],
+    [
+     "feat:log-storage",
+     "Log storage",
+     "?"
+    ],
+    [
+     "feat:mcu-core",
+     "MCU core",
+     "?"
+    ],
+    [
+     "feat:ph-measurement",
+     "pH measurement",
+     "?"
+    ],
+    [
+     "feat:power-tree",
+     "Power tree",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "grp:main:charge-sense",
+     "Charge-current sense amplifier",
+     ""
+    ],
+    [
+     "grp:main:charger",
+     "Charger",
+     ""
+    ],
+    [
+     "grp:main:usb-input",
+     "USB-C input and protection",
+     ""
+    ],
+    [
+     "periph:GPIOB",
+     "GPIOB",
+     "?"
+    ]
+   ],
+   "e": [
+    "feat:power-tree",
+    "Power tree",
+    ""
+   ],
+   "flags": [],
+   "kind": "feature",
+   "label": "Charging",
+   "mark": "",
+   "n": [
+    "feat:ph-measurement",
+    "pH measurement",
+    ""
+   ],
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "product",
+     "PL-1 pocket pH logger",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "feat:debug": {
+   "above": [],
+   "at": {
+    "feature": "feat:debug",
+    "grid": {
+     "col": 0,
+     "order": 2,
+     "row": 1,
+     "zone": "service"
+    },
+    "group": null,
+    "plane": "feat",
+    "stage": null,
+    "tier": "service"
+   },
+   "below": [],
+   "beside": [
+    [
+     "feat:ble-link",
+     "BLE link",
+     "?"
+    ],
+    [
+     "feat:charging",
+     "Charging",
+     "?"
+    ],
+    [
+     "feat:log-storage",
+     "Log storage",
+     "?"
+    ],
+    [
+     "feat:mcu-core",
+     "MCU core",
+     "?"
+    ],
+    [
+     "feat:ph-measurement",
+     "pH measurement",
+     "?"
+    ],
+    [
+     "feat:power-tree",
+     "Power tree",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "grp:main:swd",
+     "SWD header",
+     ""
+    ]
+   ],
+   "e": null,
+   "flags": [],
+   "kind": "feature",
+   "label": "Storage and debug",
+   "mark": "?",
+   "n": [
+    "feat:mcu-core",
+    "MCU core",
+    ""
+   ],
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "product",
+     "PL-1 pocket pH logger",
+     "?"
+    ]
+   ],
+   "w": [
+    "feat:power-tree",
+    "Power tree",
+    ""
+   ]
+  },
+  "feat:log-storage": {
+   "above": [
+    [
+     "code:fw:lib/logstore",
+     "lib/logstore",
+     "?"
+    ],
+    [
+     "code:zephyr:drivers/spi/spi_ll_stm32",
+     "drivers/spi/spi_ll_stm32",
+     "?"
+    ],
+    [
+     "dt:spi1",
+     "spi1",
+     "?"
+    ],
+    [
+     "req:PL-004",
+     "PL-004",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": "feat:log-storage",
+    "grid": {
+     "col": 1,
+     "order": 2,
+     "row": 0,
+     "zone": "east-core"
+    },
+    "group": null,
+    "plane": "feat",
+    "stage": "chain:ph#4",
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [
+    [
+     "feat:ble-link",
+     "BLE link",
+     "?"
+    ],
+    [
+     "feat:charging",
+     "Charging",
+     "?"
+    ],
+    [
+     "feat:debug",
+     "Storage and debug",
+     "?"
+    ],
+    [
+     "feat:mcu-core",
+     "MCU core",
+     "?"
+    ],
+    [
+     "feat:ph-measurement",
+     "pH measurement",
+     "?"
+    ],
+    [
+     "feat:power-tree",
+     "Power tree",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "grp:main:log-flash",
+     "SPI flash",
+     "?"
+    ],
+    [
+     "periph:SPI1",
+     "SPI1",
+     "?"
+    ]
+   ],
+   "e": [
+    "feat:ble-link",
+    "BLE link",
+    "?"
+   ],
+   "flags": [],
+   "kind": "feature",
+   "label": "Log storage",
+   "mark": "?",
+   "n": null,
+   "next": [
+    [
+     "feat:ble-link",
+     "BLE link",
+     "?"
+    ]
+   ],
+   "prev": [
+    [
+     "periph:ADC1",
+     "ADC1",
+     "?"
+    ]
+   ],
+   "s": [
+    "feat:debug",
+    "Storage and debug",
+    "?"
+   ],
+   "up": [
+    [
+     "product",
+     "PL-1 pocket pH logger",
+     "?"
+    ]
+   ],
+   "w": [
+    "feat:mcu-core",
+    "MCU core",
+    ""
+   ]
+  },
+  "feat:mcu-core": {
+   "above": [],
+   "at": {
+    "feature": "feat:mcu-core",
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": null,
+    "plane": "feat",
+    "stage": null,
+    "tier": "platform"
+   },
+   "below": [],
+   "beside": [
+    [
+     "feat:ble-link",
+     "BLE link",
+     "?"
+    ],
+    [
+     "feat:charging",
+     "Charging",
+     "?"
+    ],
+    [
+     "feat:debug",
+     "Storage and debug",
+     "?"
+    ],
+    [
+     "feat:log-storage",
+     "Log storage",
+     "?"
+    ],
+    [
+     "feat:ph-measurement",
+     "pH measurement",
+     "?"
+    ],
+    [
+     "feat:power-tree",
+     "Power tree",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "grp:main:hse-crystal",
+     "32 MHz crystal",
+     ""
+    ],
+    [
+     "grp:main:lse-crystal",
+     "32.768 kHz crystal",
+     ""
+    ],
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     ""
+    ],
+    [
+     "periph:ADC1",
+     "ADC1",
+     "?"
+    ],
+    [
+     "periph:GPIOA",
+     "GPIOA",
+     "?"
+    ],
+    [
+     "periph:IWDG",
+     "IWDG",
+     "?"
+    ],
+    [
+     "periph:RCC",
+     "RCC",
+     "?"
+    ]
+   ],
+   "e": [
+    "feat:log-storage",
+    "Log storage",
+    "?"
+   ],
+   "flags": [],
+   "kind": "feature",
+   "label": "MCU core",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": [
+    "feat:power-tree",
+    "Power tree",
+    ""
+   ],
+   "up": [
+    [
+     "product",
+     "PL-1 pocket pH logger",
+     "?"
+    ]
+   ],
+   "w": [
+    "feat:ph-measurement",
+    "pH measurement",
+    ""
+   ]
+  },
+  "feat:ph-measurement": {
+   "above": [
+    [
+     "code:fw:app/ph_logger",
+     "app/ph_logger",
+     ""
+    ],
+    [
+     "code:fw:lib/ph_cal",
+     "lib/ph_cal",
+     ""
+    ],
+    [
+     "code:zephyr:drivers/adc/adc_stm32",
+     "drivers/adc/adc_stm32",
+     "?"
+    ],
+    [
+     "dt:adc1",
+     "adc1",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": null,
+    "plane": "feat",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [
+    [
+     "feat:ble-link",
+     "BLE link",
+     "?"
+    ],
+    [
+     "feat:charging",
+     "Charging",
+     "?"
+    ],
+    [
+     "feat:debug",
+     "Storage and debug",
+     "?"
+    ],
+    [
+     "feat:log-storage",
+     "Log storage",
+     "?"
+    ],
+    [
+     "feat:mcu-core",
+     "MCU core",
+     "?"
+    ],
+    [
+     "feat:power-tree",
+     "Power tree",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "grp:main:gain-filter",
+     "Gain and anti-alias filter",
+     "?"
+    ],
+    [
+     "grp:main:probe-buffer",
+     "Probe input buffer",
+     ""
+    ],
+    [
+     "grp:main:u5",
+     "pH front end · REF3025 (U5)",
+     "?"
+    ],
+    [
+     "feat:ph-temp-comp",
+     "Temperature compensation",
+     "?"
+    ]
+   ],
+   "e": [
+    "feat:mcu-core",
+    "MCU core",
+    ""
+   ],
+   "flags": [],
+   "kind": "feature",
+   "label": "pH measurement",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": [
+    "feat:charging",
+    "Charging",
+    ""
+   ],
+   "up": [
+    [
+     "product",
+     "PL-1 pocket pH logger",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "feat:ph-temp-comp": {
+   "above": [
+    [
+     "code:zephyr:drivers/adc/adc_stm32",
+     "drivers/adc/adc_stm32",
+     "?"
+    ],
+    [
+     "dt:adc1",
+     "adc1",
+     "?"
+    ],
+    [
+     "req:PL-006",
+     "PL-006",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": null,
+    "plane": "feat",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [
+    [
+     "grp:main:gain-filter",
+     "Gain and anti-alias filter",
+     "?"
+    ],
+    [
+     "grp:main:probe-buffer",
+     "Probe input buffer",
+     "?"
+    ],
+    [
+     "grp:main:u5",
+     "pH front end · REF3025 (U5)",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "grp:main:rt1",
+     "Probe temperature divider",
+     "?"
+    ]
+   ],
+   "e": [
+    "grp:main:u5",
+    "pH front end · REF3025 (U5)",
+    "?"
+   ],
+   "flags": [],
+   "kind": "feature",
+   "label": "Temperature compensation",
+   "mark": "?",
+   "n": [
+    "grp:main:probe-buffer",
+    "Probe input buffer",
+    ""
+   ],
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "feat:ph-measurement",
+     "pH measurement",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "feat:power-tree": {
+   "above": [
+    [
+     "code:fw:app/power_mgr",
+     "app/power_mgr",
+     "?"
+    ],
+    [
+     "code:fw:drivers/isense",
+     "drivers/isense",
+     "?"
+    ],
+    [
+     "code:zephyr:drivers/adc/adc_stm32",
+     "drivers/adc/adc_stm32",
+     "?"
+    ],
+    [
+     "dt:adc1",
+     "adc1",
+     "?"
+    ],
+    [
+     "dt:isense",
+     "isense",
+     "?"
+    ],
+    [
+     "dt:vbat",
+     "vbat",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": "feat:power-tree",
+    "grid": {
+     "col": -1,
+     "order": 1,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": null,
+    "plane": "feat",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [
+    [
+     "feat:ble-link",
+     "BLE link",
+     "?"
+    ],
+    [
+     "feat:charging",
+     "Charging",
+     "?"
+    ],
+    [
+     "feat:debug",
+     "Storage and debug",
+     "?"
+    ],
+    [
+     "feat:log-storage",
+     "Log storage",
+     "?"
+    ],
+    [
+     "feat:mcu-core",
+     "MCU core",
+     "?"
+    ],
+    [
+     "feat:ph-measurement",
+     "pH measurement",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "grp:main:battery",
+     "Battery connector",
+     ""
+    ],
+    [
+     "grp:main:ldo-3v3",
+     "3.3 V LDO",
+     ""
+    ],
+    [
+     "grp:main:vbat-divider",
+     "Battery voltage divider",
+     ""
+    ]
+   ],
+   "e": [
+    "feat:debug",
+    "Storage and debug",
+    "?"
+   ],
+   "flags": [],
+   "kind": "feature",
+   "label": "Power tree",
+   "mark": "",
+   "n": [
+    "feat:mcu-core",
+    "MCU core",
+    ""
+   ],
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "product",
+     "PL-1 pocket pH logger",
+     "?"
+    ]
+   ],
+   "w": [
+    "feat:charging",
+    "Charging",
+    ""
+   ]
+  },
+  "grp:main:ant1": {
+   "above": [],
+   "at": {
+    "feature": "feat:ble-link",
+    "grid": {
+     "col": 2,
+     "order": 3,
+     "row": 0,
+     "zone": "transport"
+    },
+    "group": "grp:main:ant1",
+    "plane": "sch",
+    "stage": null,
+    "tier": "transport"
+   },
+   "below": [],
+   "beside": [
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "hw:main:ANT1",
+     "ANT1 2450AT18",
+     "?"
+    ],
+    [
+     "hw:main:C31",
+     "C31 CC0402-0p8",
+     "?"
+    ],
+    [
+     "hw:main:C32",
+     "C32 CC0402-0p5",
+     "?"
+    ],
+    [
+     "hw:main:L3",
+     "L3 LQP03-2N7",
+     "?"
+    ],
+    [
+     "hw:main:L4",
+     "L4 LQP03-1N5",
+     "?"
+    ],
+    [
+     "hw:main:TP8",
+     "TP8 TP-1MM",
+     "?"
+    ],
+    [
+     "net:main:RF_ANT",
+     "RF_ANT",
+     "?"
+    ],
+    [
+     "net:main:RF_FILT",
+     "RF_FILT",
+     "?"
+    ]
+   ],
+   "e": null,
+   "flags": [],
+   "kind": "group",
+   "label": "Antenna matching network",
+   "mark": "?",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "feat:ble-link",
+     "BLE link",
+     "?"
+    ]
+   ],
+   "w": [
+    "periph:RADIO",
+    "RADIO",
+    ""
+   ]
+  },
+  "grp:main:battery": {
+   "above": [
+    [
+     "pin:PA1",
+     "PA1",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": "feat:power-tree",
+    "grid": {
+     "col": -1,
+     "order": 1,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:battery",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [
+    [
+     "grp:main:ldo-3v3",
+     "3.3 V LDO",
+     "?"
+    ],
+    [
+     "grp:main:vbat-divider",
+     "Battery voltage divider",
+     "?"
+    ],
+    [
+     "grp:main:charge-sense",
+     "Charge-current sense amplifier",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "hw:main:C15",
+     "C15 CC0402-10u",
+     ""
+    ],
+    [
+     "hw:main:J2",
+     "J2 JST-PH-2",
+     ""
+    ],
+    [
+     "hw:main:Q1",
+     "Q1 DMG2305UX",
+     ""
+    ],
+    [
+     "hw:main:R13",
+     "R13 RC0402-0R",
+     ""
+    ],
+    [
+     "hw:main:TP5",
+     "TP5 TP-1MM",
+     ""
+    ],
+    [
+     "net:main:VBAT_CONN",
+     "VBAT_CONN",
+     "?"
+    ]
+   ],
+   "e": [
+    "grp:main:vbat-divider",
+    "Battery voltage divider",
+    ""
+   ],
+   "flags": [],
+   "kind": "group",
+   "label": "Battery connector",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": [
+    "grp:main:ldo-3v3",
+    "3.3 V LDO",
+    ""
+   ],
+   "up": [
+    [
+     "feat:power-tree",
+     "Power tree",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "grp:main:charge-sense": {
+   "above": [
+    [
+     "pin:PA1",
+     "PA1",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": "feat:charging",
+    "grid": {
+     "col": -2,
+     "order": 0,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:charge-sense",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [
+    [
+     "grp:main:charger",
+     "Charger",
+     "?"
+    ],
+    [
+     "grp:main:usb-input",
+     "USB-C input and protection",
+     "?"
+    ],
+    [
+     "grp:main:battery",
+     "Battery connector",
+     "?"
+    ],
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "hw:main:C22",
+     "C22 CC0402-100n",
+     ""
+    ],
+    [
+     "hw:main:R17",
+     "R17 RC0402-10m",
+     ""
+    ],
+    [
+     "hw:main:R18",
+     "R18 RC0402-1k",
+     ""
+    ],
+    [
+     "hw:main:R19",
+     "R19 RC0402-1k",
+     ""
+    ],
+    [
+     "hw:main:R20",
+     "R20 RC0402-50k",
+     ""
+    ],
+    [
+     "hw:main:R21",
+     "R21 RC0402-50k",
+     ""
+    ],
+    [
+     "hw:main:TP4",
+     "TP4 TP-1MM",
+     ""
+    ],
+    [
+     "hw:main:U4",
+     "U4 MCP6001",
+     ""
+    ],
+    [
+     "net:main:ISENSE_INN",
+     "ISENSE_INN",
+     "?"
+    ],
+    [
+     "net:main:ISENSE_INP",
+     "ISENSE_INP",
+     "?"
+    ]
+   ],
+   "e": [
+    "grp:main:usb-input",
+    "USB-C input and protection",
+    ""
+   ],
+   "flags": [],
+   "kind": "group",
+   "label": "Charge-current sense amplifier",
+   "mark": "",
+   "n": [
+    "grp:main:charger",
+    "Charger",
+    ""
+   ],
+   "next": [
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ],
+    [
+     "periph:ADC1",
+     "ADC1",
+     "?"
+    ]
+   ],
+   "prev": [
+    [
+     "grp:main:ldo-3v3",
+     "3.3 V LDO",
+     "?"
+    ]
+   ],
+   "s": null,
+   "up": [
+    [
+     "feat:charging",
+     "Charging",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "grp:main:charger": {
+   "above": [
+    [
+     "pin:PB2",
+     "PB2",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": "feat:charging",
+    "grid": {
+     "col": -2,
+     "order": 0,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:charger",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [
+    [
+     "grp:main:charge-sense",
+     "Charge-current sense amplifier",
+     "?"
+    ],
+    [
+     "grp:main:usb-input",
+     "USB-C input and protection",
+     "?"
+    ],
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "hw:main:C10",
+     "C10 CC0402-4u7",
+     ""
+    ],
+    [
+     "hw:main:C9",
+     "C9 CC0402-4u7",
+     ""
+    ],
+    [
+     "hw:main:D3",
+     "D3 LED-0402-AMB",
+     ""
+    ],
+    [
+     "hw:main:R10",
+     "R10 RC0402-100k",
+     "?"
+    ],
+    [
+     "hw:main:R8",
+     "R8 RC0402-2k",
+     ""
+    ],
+    [
+     "hw:main:R9",
+     "R9 RC0402-1k",
+     ""
+    ],
+    [
+     "hw:main:U2",
+     "U2 MCP73831",
+     ""
+    ],
+    [
+     "net:main:CHG_LED_K",
+     "CHG_LED_K",
+     "?"
+    ],
+    [
+     "net:main:CHG_PROG",
+     "CHG_PROG",
+     "?"
+    ]
+   ],
+   "e": null,
+   "flags": [],
+   "kind": "group",
+   "label": "Charger",
+   "mark": "",
+   "n": [
+    "periph:GPIOB",
+    "GPIOB",
+    ""
+   ],
+   "next": [
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ]
+   ],
+   "prev": [
+    [
+     "grp:main:ldo-3v3",
+     "3.3 V LDO",
+     "?"
+    ]
+   ],
+   "s": [
+    "grp:main:charge-sense",
+    "Charge-current sense amplifier",
+    ""
+   ],
+   "up": [
+    [
+     "feat:charging",
+     "Charging",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "grp:main:d4": {
+   "above": [
+    [
+     "pin:PA8",
+     "PA8",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": null,
+    "grid": {
+     "col": -3,
+     "order": 0,
+     "row": 3,
+     "zone": "drawer"
+    },
+    "group": "grp:main:d4",
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [
+    [
+     "grp:main:j5",
+     "Storage and debug · HDR-1X5-2MM (J5)",
+     "?"
+    ],
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "hw:main:D4",
+     "D4 LED-0402-GRN",
+     "?"
+    ],
+    [
+     "hw:main:R25",
+     "R25 RC0402-1k",
+     "?"
+    ],
+    [
+     "net:main:STAT_LED_A",
+     "STAT_LED_A",
+     "?"
+    ]
+   ],
+   "e": null,
+   "flags": [
+    [
+     "q:orphan:net:main:STAT_LED",
+     "G6 MCU · LED-0402-GRN (D4) hangs on STAT_LED, MCU pin",
+     ""
+    ]
+   ],
+   "kind": "group",
+   "label": "MCU · LED-0402-GRN (D4)",
+   "mark": "?",
+   "n": null,
+   "next": [],
+   "prev": [
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ]
+   ],
+   "s": null,
+   "up": [],
+   "w": [
+    "grp:main:j5",
+    "Storage and debug · HDR-1X5-2MM (J5)",
+    "?"
+   ]
+  },
+  "grp:main:gain-filter": {
+   "above": [
+    [
+     "pin:PA0",
+     "PA0",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": "grp:main:gain-filter",
+    "plane": "sch",
+    "stage": "chain:ph#2",
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [
+    [
+     "feat:ph-temp-comp",
+     "Temperature compensation",
+     "?"
+    ],
+    [
+     "grp:main:probe-buffer",
+     "Probe input buffer",
+     "?"
+    ],
+    [
+     "grp:main:u5",
+     "pH front end · REF3025 (U5)",
+     "?"
+    ],
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ],
+    [
+     "grp:main:rt1",
+     "Probe temperature divider",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "hw:main:C3",
+     "C3 CC0402-100n",
+     "?"
+    ],
+    [
+     "hw:main:C4",
+     "C4 CC0402-100n",
+     "?"
+    ],
+    [
+     "hw:main:C5",
+     "C5 CC0402-1n",
+     "?"
+    ],
+    [
+     "hw:main:R3",
+     "R3 RC0402-47k",
+     "?"
+    ],
+    [
+     "hw:main:R4",
+     "R4 RC0402-10k",
+     "?"
+    ],
+    [
+     "hw:main:R5",
+     "R5 RC0402-1k",
+     "?"
+    ],
+    [
+     "hw:main:TP2",
+     "TP2 TP-1MM",
+     "?"
+    ],
+    [
+     "hw:main:U8",
+     "U8 OPA333",
+     "?"
+    ],
+    [
+     "net:main:PH_GAIN_FB",
+     "PH_GAIN_FB",
+     "?"
+    ],
+    [
+     "net:main:PH_GAIN_OUT",
+     "PH_GAIN_OUT",
+     "?"
+    ]
+   ],
+   "e": null,
+   "flags": [],
+   "kind": "group",
+   "label": "Gain and anti-alias filter",
+   "mark": "?",
+   "n": null,
+   "next": [
+    [
+     "periph:ADC1",
+     "ADC1",
+     "?"
+    ],
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ]
+   ],
+   "prev": [
+    [
+     "grp:main:probe-buffer",
+     "Probe input buffer",
+     "?"
+    ]
+   ],
+   "s": [
+    "grp:main:u5",
+    "pH front end · REF3025 (U5)",
+    "?"
+   ],
+   "up": [
+    [
+     "feat:ph-measurement",
+     "pH measurement",
+     "?"
+    ]
+   ],
+   "w": [
+    "grp:main:probe-buffer",
+    "Probe input buffer",
+    ""
+   ]
+  },
+  "grp:main:hse-crystal": {
+   "above": [],
+   "at": {
+    "feature": "feat:mcu-core",
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": "grp:main:hse-crystal",
+    "plane": "sch",
+    "stage": null,
+    "tier": "platform"
+   },
+   "below": [],
+   "beside": [
+    [
+     "grp:main:lse-crystal",
+     "32.768 kHz crystal",
+     "?"
+    ],
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "hw:main:C28",
+     "C28 CC0402-8p",
+     ""
+    ],
+    [
+     "hw:main:C29",
+     "C29 CC0402-8p",
+     ""
+    ],
+    [
+     "hw:main:Y1",
+     "Y1 NX2016SA-32M",
+     ""
+    ]
+   ],
+   "e": [
+    "grp:main:lse-crystal",
+    "32.768 kHz crystal",
+    ""
+   ],
+   "flags": [],
+   "kind": "group",
+   "label": "32 MHz crystal",
+   "mark": "",
+   "n": [
+    "grp:main:mcu-core",
+    "MCU decoupling and reset",
+    ""
+   ],
+   "next": [],
+   "prev": [],
+   "s": [
+    "periph:ADC1",
+    "ADC1",
+    ""
+   ],
+   "up": [
+    [
+     "feat:mcu-core",
+     "MCU core",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "grp:main:j5": {
+   "above": [
+    [
+     "pin:PA10",
+     "PA10",
+     "?"
+    ],
+    [
+     "pin:PA9",
+     "PA9",
+     "?"
+    ],
+    [
+     "pin:PB0",
+     "PB0",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": null,
+    "grid": {
+     "col": -3,
+     "order": 0,
+     "row": 3,
+     "zone": "drawer"
+    },
+    "group": "grp:main:j5",
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [
+    [
+     "grp:main:d4",
+     "MCU · LED-0402-GRN (D4)",
+     "?"
+    ],
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "hw:main:C36",
+     "C36 CC0402-100n",
+     "?"
+    ],
+    [
+     "hw:main:J5",
+     "J5 HDR-1X5-2MM",
+     "?"
+    ],
+    [
+     "hw:main:R22",
+     "R22 RC0402-4k7",
+     "?"
+    ],
+    [
+     "hw:main:R23",
+     "R23 RC0402-4k7",
+     "?"
+    ]
+   ],
+   "e": [
+    "grp:main:d4",
+    "MCU · LED-0402-GRN (D4)",
+    "?"
+   ],
+   "flags": [
+    [
+     "q:orphan:net:main:EXP_GPIO",
+     "G6 Storage and debug · HDR-1X5-2MM (J5) hangs on EXP_",
+     ""
+    ]
+   ],
+   "kind": "group",
+   "label": "Storage and debug · HDR-1X5-2MM (J5)",
+   "mark": "?",
+   "n": null,
+   "next": [],
+   "prev": [
+    [
+     "grp:main:ldo-3v3",
+     "3.3 V LDO",
+     "?"
+    ]
+   ],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "grp:main:ldo-3v3": {
+   "above": [],
+   "at": {
+    "feature": "feat:power-tree",
+    "grid": {
+     "col": -1,
+     "order": 1,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:ldo-3v3",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [
+    [
+     "grp:main:battery",
+     "Battery connector",
+     "?"
+    ],
+    [
+     "grp:main:vbat-divider",
+     "Battery voltage divider",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "hw:main:C12",
+     "C12 CC0402-1u",
+     ""
+    ],
+    [
+     "hw:main:C13",
+     "C13 CC0402-1u",
+     ""
+    ],
+    [
+     "hw:main:C14",
+     "C14 CC0402-10u",
+     ""
+    ],
+    [
+     "hw:main:TP6",
+     "TP6 TP-1MM",
+     ""
+    ],
+    [
+     "hw:main:TP7",
+     "TP7 TP-1MM",
+     ""
+    ],
+    [
+     "hw:main:U7",
+     "U7 AP2112K-3.3",
+     ""
+    ]
+   ],
+   "e": [
+    "grp:main:vbat-divider",
+    "Battery voltage divider",
+    ""
+   ],
+   "flags": [],
+   "kind": "group",
+   "label": "3.3 V LDO",
+   "mark": "",
+   "n": [
+    "grp:main:battery",
+    "Battery connector",
+    ""
+   ],
+   "next": [
+    [
+     "grp:main:charge-sense",
+     "Charge-current sense amplifier",
+     "?"
+    ],
+    [
+     "grp:main:charger",
+     "Charger",
+     "?"
+    ],
+    [
+     "grp:main:j5",
+     "Storage and debug · HDR-1X5-2MM (J5)",
+     "?"
+    ],
+    [
+     "grp:main:log-flash",
+     "SPI flash",
+     "?"
+    ],
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ],
+    [
+     "grp:main:swd",
+     "SWD header",
+     "?"
+    ],
+    [
+     "grp:main:u5",
+     "pH front end · REF3025 (U5)",
+     "?"
+    ]
+   ],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "feat:power-tree",
+     "Power tree",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "grp:main:log-flash": {
+   "above": [
+    [
+     "pin:PA4",
+     "PA4",
+     "?"
+    ],
+    [
+     "pin:PA5",
+     "PA5",
+     "?"
+    ],
+    [
+     "pin:PA6",
+     "PA6",
+     "?"
+    ],
+    [
+     "pin:PA7",
+     "PA7",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": "feat:log-storage",
+    "grid": {
+     "col": 1,
+     "order": 2,
+     "row": 0,
+     "zone": "east-core"
+    },
+    "group": "grp:main:log-flash",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "hw:main:C34",
+     "C34 CC0402-100n",
+     ""
+    ],
+    [
+     "hw:main:R26",
+     "R26 RC0402-100k",
+     ""
+    ],
+    [
+     "hw:main:R27",
+     "R27 RC0402-10k",
+     ""
+    ],
+    [
+     "hw:main:R28",
+     "R28 RC0402-10k",
+     ""
+    ],
+    [
+     "hw:main:U6",
+     "U6 W25Q64JV",
+     ""
+    ],
+    [
+     "net:main:LOG_FLASH_HOLD",
+     "LOG_FLASH_HOLD",
+     "?"
+    ],
+    [
+     "net:main:LOG_FLASH_WP",
+     "LOG_FLASH_WP",
+     "?"
+    ]
+   ],
+   "e": null,
+   "flags": [],
+   "kind": "group",
+   "label": "SPI flash",
+   "mark": "",
+   "n": null,
+   "next": [
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ],
+    [
+     "periph:SPI1",
+     "SPI1",
+     "?"
+    ]
+   ],
+   "prev": [
+    [
+     "grp:main:ldo-3v3",
+     "3.3 V LDO",
+     "?"
+    ],
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ],
+    [
+     "periph:SPI1",
+     "SPI1",
+     "?"
+    ]
+   ],
+   "s": null,
+   "up": [
+    [
+     "feat:log-storage",
+     "Log storage",
+     "?"
+    ]
+   ],
+   "w": [
+    "periph:SPI1",
+    "SPI1",
+    ""
+   ]
+  },
+  "grp:main:lse-crystal": {
+   "above": [],
+   "at": {
+    "feature": "feat:mcu-core",
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": "grp:main:lse-crystal",
+    "plane": "sch",
+    "stage": null,
+    "tier": "platform"
+   },
+   "below": [],
+   "beside": [
+    [
+     "grp:main:hse-crystal",
+     "32 MHz crystal",
+     "?"
+    ],
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "hw:main:C30",
+     "C30 CC0402-10p",
+     ""
+    ],
+    [
+     "hw:main:C33",
+     "C33 CC0402-10p",
+     ""
+    ],
+    [
+     "hw:main:Y2",
+     "Y2 ABS07-32K768",
+     ""
+    ]
+   ],
+   "e": null,
+   "flags": [],
+   "kind": "group",
+   "label": "32.768 kHz crystal",
+   "mark": "",
+   "n": [
+    "grp:main:mcu-core",
+    "MCU decoupling and reset",
+    ""
+   ],
+   "next": [],
+   "prev": [],
+   "s": [
+    "periph:IWDG",
+    "IWDG",
+    ""
+   ],
+   "up": [
+    [
+     "feat:mcu-core",
+     "MCU core",
+     ""
+    ]
+   ],
+   "w": [
+    "grp:main:hse-crystal",
+    "32 MHz crystal",
+    ""
+   ]
+  },
+  "grp:main:mcu-core": {
+   "above": [],
+   "at": {
+    "feature": "feat:mcu-core",
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": "grp:main:mcu-core",
+    "plane": "sch",
+    "stage": null,
+    "tier": "platform"
+   },
+   "below": [],
+   "beside": [
+    [
+     "grp:main:hse-crystal",
+     "32 MHz crystal",
+     "?"
+    ],
+    [
+     "grp:main:lse-crystal",
+     "32.768 kHz crystal",
+     "?"
+    ],
+    [
+     "grp:main:ant1",
+     "Antenna matching network",
+     "?"
+    ],
+    [
+     "grp:main:charge-sense",
+     "Charge-current sense amplifier",
+     "?"
+    ],
+    [
+     "grp:main:charger",
+     "Charger",
+     "?"
+    ],
+    [
+     "grp:main:d4",
+     "MCU · LED-0402-GRN (D4)",
+     "?"
+    ],
+    [
+     "grp:main:gain-filter",
+     "Gain and anti-alias filter",
+     "?"
+    ],
+    [
+     "grp:main:j5",
+     "Storage and debug · HDR-1X5-2MM (J5)",
+     "?"
+    ],
+    [
+     "grp:main:log-flash",
+     "SPI flash",
+     "?"
+    ],
+    [
+     "grp:main:rt1",
+     "Probe temperature divider",
+     "?"
+    ],
+    [
+     "grp:main:swd",
+     "SWD header",
+     "?"
+    ],
+    [
+     "grp:main:vbat-divider",
+     "Battery voltage divider",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "hw:main:C17",
+     "C17 CC0402-100n",
+     ""
+    ],
+    [
+     "hw:main:C18",
+     "C18 CC0402-100n",
+     ""
+    ],
+    [
+     "hw:main:C19",
+     "C19 CC0402-100n",
+     ""
+    ],
+    [
+     "hw:main:C20",
+     "C20 CC0402-100n",
+     ""
+    ],
+    [
+     "hw:main:C21",
+     "C21 CC0402-100n",
+     ""
+    ],
+    [
+     "hw:main:C23",
+     "C23 CC0402-100n",
+     ""
+    ],
+    [
+     "hw:main:C24",
+     "C24 CC0402-4u7",
+     ""
+    ],
+    [
+     "hw:main:C25",
+     "C25 CC0402-4u7",
+     ""
+    ],
+    [
+     "hw:main:C26",
+     "C26 CC0402-100n",
+     ""
+    ],
+    [
+     "hw:main:C37",
+     "C37 CC0402-100n",
+     "?"
+    ],
+    [
+     "hw:main:L1",
+     "L1 LQM21-10UH",
+     ""
+    ],
+    [
+     "hw:main:L2",
+     "L2 LQM18-10NH",
+     ""
+    ],
+    [
+     "hw:main:R16",
+     "R16 RC0402-10k",
+     ""
+    ],
+    [
+     "hw:main:R24",
+     "R24 RC0402-10k",
+     ""
+    ],
+    [
+     "hw:main:U1",
+     "U1 STM32WB55CGU6",
+     ""
+    ],
+    [
+     "net:main:BOOT0",
+     "BOOT0",
+     "?"
+    ],
+    [
+     "net:main:SMPS_FB",
+     "SMPS_FB",
+     "?"
+    ],
+    [
+     "net:main:SMPS_LX",
+     "SMPS_LX",
+     "?"
+    ],
+    [
+     "net:main:SMPS_L_MID",
+     "SMPS_L_MID",
+     "?"
+    ]
+   ],
+   "e": null,
+   "flags": [],
+   "kind": "group",
+   "label": "MCU decoupling and reset",
+   "mark": "",
+   "n": null,
+   "next": [
+    [
+     "grp:main:d4",
+     "MCU · LED-0402-GRN (D4)",
+     "?"
+    ],
+    [
+     "grp:main:log-flash",
+     "SPI flash",
+     "?"
+    ],
+    [
+     "periph:SPI1",
+     "SPI1",
+     "?"
+    ]
+   ],
+   "prev": [
+    [
+     "grp:main:ldo-3v3",
+     "3.3 V LDO",
+     "?"
+    ],
+    [
+     "grp:main:charge-sense",
+     "Charge-current sense amplifier",
+     "?"
+    ],
+    [
+     "grp:main:charger",
+     "Charger",
+     "?"
+    ],
+    [
+     "grp:main:gain-filter",
+     "Gain and anti-alias filter",
+     "?"
+    ],
+    [
+     "grp:main:log-flash",
+     "SPI flash",
+     "?"
+    ],
+    [
+     "grp:main:rt1",
+     "Probe temperature divider",
+     "?"
+    ],
+    [
+     "grp:main:vbat-divider",
+     "Battery voltage divider",
+     "?"
+    ],
+    [
+     "periph:ADC1",
+     "ADC1",
+     "?"
+    ],
+    [
+     "periph:SPI1",
+     "SPI1",
+     "?"
+    ]
+   ],
+   "s": [
+    "grp:main:lse-crystal",
+    "32.768 kHz crystal",
+    ""
+   ],
+   "up": [
+    [
+     "feat:mcu-core",
+     "MCU core",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "grp:main:probe-buffer": {
+   "above": [
+    [
+     "pin:PA0",
+     "PA0",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": "grp:main:probe-buffer",
+    "plane": "sch",
+    "stage": "chain:ph#1",
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [
+    [
+     "feat:ph-temp-comp",
+     "Temperature compensation",
+     "?"
+    ],
+    [
+     "grp:main:gain-filter",
+     "Gain and anti-alias filter",
+     "?"
+    ],
+    [
+     "grp:main:u5",
+     "pH front end · REF3025 (U5)",
+     "?"
+    ],
+    [
+     "grp:main:rt1",
+     "Probe temperature divider",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "hw:main:C1",
+     "C1 CC0402-100p",
+     ""
+    ],
+    [
+     "hw:main:C2",
+     "C2 CC0402-100n",
+     ""
+    ],
+    [
+     "hw:main:D1",
+     "D1 ESD5V0-D1",
+     ""
+    ],
+    [
+     "hw:main:J4",
+     "J4 BNC-RA-50",
+     ""
+    ],
+    [
+     "hw:main:R1",
+     "R1 RC0402-10k",
+     ""
+    ],
+    [
+     "hw:main:R2",
+     "R2 RC0402-1G",
+     ""
+    ],
+    [
+     "hw:main:TP1",
+     "TP1 TP-1MM",
+     ""
+    ],
+    [
+     "hw:main:U3",
+     "U3 OPA333",
+     ""
+    ],
+    [
+     "net:main:PH_GUARD",
+     "PH_GUARD",
+     "?"
+    ],
+    [
+     "net:main:PH_PROBE_IN",
+     "PH_PROBE_IN",
+     "?"
+    ]
+   ],
+   "e": [
+    "grp:main:gain-filter",
+    "Gain and anti-alias filter",
+    "?"
+   ],
+   "flags": [],
+   "kind": "group",
+   "label": "Probe input buffer",
+   "mark": "",
+   "n": null,
+   "next": [
+    [
+     "grp:main:gain-filter",
+     "Gain and anti-alias filter",
+     "?"
+    ]
+   ],
+   "prev": [],
+   "s": [
+    "feat:ph-temp-comp",
+    "Temperature compensation",
+    "?"
+   ],
+   "up": [
+    [
+     "feat:ph-measurement",
+     "pH measurement",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "grp:main:rt1": {
+   "above": [
+    [
+     "pin:PA0",
+     "PA0",
+     "?"
+    ],
+    [
+     "pin:PA2",
+     "PA2",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": "grp:main:rt1",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [
+    [
+     "grp:main:gain-filter",
+     "Gain and anti-alias filter",
+     "?"
+    ],
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ],
+    [
+     "grp:main:probe-buffer",
+     "Probe input buffer",
+     "?"
+    ],
+    [
+     "grp:main:u5",
+     "pH front end · REF3025 (U5)",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "hw:main:C8",
+     "C8 CC0402-100n",
+     "?"
+    ],
+    [
+     "hw:main:R7",
+     "R7 RC0402-10k",
+     "?"
+    ],
+    [
+     "hw:main:RT1",
+     "RT1 NTC-10K-B3435",
+     "?"
+    ]
+   ],
+   "e": null,
+   "flags": [],
+   "kind": "group",
+   "label": "Probe temperature divider",
+   "mark": "?",
+   "n": null,
+   "next": [
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ],
+    [
+     "periph:ADC1",
+     "ADC1",
+     "?"
+    ]
+   ],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "feat:ph-temp-comp",
+     "Temperature compensation",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "grp:main:swd": {
+   "above": [],
+   "at": {
+    "feature": "feat:debug",
+    "grid": {
+     "col": 0,
+     "order": 2,
+     "row": 1,
+     "zone": "service"
+    },
+    "group": "grp:main:swd",
+    "plane": "sch",
+    "stage": null,
+    "tier": "service"
+   },
+   "below": [],
+   "beside": [
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "hw:main:C35",
+     "C35 CC0402-100n",
+     ""
+    ],
+    [
+     "hw:main:J3",
+     "J3 FTSH-105",
+     ""
+    ],
+    [
+     "hw:main:R29",
+     "R29 RC0402-22R",
+     ""
+    ],
+    [
+     "hw:main:R30",
+     "R30 RC0402-100k",
+     ""
+    ],
+    [
+     "hw:main:TP10",
+     "TP10 TP-1MM",
+     ""
+    ],
+    [
+     "hw:main:TP9",
+     "TP9 TP-1MM",
+     ""
+    ],
+    [
+     "net:main:SWO_HDR",
+     "SWO_HDR",
+     "?"
+    ]
+   ],
+   "e": null,
+   "flags": [],
+   "kind": "group",
+   "label": "SWD header",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [
+    [
+     "grp:main:ldo-3v3",
+     "3.3 V LDO",
+     "?"
+    ]
+   ],
+   "s": null,
+   "up": [
+    [
+     "feat:debug",
+     "Storage and debug",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "grp:main:u5": {
+   "above": [],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": "grp:main:u5",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [
+    [
+     "feat:ph-temp-comp",
+     "Temperature compensation",
+     "?"
+    ],
+    [
+     "grp:main:gain-filter",
+     "Gain and anti-alias filter",
+     "?"
+    ],
+    [
+     "grp:main:probe-buffer",
+     "Probe input buffer",
+     "?"
+    ],
+    [
+     "grp:main:rt1",
+     "Probe temperature divider",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "hw:main:C6",
+     "C6 CC0402-1u",
+     "?"
+    ],
+    [
+     "hw:main:FB2",
+     "FB2 BLM15-600R",
+     "?"
+    ],
+    [
+     "hw:main:R6",
+     "R6 RC0402-10R",
+     "?"
+    ],
+    [
+     "hw:main:U5",
+     "U5 REF3025",
+     "?"
+    ],
+    [
+     "net:main:VREF_RAW",
+     "VREF_RAW",
+     "?"
+    ]
+   ],
+   "e": null,
+   "flags": [],
+   "kind": "group",
+   "label": "pH front end · REF3025 (U5)",
+   "mark": "?",
+   "n": [
+    "grp:main:gain-filter",
+    "Gain and anti-alias filter",
+    "?"
+   ],
+   "next": [],
+   "prev": [
+    [
+     "grp:main:ldo-3v3",
+     "3.3 V LDO",
+     "?"
+    ]
+   ],
+   "s": null,
+   "up": [
+    [
+     "feat:ph-measurement",
+     "pH measurement",
+     "?"
+    ]
+   ],
+   "w": [
+    "feat:ph-temp-comp",
+    "Temperature compensation",
+    "?"
+   ]
+  },
+  "grp:main:usb-input": {
+   "above": [],
+   "at": {
+    "feature": "feat:charging",
+    "grid": {
+     "col": -2,
+     "order": 0,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:usb-input",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [
+    [
+     "grp:main:charge-sense",
+     "Charge-current sense amplifier",
+     "?"
+    ],
+    [
+     "grp:main:charger",
+     "Charger",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "hw:main:C11",
+     "C11 CC0402-10u",
+     ""
+    ],
+    [
+     "hw:main:D2",
+     "D2 SMF5V0",
+     ""
+    ],
+    [
+     "hw:main:F1",
+     "F1 PTC-500MA",
+     ""
+    ],
+    [
+     "hw:main:FB1",
+     "FB1 BLM15-120R",
+     ""
+    ],
+    [
+     "hw:main:J1",
+     "J1 USB4105",
+     ""
+    ],
+    [
+     "hw:main:R11",
+     "R11 RC0402-5k1",
+     ""
+    ],
+    [
+     "hw:main:R12",
+     "R12 RC0402-5k1",
+     ""
+    ],
+    [
+     "net:main:USB_CC1",
+     "USB_CC1",
+     "?"
+    ],
+    [
+     "net:main:USB_CC2",
+     "USB_CC2",
+     "?"
+    ],
+    [
+     "net:main:VBUS",
+     "VBUS",
+     "?"
+    ],
+    [
+     "net:main:VBUS_FUSED",
+     "VBUS_FUSED",
+     "?"
+    ]
+   ],
+   "e": null,
+   "flags": [],
+   "kind": "group",
+   "label": "USB-C input and protection",
+   "mark": "",
+   "n": [
+    "grp:main:charger",
+    "Charger",
+    ""
+   ],
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "feat:charging",
+     "Charging",
+     ""
+    ]
+   ],
+   "w": [
+    "grp:main:charge-sense",
+    "Charge-current sense amplifier",
+    ""
+   ]
+  },
+  "grp:main:vbat-divider": {
+   "above": [
+    [
+     "pin:PA3",
+     "PA3",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": "feat:power-tree",
+    "grid": {
+     "col": -1,
+     "order": 1,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:vbat-divider",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [
+    [
+     "grp:main:battery",
+     "Battery connector",
+     "?"
+    ],
+    [
+     "grp:main:ldo-3v3",
+     "3.3 V LDO",
+     "?"
+    ],
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "hw:main:C16",
+     "C16 CC0402-100n",
+     ""
+    ],
+    [
+     "hw:main:R14",
+     "R14 RC0402-1M",
+     ""
+    ],
+    [
+     "hw:main:R15",
+     "R15 RC0402-1M",
+     ""
+    ]
+   ],
+   "e": null,
+   "flags": [],
+   "kind": "group",
+   "label": "Battery voltage divider",
+   "mark": "",
+   "n": null,
+   "next": [
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ],
+    [
+     "periph:ADC1",
+     "ADC1",
+     "?"
+    ]
+   ],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "feat:power-tree",
+     "Power tree",
+     ""
+    ]
+   ],
+   "w": [
+    "grp:main:ldo-3v3",
+    "3.3 V LDO",
+    ""
+   ]
+  },
+  "hw:main:ANT1": {
+   "above": [],
+   "at": {
+    "feature": "feat:ble-link",
+    "grid": {
+     "col": 2,
+     "order": 3,
+     "row": 0,
+     "zone": "transport"
+    },
+    "group": "grp:main:ant1",
+    "plane": "sch",
+    "stage": null,
+    "tier": "transport"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "ANT1 2450AT18",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:ant1",
+     "Antenna matching network",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C1": {
+   "above": [],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": "grp:main:probe-buffer",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C1 CC0402-100p",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:probe-buffer",
+     "Probe input buffer",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C10": {
+   "above": [],
+   "at": {
+    "feature": "feat:charging",
+    "grid": {
+     "col": -2,
+     "order": 0,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:charger",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C10 CC0402-4u7",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:charger",
+     "Charger",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C11": {
+   "above": [],
+   "at": {
+    "feature": "feat:charging",
+    "grid": {
+     "col": -2,
+     "order": 0,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:usb-input",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C11 CC0402-10u",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:usb-input",
+     "USB-C input and protection",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C12": {
+   "above": [],
+   "at": {
+    "feature": "feat:power-tree",
+    "grid": {
+     "col": -1,
+     "order": 1,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:ldo-3v3",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C12 CC0402-1u",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:ldo-3v3",
+     "3.3 V LDO",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C13": {
+   "above": [],
+   "at": {
+    "feature": "feat:power-tree",
+    "grid": {
+     "col": -1,
+     "order": 1,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:ldo-3v3",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C13 CC0402-1u",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:ldo-3v3",
+     "3.3 V LDO",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C14": {
+   "above": [],
+   "at": {
+    "feature": "feat:power-tree",
+    "grid": {
+     "col": -1,
+     "order": 1,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:ldo-3v3",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C14 CC0402-10u",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:ldo-3v3",
+     "3.3 V LDO",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C15": {
+   "above": [],
+   "at": {
+    "feature": "feat:power-tree",
+    "grid": {
+     "col": -1,
+     "order": 1,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:battery",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C15 CC0402-10u",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:battery",
+     "Battery connector",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C16": {
+   "above": [],
+   "at": {
+    "feature": "feat:power-tree",
+    "grid": {
+     "col": -1,
+     "order": 1,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:vbat-divider",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C16 CC0402-100n",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:vbat-divider",
+     "Battery voltage divider",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C17": {
+   "above": [],
+   "at": {
+    "feature": "feat:mcu-core",
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": "grp:main:mcu-core",
+    "plane": "sch",
+    "stage": null,
+    "tier": "platform"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C17 CC0402-100n",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C18": {
+   "above": [],
+   "at": {
+    "feature": "feat:mcu-core",
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": "grp:main:mcu-core",
+    "plane": "sch",
+    "stage": null,
+    "tier": "platform"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C18 CC0402-100n",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C19": {
+   "above": [],
+   "at": {
+    "feature": "feat:mcu-core",
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": "grp:main:mcu-core",
+    "plane": "sch",
+    "stage": null,
+    "tier": "platform"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C19 CC0402-100n",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C2": {
+   "above": [],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": "grp:main:probe-buffer",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C2 CC0402-100n",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:probe-buffer",
+     "Probe input buffer",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C20": {
+   "above": [],
+   "at": {
+    "feature": "feat:mcu-core",
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": "grp:main:mcu-core",
+    "plane": "sch",
+    "stage": null,
+    "tier": "platform"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C20 CC0402-100n",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C21": {
+   "above": [],
+   "at": {
+    "feature": "feat:mcu-core",
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": "grp:main:mcu-core",
+    "plane": "sch",
+    "stage": null,
+    "tier": "platform"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C21 CC0402-100n",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C22": {
+   "above": [],
+   "at": {
+    "feature": "feat:charging",
+    "grid": {
+     "col": -2,
+     "order": 0,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:charge-sense",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C22 CC0402-100n",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:charge-sense",
+     "Charge-current sense amplifier",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C23": {
+   "above": [],
+   "at": {
+    "feature": "feat:mcu-core",
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": "grp:main:mcu-core",
+    "plane": "sch",
+    "stage": null,
+    "tier": "platform"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C23 CC0402-100n",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C24": {
+   "above": [],
+   "at": {
+    "feature": "feat:mcu-core",
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": "grp:main:mcu-core",
+    "plane": "sch",
+    "stage": null,
+    "tier": "platform"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C24 CC0402-4u7",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C25": {
+   "above": [],
+   "at": {
+    "feature": "feat:mcu-core",
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": "grp:main:mcu-core",
+    "plane": "sch",
+    "stage": null,
+    "tier": "platform"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C25 CC0402-4u7",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C26": {
+   "above": [],
+   "at": {
+    "feature": "feat:mcu-core",
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": "grp:main:mcu-core",
+    "plane": "sch",
+    "stage": null,
+    "tier": "platform"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C26 CC0402-100n",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C28": {
+   "above": [],
+   "at": {
+    "feature": "feat:mcu-core",
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": "grp:main:hse-crystal",
+    "plane": "sch",
+    "stage": null,
+    "tier": "platform"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C28 CC0402-8p",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:hse-crystal",
+     "32 MHz crystal",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C29": {
+   "above": [],
+   "at": {
+    "feature": "feat:mcu-core",
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": "grp:main:hse-crystal",
+    "plane": "sch",
+    "stage": null,
+    "tier": "platform"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C29 CC0402-8p",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:hse-crystal",
+     "32 MHz crystal",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C3": {
+   "above": [],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": "grp:main:gain-filter",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C3 CC0402-100n",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:gain-filter",
+     "Gain and anti-alias filter",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C30": {
+   "above": [],
+   "at": {
+    "feature": "feat:mcu-core",
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": "grp:main:lse-crystal",
+    "plane": "sch",
+    "stage": null,
+    "tier": "platform"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C30 CC0402-10p",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:lse-crystal",
+     "32.768 kHz crystal",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C31": {
+   "above": [],
+   "at": {
+    "feature": "feat:ble-link",
+    "grid": {
+     "col": 2,
+     "order": 3,
+     "row": 0,
+     "zone": "transport"
+    },
+    "group": "grp:main:ant1",
+    "plane": "sch",
+    "stage": null,
+    "tier": "transport"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C31 CC0402-0p8",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:ant1",
+     "Antenna matching network",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C32": {
+   "above": [],
+   "at": {
+    "feature": "feat:ble-link",
+    "grid": {
+     "col": 2,
+     "order": 3,
+     "row": 0,
+     "zone": "transport"
+    },
+    "group": "grp:main:ant1",
+    "plane": "sch",
+    "stage": null,
+    "tier": "transport"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C32 CC0402-0p5",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:ant1",
+     "Antenna matching network",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C33": {
+   "above": [],
+   "at": {
+    "feature": "feat:mcu-core",
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": "grp:main:lse-crystal",
+    "plane": "sch",
+    "stage": null,
+    "tier": "platform"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C33 CC0402-10p",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:lse-crystal",
+     "32.768 kHz crystal",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C34": {
+   "above": [],
+   "at": {
+    "feature": "feat:log-storage",
+    "grid": {
+     "col": 1,
+     "order": 2,
+     "row": 0,
+     "zone": "east-core"
+    },
+    "group": "grp:main:log-flash",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C34 CC0402-100n",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:log-flash",
+     "SPI flash",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C35": {
+   "above": [],
+   "at": {
+    "feature": "feat:debug",
+    "grid": {
+     "col": 0,
+     "order": 2,
+     "row": 1,
+     "zone": "service"
+    },
+    "group": "grp:main:swd",
+    "plane": "sch",
+    "stage": null,
+    "tier": "service"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C35 CC0402-100n",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:swd",
+     "SWD header",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C36": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": {
+     "col": -3,
+     "order": 0,
+     "row": 3,
+     "zone": "drawer"
+    },
+    "group": "grp:main:j5",
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C36 CC0402-100n",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:j5",
+     "Storage and debug · HDR-1X5-2MM (J5)",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C37": {
+   "above": [],
+   "at": {
+    "feature": "feat:mcu-core",
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": "grp:main:mcu-core",
+    "plane": "sch",
+    "stage": null,
+    "tier": "platform"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C37 CC0402-100n",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C4": {
+   "above": [],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": "grp:main:gain-filter",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C4 CC0402-100n",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:gain-filter",
+     "Gain and anti-alias filter",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C5": {
+   "above": [],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": "grp:main:gain-filter",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C5 CC0402-1n",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:gain-filter",
+     "Gain and anti-alias filter",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C6": {
+   "above": [],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": "grp:main:u5",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C6 CC0402-1u",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:u5",
+     "pH front end · REF3025 (U5)",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C7": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C7 CC0402-10u",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "hw:main:C8": {
+   "above": [],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": "grp:main:rt1",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C8 CC0402-100n",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:rt1",
+     "Probe temperature divider",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:C9": {
+   "above": [],
+   "at": {
+    "feature": "feat:charging",
+    "grid": {
+     "col": -2,
+     "order": 0,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:charger",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "C9 CC0402-4u7",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:charger",
+     "Charger",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:D1": {
+   "above": [],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": "grp:main:probe-buffer",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "D1 ESD5V0-D1",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:probe-buffer",
+     "Probe input buffer",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:D2": {
+   "above": [],
+   "at": {
+    "feature": "feat:charging",
+    "grid": {
+     "col": -2,
+     "order": 0,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:usb-input",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "D2 SMF5V0",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:usb-input",
+     "USB-C input and protection",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:D3": {
+   "above": [],
+   "at": {
+    "feature": "feat:charging",
+    "grid": {
+     "col": -2,
+     "order": 0,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:charger",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "D3 LED-0402-AMB",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:charger",
+     "Charger",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:D4": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": {
+     "col": -3,
+     "order": 0,
+     "row": 3,
+     "zone": "drawer"
+    },
+    "group": "grp:main:d4",
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "D4 LED-0402-GRN",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:d4",
+     "MCU · LED-0402-GRN (D4)",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:F1": {
+   "above": [],
+   "at": {
+    "feature": "feat:charging",
+    "grid": {
+     "col": -2,
+     "order": 0,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:usb-input",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "F1 PTC-500MA",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:usb-input",
+     "USB-C input and protection",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:FB1": {
+   "above": [],
+   "at": {
+    "feature": "feat:charging",
+    "grid": {
+     "col": -2,
+     "order": 0,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:usb-input",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "FB1 BLM15-120R",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:usb-input",
+     "USB-C input and protection",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:FB2": {
+   "above": [],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": "grp:main:u5",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "FB2 BLM15-600R",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:u5",
+     "pH front end · REF3025 (U5)",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:J1": {
+   "above": [],
+   "at": {
+    "feature": "feat:charging",
+    "grid": {
+     "col": -2,
+     "order": 0,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:usb-input",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "J1 USB4105",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:usb-input",
+     "USB-C input and protection",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:J2": {
+   "above": [],
+   "at": {
+    "feature": "feat:power-tree",
+    "grid": {
+     "col": -1,
+     "order": 1,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:battery",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "J2 JST-PH-2",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:battery",
+     "Battery connector",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:J3": {
+   "above": [],
+   "at": {
+    "feature": "feat:debug",
+    "grid": {
+     "col": 0,
+     "order": 2,
+     "row": 1,
+     "zone": "service"
+    },
+    "group": "grp:main:swd",
+    "plane": "sch",
+    "stage": null,
+    "tier": "service"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "J3 FTSH-105",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:swd",
+     "SWD header",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:J4": {
+   "above": [],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": "grp:main:probe-buffer",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "J4 BNC-RA-50",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:probe-buffer",
+     "Probe input buffer",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:J5": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": {
+     "col": -3,
+     "order": 0,
+     "row": 3,
+     "zone": "drawer"
+    },
+    "group": "grp:main:j5",
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "J5 HDR-1X5-2MM",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:j5",
+     "Storage and debug · HDR-1X5-2MM (J5)",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:L1": {
+   "above": [],
+   "at": {
+    "feature": "feat:mcu-core",
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": "grp:main:mcu-core",
+    "plane": "sch",
+    "stage": null,
+    "tier": "platform"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "L1 LQM21-10UH",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:L2": {
+   "above": [],
+   "at": {
+    "feature": "feat:mcu-core",
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": "grp:main:mcu-core",
+    "plane": "sch",
+    "stage": null,
+    "tier": "platform"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "L2 LQM18-10NH",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:L3": {
+   "above": [],
+   "at": {
+    "feature": "feat:ble-link",
+    "grid": {
+     "col": 2,
+     "order": 3,
+     "row": 0,
+     "zone": "transport"
+    },
+    "group": "grp:main:ant1",
+    "plane": "sch",
+    "stage": null,
+    "tier": "transport"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "L3 LQP03-2N7",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:ant1",
+     "Antenna matching network",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:L4": {
+   "above": [],
+   "at": {
+    "feature": "feat:ble-link",
+    "grid": {
+     "col": 2,
+     "order": 3,
+     "row": 0,
+     "zone": "transport"
+    },
+    "group": "grp:main:ant1",
+    "plane": "sch",
+    "stage": null,
+    "tier": "transport"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "L4 LQP03-1N5",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:ant1",
+     "Antenna matching network",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:Q1": {
+   "above": [],
+   "at": {
+    "feature": "feat:power-tree",
+    "grid": {
+     "col": -1,
+     "order": 1,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:battery",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "Q1 DMG2305UX",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:battery",
+     "Battery connector",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R1": {
+   "above": [],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": "grp:main:probe-buffer",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R1 RC0402-10k",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:probe-buffer",
+     "Probe input buffer",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R10": {
+   "above": [],
+   "at": {
+    "feature": "feat:charging",
+    "grid": {
+     "col": -2,
+     "order": 0,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:charger",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R10 RC0402-100k",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:charger",
+     "Charger",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R11": {
+   "above": [],
+   "at": {
+    "feature": "feat:charging",
+    "grid": {
+     "col": -2,
+     "order": 0,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:usb-input",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R11 RC0402-5k1",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:usb-input",
+     "USB-C input and protection",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R12": {
+   "above": [],
+   "at": {
+    "feature": "feat:charging",
+    "grid": {
+     "col": -2,
+     "order": 0,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:usb-input",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R12 RC0402-5k1",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:usb-input",
+     "USB-C input and protection",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R13": {
+   "above": [],
+   "at": {
+    "feature": "feat:power-tree",
+    "grid": {
+     "col": -1,
+     "order": 1,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:battery",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R13 RC0402-0R",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:battery",
+     "Battery connector",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R14": {
+   "above": [],
+   "at": {
+    "feature": "feat:power-tree",
+    "grid": {
+     "col": -1,
+     "order": 1,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:vbat-divider",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R14 RC0402-1M",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:vbat-divider",
+     "Battery voltage divider",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R15": {
+   "above": [],
+   "at": {
+    "feature": "feat:power-tree",
+    "grid": {
+     "col": -1,
+     "order": 1,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:vbat-divider",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R15 RC0402-1M",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:vbat-divider",
+     "Battery voltage divider",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R16": {
+   "above": [],
+   "at": {
+    "feature": "feat:mcu-core",
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": "grp:main:mcu-core",
+    "plane": "sch",
+    "stage": null,
+    "tier": "platform"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R16 RC0402-10k",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R17": {
+   "above": [],
+   "at": {
+    "feature": "feat:charging",
+    "grid": {
+     "col": -2,
+     "order": 0,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:charge-sense",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R17 RC0402-10m",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:charge-sense",
+     "Charge-current sense amplifier",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R18": {
+   "above": [],
+   "at": {
+    "feature": "feat:charging",
+    "grid": {
+     "col": -2,
+     "order": 0,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:charge-sense",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R18 RC0402-1k",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:charge-sense",
+     "Charge-current sense amplifier",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R19": {
+   "above": [],
+   "at": {
+    "feature": "feat:charging",
+    "grid": {
+     "col": -2,
+     "order": 0,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:charge-sense",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R19 RC0402-1k",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:charge-sense",
+     "Charge-current sense amplifier",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R2": {
+   "above": [],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": "grp:main:probe-buffer",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R2 RC0402-1G",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:probe-buffer",
+     "Probe input buffer",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R20": {
+   "above": [],
+   "at": {
+    "feature": "feat:charging",
+    "grid": {
+     "col": -2,
+     "order": 0,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:charge-sense",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R20 RC0402-50k",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:charge-sense",
+     "Charge-current sense amplifier",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R21": {
+   "above": [],
+   "at": {
+    "feature": "feat:charging",
+    "grid": {
+     "col": -2,
+     "order": 0,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:charge-sense",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R21 RC0402-50k",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:charge-sense",
+     "Charge-current sense amplifier",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R22": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": {
+     "col": -3,
+     "order": 0,
+     "row": 3,
+     "zone": "drawer"
+    },
+    "group": "grp:main:j5",
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R22 RC0402-4k7",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:j5",
+     "Storage and debug · HDR-1X5-2MM (J5)",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R23": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": {
+     "col": -3,
+     "order": 0,
+     "row": 3,
+     "zone": "drawer"
+    },
+    "group": "grp:main:j5",
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R23 RC0402-4k7",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:j5",
+     "Storage and debug · HDR-1X5-2MM (J5)",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R24": {
+   "above": [],
+   "at": {
+    "feature": "feat:mcu-core",
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": "grp:main:mcu-core",
+    "plane": "sch",
+    "stage": null,
+    "tier": "platform"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R24 RC0402-10k",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R25": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": {
+     "col": -3,
+     "order": 0,
+     "row": 3,
+     "zone": "drawer"
+    },
+    "group": "grp:main:d4",
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R25 RC0402-1k",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:d4",
+     "MCU · LED-0402-GRN (D4)",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R26": {
+   "above": [],
+   "at": {
+    "feature": "feat:log-storage",
+    "grid": {
+     "col": 1,
+     "order": 2,
+     "row": 0,
+     "zone": "east-core"
+    },
+    "group": "grp:main:log-flash",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R26 RC0402-100k",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:log-flash",
+     "SPI flash",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R27": {
+   "above": [],
+   "at": {
+    "feature": "feat:log-storage",
+    "grid": {
+     "col": 1,
+     "order": 2,
+     "row": 0,
+     "zone": "east-core"
+    },
+    "group": "grp:main:log-flash",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R27 RC0402-10k",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:log-flash",
+     "SPI flash",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R28": {
+   "above": [],
+   "at": {
+    "feature": "feat:log-storage",
+    "grid": {
+     "col": 1,
+     "order": 2,
+     "row": 0,
+     "zone": "east-core"
+    },
+    "group": "grp:main:log-flash",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R28 RC0402-10k",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:log-flash",
+     "SPI flash",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R29": {
+   "above": [],
+   "at": {
+    "feature": "feat:debug",
+    "grid": {
+     "col": 0,
+     "order": 2,
+     "row": 1,
+     "zone": "service"
+    },
+    "group": "grp:main:swd",
+    "plane": "sch",
+    "stage": null,
+    "tier": "service"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R29 RC0402-22R",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:swd",
+     "SWD header",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R3": {
+   "above": [],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": "grp:main:gain-filter",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R3 RC0402-47k",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:gain-filter",
+     "Gain and anti-alias filter",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R30": {
+   "above": [],
+   "at": {
+    "feature": "feat:debug",
+    "grid": {
+     "col": 0,
+     "order": 2,
+     "row": 1,
+     "zone": "service"
+    },
+    "group": "grp:main:swd",
+    "plane": "sch",
+    "stage": null,
+    "tier": "service"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R30 RC0402-100k",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:swd",
+     "SWD header",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R31": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R31 RC0402-0R",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "hw:main:R4": {
+   "above": [],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": "grp:main:gain-filter",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R4 RC0402-10k",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:gain-filter",
+     "Gain and anti-alias filter",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R5": {
+   "above": [],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": "grp:main:gain-filter",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R5 RC0402-1k",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:gain-filter",
+     "Gain and anti-alias filter",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R6": {
+   "above": [],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": "grp:main:u5",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R6 RC0402-10R",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:u5",
+     "pH front end · REF3025 (U5)",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R7": {
+   "above": [],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": "grp:main:rt1",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R7 RC0402-10k",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:rt1",
+     "Probe temperature divider",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R8": {
+   "above": [],
+   "at": {
+    "feature": "feat:charging",
+    "grid": {
+     "col": -2,
+     "order": 0,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:charger",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R8 RC0402-2k",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:charger",
+     "Charger",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:R9": {
+   "above": [],
+   "at": {
+    "feature": "feat:charging",
+    "grid": {
+     "col": -2,
+     "order": 0,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:charger",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "R9 RC0402-1k",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:charger",
+     "Charger",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:RT1": {
+   "above": [],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": "grp:main:rt1",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "RT1 NTC-10K-B3435",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:rt1",
+     "Probe temperature divider",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:TP1": {
+   "above": [],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": "grp:main:probe-buffer",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "TP1 TP-1MM",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:probe-buffer",
+     "Probe input buffer",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:TP10": {
+   "above": [],
+   "at": {
+    "feature": "feat:debug",
+    "grid": {
+     "col": 0,
+     "order": 2,
+     "row": 1,
+     "zone": "service"
+    },
+    "group": "grp:main:swd",
+    "plane": "sch",
+    "stage": null,
+    "tier": "service"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "TP10 TP-1MM",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:swd",
+     "SWD header",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:TP2": {
+   "above": [],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": "grp:main:gain-filter",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "TP2 TP-1MM",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:gain-filter",
+     "Gain and anti-alias filter",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:TP3": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "TP3 TP-1MM",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "hw:main:TP4": {
+   "above": [],
+   "at": {
+    "feature": "feat:charging",
+    "grid": {
+     "col": -2,
+     "order": 0,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:charge-sense",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "TP4 TP-1MM",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:charge-sense",
+     "Charge-current sense amplifier",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:TP5": {
+   "above": [],
+   "at": {
+    "feature": "feat:power-tree",
+    "grid": {
+     "col": -1,
+     "order": 1,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:battery",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "TP5 TP-1MM",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:battery",
+     "Battery connector",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:TP6": {
+   "above": [],
+   "at": {
+    "feature": "feat:power-tree",
+    "grid": {
+     "col": -1,
+     "order": 1,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:ldo-3v3",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "TP6 TP-1MM",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:ldo-3v3",
+     "3.3 V LDO",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:TP7": {
+   "above": [],
+   "at": {
+    "feature": "feat:power-tree",
+    "grid": {
+     "col": -1,
+     "order": 1,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:ldo-3v3",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "TP7 TP-1MM",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:ldo-3v3",
+     "3.3 V LDO",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:TP8": {
+   "above": [],
+   "at": {
+    "feature": "feat:ble-link",
+    "grid": {
+     "col": 2,
+     "order": 3,
+     "row": 0,
+     "zone": "transport"
+    },
+    "group": "grp:main:ant1",
+    "plane": "sch",
+    "stage": null,
+    "tier": "transport"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "TP8 TP-1MM",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:ant1",
+     "Antenna matching network",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:TP9": {
+   "above": [],
+   "at": {
+    "feature": "feat:debug",
+    "grid": {
+     "col": 0,
+     "order": 2,
+     "row": 1,
+     "zone": "service"
+    },
+    "group": "grp:main:swd",
+    "plane": "sch",
+    "stage": null,
+    "tier": "service"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "TP9 TP-1MM",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:swd",
+     "SWD header",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:U1": {
+   "above": [],
+   "at": {
+    "feature": "feat:mcu-core",
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": "grp:main:mcu-core",
+    "plane": "sch",
+    "stage": null,
+    "tier": "platform"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "U1 STM32WB55CGU6",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:U2": {
+   "above": [],
+   "at": {
+    "feature": "feat:charging",
+    "grid": {
+     "col": -2,
+     "order": 0,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:charger",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "U2 MCP73831",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:charger",
+     "Charger",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:U3": {
+   "above": [],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": "grp:main:probe-buffer",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "U3 OPA333",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:probe-buffer",
+     "Probe input buffer",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:U4": {
+   "above": [],
+   "at": {
+    "feature": "feat:charging",
+    "grid": {
+     "col": -2,
+     "order": 0,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:charge-sense",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "U4 MCP6001",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:charge-sense",
+     "Charge-current sense amplifier",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:U5": {
+   "above": [],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": "grp:main:u5",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "U5 REF3025",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:u5",
+     "pH front end · REF3025 (U5)",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:U6": {
+   "above": [],
+   "at": {
+    "feature": "feat:log-storage",
+    "grid": {
+     "col": 1,
+     "order": 2,
+     "row": 0,
+     "zone": "east-core"
+    },
+    "group": "grp:main:log-flash",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "U6 W25Q64JV",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:log-flash",
+     "SPI flash",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:U7": {
+   "above": [],
+   "at": {
+    "feature": "feat:power-tree",
+    "grid": {
+     "col": -1,
+     "order": 1,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": "grp:main:ldo-3v3",
+    "plane": "sch",
+    "stage": null,
+    "tier": "power"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "U7 AP2112K-3.3",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:ldo-3v3",
+     "3.3 V LDO",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:U8": {
+   "above": [],
+   "at": {
+    "feature": "feat:ph-measurement",
+    "grid": {
+     "col": -1,
+     "order": 0,
+     "row": 0,
+     "zone": "west-core"
+    },
+    "group": "grp:main:gain-filter",
+    "plane": "sch",
+    "stage": null,
+    "tier": "core"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "U8 OPA333",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:gain-filter",
+     "Gain and anti-alias filter",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:Y1": {
+   "above": [],
+   "at": {
+    "feature": "feat:mcu-core",
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": "grp:main:hse-crystal",
+    "plane": "sch",
+    "stage": null,
+    "tier": "platform"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "Y1 NX2016SA-32M",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:hse-crystal",
+     "32 MHz crystal",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "hw:main:Y2": {
+   "above": [],
+   "at": {
+    "feature": "feat:mcu-core",
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": "grp:main:lse-crystal",
+    "plane": "sch",
+    "stage": null,
+    "tier": "platform"
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "part",
+   "label": "Y2 ABS07-32K768",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:lse-crystal",
+     "32.768 kHz crystal",
+     ""
+    ]
+   ],
+   "w": null
+  },
+  "net:main:BOOT0": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "BOOT0",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "net:main:CHG_LED_K": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "CHG_LED_K",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:charger",
+     "Charger",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "net:main:CHG_PROG": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "CHG_PROG",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:charger",
+     "Charger",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "net:main:CHG_STAT_N": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "CHG_STAT_N",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:EXP_GPIO": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "EXP_GPIO",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:EXP_I2C_SCL": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "EXP_I2C_SCL",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:EXP_I2C_SDA": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "EXP_I2C_SDA",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:HSE_IN": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "HSE_IN",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:HSE_OUT": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "HSE_OUT",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:ICHG_SENSE": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "ICHG_SENSE",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:ISENSE_INN": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "ISENSE_INN",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:charge-sense",
+     "Charge-current sense amplifier",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "net:main:ISENSE_INP": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "ISENSE_INP",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:charge-sense",
+     "Charge-current sense amplifier",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "net:main:LOG_FLASH_HOLD": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "LOG_FLASH_HOLD",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:log-flash",
+     "SPI flash",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "net:main:LOG_FLASH_NCS": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "LOG_FLASH_NCS",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:LOG_FLASH_WP": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "LOG_FLASH_WP",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:log-flash",
+     "SPI flash",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "net:main:LOG_SPI_MISO": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "LOG_SPI_MISO",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:LOG_SPI_MOSI": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "LOG_SPI_MOSI",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:LOG_SPI_SCK": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "LOG_SPI_SCK",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:LSE_IN": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "LSE_IN",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:LSE_OUT": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "LSE_OUT",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:NRST": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "NRST",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:PH_ADC": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "PH_ADC",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:PH_BUF": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "PH_BUF",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:PH_GAIN_FB": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "PH_GAIN_FB",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:gain-filter",
+     "Gain and anti-alias filter",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "net:main:PH_GAIN_OUT": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "PH_GAIN_OUT",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:gain-filter",
+     "Gain and anti-alias filter",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "net:main:PH_GUARD": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "PH_GUARD",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:probe-buffer",
+     "Probe input buffer",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "net:main:PH_PROBE_IN": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "PH_PROBE_IN",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:probe-buffer",
+     "Probe input buffer",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "net:main:PH_TEMP_ADC": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "PH_TEMP_ADC",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:RF_ANT": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "RF_ANT",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:ant1",
+     "Antenna matching network",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "net:main:RF_FILT": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "RF_FILT",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:ant1",
+     "Antenna matching network",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "net:main:RF_OUT": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "RF_OUT",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:SMPS_FB": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "SMPS_FB",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "net:main:SMPS_LX": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "SMPS_LX",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "net:main:SMPS_L_MID": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "SMPS_L_MID",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "net:main:STAT_LED": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "STAT_LED",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:STAT_LED_A": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "STAT_LED_A",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:d4",
+     "MCU · LED-0402-GRN (D4)",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "net:main:SWCLK": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "SWCLK",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:SWDIO": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "SWDIO",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:SWO": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "SWO",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:SWO_HDR": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "SWO_HDR",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:swd",
+     "SWD header",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "net:main:USB_CC1": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "USB_CC1",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:usb-input",
+     "USB-C input and protection",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "net:main:USB_CC2": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "USB_CC2",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:usb-input",
+     "USB-C input and protection",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "net:main:VBAT": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [
+    [
+     "q:supply:net:main:VBAT",
+     "G6 main:VBAT has no proven source. Which part makes i",
+     ""
+    ]
+   ],
+   "kind": "net",
+   "label": "VBAT",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:VBAT_ADC": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "VBAT_ADC",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:VBAT_CONN": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "VBAT_CONN",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:battery",
+     "Battery connector",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "net:main:VBAT_SENSE_N": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "VBAT_SENSE_N",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:VBAT_SENSE_P": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "VBAT_SENSE_P",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:VBUS": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "VBUS",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:usb-input",
+     "USB-C input and protection",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "net:main:VBUS_FUSED": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "VBUS_FUSED",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:usb-input",
+     "USB-C input and protection",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "net:main:VBUS_PROT": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [
+    [
+     "q:supply:net:main:VBUS_PROT",
+     "G6 main:VBUS_PROT has no proven source. Which part ma",
+     ""
+    ]
+   ],
+   "kind": "net",
+   "label": "VBUS_PROT",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:VDD_3V3": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "VDD_3V3",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:VDD_ANA": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "VDD_ANA",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:VREF_2V5": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "VREF_2V5",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "net:main:VREF_RAW": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "sch",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "net",
+   "label": "VREF_RAW",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "grp:main:u5",
+     "pH front end · REF3025 (U5)",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "origin": {
+   "above": [],
+   "at": {
+    "feature": "feat:mcu-core",
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": null,
+    "plane": "feat",
+    "stage": null,
+    "tier": "platform"
+   },
+   "below": [],
+   "beside": [
+    [
+     "feat:ble-link",
+     "BLE link",
+     "?"
+    ],
+    [
+     "feat:charging",
+     "Charging",
+     "?"
+    ],
+    [
+     "feat:debug",
+     "Storage and debug",
+     "?"
+    ],
+    [
+     "feat:log-storage",
+     "Log storage",
+     "?"
+    ],
+    [
+     "feat:ph-measurement",
+     "pH measurement",
+     "?"
+    ],
+    [
+     "feat:power-tree",
+     "Power tree",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "grp:main:hse-crystal",
+     "32 MHz crystal",
+     ""
+    ],
+    [
+     "grp:main:lse-crystal",
+     "32.768 kHz crystal",
+     ""
+    ],
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     ""
+    ],
+    [
+     "periph:ADC1",
+     "ADC1",
+     "?"
+    ],
+    [
+     "periph:GPIOA",
+     "GPIOA",
+     "?"
+    ],
+    [
+     "periph:IWDG",
+     "IWDG",
+     "?"
+    ],
+    [
+     "periph:RCC",
+     "RCC",
+     "?"
+    ]
+   ],
+   "e": [
+    "feat:log-storage",
+    "Log storage",
+    "?"
+   ],
+   "flags": [],
+   "kind": "origin",
+   "label": "MCU core",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": [
+    "feat:power-tree",
+    "Power tree",
+    ""
+   ],
+   "up": [
+    [
+     "product",
+     "PL-1 pocket pH logger",
+     "?"
+    ]
+   ],
+   "w": [
+    "feat:ph-measurement",
+    "pH measurement",
+    ""
+   ]
+  },
+  "periph:ADC1": {
+   "above": [
+    [
+     "code:zephyr:drivers/adc/adc_stm32",
+     "drivers/adc/adc_stm32",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": null,
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": null,
+    "plane": "bind",
+    "stage": "chain:ph#3",
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": [
+    "periph:GPIOA",
+    "GPIOA",
+    ""
+   ],
+   "flags": [],
+   "kind": "periph",
+   "label": "ADC1",
+   "mark": "",
+   "n": [
+    "grp:main:hse-crystal",
+    "32 MHz crystal",
+    ""
+   ],
+   "next": [
+    [
+     "feat:log-storage",
+     "Log storage",
+     "?"
+    ],
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ]
+   ],
+   "prev": [
+    [
+     "grp:main:gain-filter",
+     "Gain and anti-alias filter",
+     "?"
+    ],
+    [
+     "grp:main:charge-sense",
+     "Charge-current sense amplifier",
+     "?"
+    ],
+    [
+     "grp:main:rt1",
+     "Probe temperature divider",
+     "?"
+    ],
+    [
+     "grp:main:vbat-divider",
+     "Battery voltage divider",
+     "?"
+    ]
+   ],
+   "s": null,
+   "up": [
+    [
+     "feat:mcu-core",
+     "MCU core",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "periph:GPIOA": {
+   "above": [
+    [
+     "code:zephyr:drivers/gpio/gpio_stm32",
+     "drivers/gpio/gpio_stm32",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": null,
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": null,
+    "plane": "bind",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": [
+    "periph:IWDG",
+    "IWDG",
+    ""
+   ],
+   "flags": [],
+   "kind": "periph",
+   "label": "GPIOA",
+   "mark": "",
+   "n": [
+    "grp:main:hse-crystal",
+    "32 MHz crystal",
+    ""
+   ],
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "feat:mcu-core",
+     "MCU core",
+     "?"
+    ]
+   ],
+   "w": [
+    "periph:ADC1",
+    "ADC1",
+    ""
+   ]
+  },
+  "periph:GPIOB": {
+   "above": [
+    [
+     "code:zephyr:drivers/gpio/gpio_stm32",
+     "drivers/gpio/gpio_stm32",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": null,
+    "grid": {
+     "col": -2,
+     "order": 0,
+     "row": 1,
+     "zone": "power"
+    },
+    "group": null,
+    "plane": "bind",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "periph",
+   "label": "GPIOB",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": [
+    "grp:main:charger",
+    "Charger",
+    ""
+   ],
+   "up": [
+    [
+     "feat:charging",
+     "Charging",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "periph:IWDG": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": null,
+    "plane": "bind",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": [
+    "periph:RCC",
+    "RCC",
+    ""
+   ],
+   "flags": [],
+   "kind": "periph",
+   "label": "IWDG",
+   "mark": "",
+   "n": [
+    "grp:main:lse-crystal",
+    "32.768 kHz crystal",
+    ""
+   ],
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "feat:mcu-core",
+     "MCU core",
+     "?"
+    ]
+   ],
+   "w": [
+    "periph:GPIOA",
+    "GPIOA",
+    ""
+   ]
+  },
+  "periph:RADIO": {
+   "above": [
+    [
+     "code:zephyr:subsys/bluetooth",
+     "subsys/bluetooth",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": null,
+    "grid": {
+     "col": 2,
+     "order": 3,
+     "row": 0,
+     "zone": "transport"
+    },
+    "group": null,
+    "plane": "bind",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": [
+    "grp:main:ant1",
+    "Antenna matching network",
+    "?"
+   ],
+   "flags": [],
+   "kind": "periph",
+   "label": "RADIO",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "feat:ble-link",
+     "BLE link",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "periph:RCC": {
+   "above": [
+    [
+     "code:zephyr:drivers/clock_control/clock_stm32",
+     "drivers/clock_control/clock_stm32",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": null,
+    "grid": {
+     "col": 0,
+     "order": 1,
+     "row": 0,
+     "zone": "origin"
+    },
+    "group": null,
+    "plane": "bind",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "periph",
+   "label": "RCC",
+   "mark": "",
+   "n": [
+    "grp:main:lse-crystal",
+    "32.768 kHz crystal",
+    ""
+   ],
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [
+    [
+     "feat:mcu-core",
+     "MCU core",
+     "?"
+    ]
+   ],
+   "w": [
+    "periph:IWDG",
+    "IWDG",
+    ""
+   ]
+  },
+  "periph:SPI1": {
+   "above": [
+    [
+     "code:zephyr:drivers/spi/spi_ll_stm32",
+     "drivers/spi/spi_ll_stm32",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": null,
+    "grid": {
+     "col": 1,
+     "order": 2,
+     "row": 0,
+     "zone": "east-core"
+    },
+    "group": null,
+    "plane": "bind",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": [
+    "grp:main:log-flash",
+    "SPI flash",
+    ""
+   ],
+   "flags": [],
+   "kind": "periph",
+   "label": "SPI1",
+   "mark": "",
+   "n": null,
+   "next": [
+    [
+     "grp:main:log-flash",
+     "SPI flash",
+     "?"
+    ],
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ]
+   ],
+   "prev": [
+    [
+     "grp:main:log-flash",
+     "SPI flash",
+     "?"
+    ],
+    [
+     "grp:main:mcu-core",
+     "MCU decoupling and reset",
+     "?"
+    ]
+   ],
+   "s": null,
+   "up": [
+    [
+     "feat:log-storage",
+     "Log storage",
+     "?"
+    ]
+   ],
+   "w": null
+  },
+  "pin:PA0": {
+   "above": [
+    [
+     "dt:adc1",
+     "adc1",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "bind",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "grp:main:gain-filter",
+     "Gain and anti-alias filter",
+     "?"
+    ],
+    [
+     "grp:main:probe-buffer",
+     "Probe input buffer",
+     "?"
+    ],
+    [
+     "grp:main:rt1",
+     "Probe temperature divider",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "pin",
+   "label": "PA0",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "pin:PA1": {
+   "above": [
+    [
+     "dt:adc1",
+     "adc1",
+     "?"
+    ],
+    [
+     "dt:isense",
+     "isense",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "bind",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "grp:main:battery",
+     "Battery connector",
+     "?"
+    ],
+    [
+     "grp:main:charge-sense",
+     "Charge-current sense amplifier",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "pin",
+   "label": "PA1",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "pin:PA10": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "bind",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "grp:main:j5",
+     "Storage and debug · HDR-1X5-2MM (J5)",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "pin",
+   "label": "PA10",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "pin:PA2": {
+   "above": [
+    [
+     "dt:adc1",
+     "adc1",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "bind",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "grp:main:rt1",
+     "Probe temperature divider",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "pin",
+   "label": "PA2",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "pin:PA3": {
+   "above": [
+    [
+     "dt:adc1",
+     "adc1",
+     "?"
+    ],
+    [
+     "dt:vbat",
+     "vbat",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "bind",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "grp:main:vbat-divider",
+     "Battery voltage divider",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "pin",
+   "label": "PA3",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "pin:PA4": {
+   "above": [
+    [
+     "dt:spi1",
+     "spi1",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "bind",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "grp:main:log-flash",
+     "SPI flash",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "pin",
+   "label": "PA4",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "pin:PA5": {
+   "above": [
+    [
+     "dt:spi1",
+     "spi1",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "bind",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "grp:main:log-flash",
+     "SPI flash",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "pin",
+   "label": "PA5",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "pin:PA6": {
+   "above": [
+    [
+     "dt:spi1",
+     "spi1",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "bind",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "grp:main:log-flash",
+     "SPI flash",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "pin",
+   "label": "PA6",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "pin:PA7": {
+   "above": [
+    [
+     "dt:spi1",
+     "spi1",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "bind",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "grp:main:log-flash",
+     "SPI flash",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "pin",
+   "label": "PA7",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "pin:PA8": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "bind",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "grp:main:d4",
+     "MCU · LED-0402-GRN (D4)",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "pin",
+   "label": "PA8",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "pin:PA9": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "bind",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "grp:main:j5",
+     "Storage and debug · HDR-1X5-2MM (J5)",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "pin",
+   "label": "PA9",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "pin:PB0": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "bind",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "grp:main:j5",
+     "Storage and debug · HDR-1X5-2MM (J5)",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "pin",
+   "label": "PB0",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "pin:PB2": {
+   "above": [
+    [
+     "dt:charger",
+     "charger",
+     "?"
+    ]
+   ],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "bind",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "grp:main:charger",
+     "Charger",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "pin",
+   "label": "PB2",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "product": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": null,
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [
+    [
+     "feat:ph-measurement",
+     "pH measurement",
+     ""
+    ],
+    [
+     "feat:log-storage",
+     "Log storage",
+     "?"
+    ],
+    [
+     "feat:ble-link",
+     "BLE link",
+     "?"
+    ],
+    [
+     "feat:charging",
+     "Charging",
+     ""
+    ],
+    [
+     "feat:power-tree",
+     "Power tree",
+     ""
+    ],
+    [
+     "feat:mcu-core",
+     "MCU core",
+     ""
+    ],
+    [
+     "feat:debug",
+     "Storage and debug",
+     "?"
+    ]
+   ],
+   "e": null,
+   "flags": [],
+   "kind": "product",
+   "label": "PL-1 pocket pH logger",
+   "mark": "?",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "q:conflict:pl1-prd.conflict.send-mode": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": null,
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "question",
+   "label": "G4 pl1-prd@1.2: p.4 says readings are sent live; p.11",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "q:orphan:net:main:EXP_GPIO": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": null,
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "question",
+   "label": "G6 Storage and debug · HDR-1X5-2MM (J5) hangs on EXP_",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "q:orphan:net:main:STAT_LED": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": null,
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "question",
+   "label": "G6 MCU · LED-0402-GRN (D4) hangs on STAT_LED, MCU pin",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "q:supply:net:main:VBAT": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": null,
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "question",
+   "label": "G6 main:VBAT has no proven source. Which part makes i",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "q:supply:net:main:VBUS_PROT": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": null,
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "question",
+   "label": "G6 main:VBUS_PROT has no proven source. Which part ma",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "req:PL-001": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "prod",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "req",
+   "label": "PL-001",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "req:PL-002": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "prod",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "req",
+   "label": "PL-002",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "req:PL-003": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "prod",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "feat:ble-link",
+     "BLE link",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [
+    [
+     "q:conflict:pl1-prd.conflict.send-mode",
+     "G4 pl1-prd@1.2: p.4 says readings are sent live; p.11",
+     ""
+    ]
+   ],
+   "kind": "req",
+   "label": "PL-003",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "req:PL-004": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "prod",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "feat:log-storage",
+     "Log storage",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [
+    [
+     "q:conflict:pl1-prd.conflict.send-mode",
+     "G4 pl1-prd@1.2: p.4 says readings are sent live; p.11",
+     ""
+    ]
+   ],
+   "kind": "req",
+   "label": "PL-004",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "req:PL-006": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "prod",
+    "stage": null,
+    "tier": null
+   },
+   "below": [
+    [
+     "feat:ph-temp-comp",
+     "Temperature compensation",
+     "?"
+    ]
+   ],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "req",
+   "label": "PL-006",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  },
+  "req:PL-009": {
+   "above": [],
+   "at": {
+    "feature": null,
+    "grid": null,
+    "group": null,
+    "plane": "prod",
+    "stage": null,
+    "tier": null
+   },
+   "below": [],
+   "beside": [],
+   "down": [],
+   "e": null,
+   "flags": [],
+   "kind": "req",
+   "label": "PL-009",
+   "mark": "",
+   "n": null,
+   "next": [],
+   "prev": [],
+   "s": null,
+   "up": [],
+   "w": null
+  }
+ },
  "nets": {
   "main:AGND": {
    "board": "main",
@@ -16447,8 +26881,8 @@
    "text": "Logs the pH of a solution every 10 s and hands the log to a phone app."
   },
   "questions": {
-   "cmd": null,
-   "open": 0
+   "cmd": "embarch-atlas story ask",
+   "open": 6
   },
   "reason": null,
   "status": "proposed"

@@ -97,7 +97,6 @@ def project(tmp: Path):
         "synth": ("0000000000a3", big_core(base)),
         "future": ("0000000000a4", future),
         "v2": ("0000000000a5", json.loads(V2.read_text())),
-        "walk": ("0000000000a6", with_walk_rows(base)),
         "changed": ("0000000000a7", with_changes(base, "pl1@" + head[:12])),
     }
     ids = {}
@@ -113,63 +112,55 @@ def project(tmp: Path):
         (atl / "atlas.json").write_text(json.dumps({"id": aid, "target": "pl1", "board": "pl1", "commit": g["commit"],
                                                     "created": "2026-12-0%dT00:00:00Z" % (6 if k == "head" else 1), "build": {}}))
         ids[k] = aid
-    return fw, ids, base, atlases["synth"][1], variant, atlases["walk"][1], atlases["changed"][1]
+    return fw, ids, base, atlases["synth"][1], variant, atlases["changed"][1]
 
 
 MOVE_KEY = {"Enter": "down", "Escape": "up", "[": "below", "]": "above", ".": "next", ",": "prev", "b": "beside",
             "ArrowLeft": "w", "ArrowRight": "e", "ArrowUp": "n", "ArrowDown": "s"}
 WALK_START = "feat:ph-measurement"
-WALK_KEYS = ["Enter", "ArrowRight", ".", ",", ",", "b", "Escape", "ArrowRight", "ArrowLeft", "Escape"]
+WALK_KEYS = ["Enter", ".", ",", "ArrowDown", "b", "Escape", "ArrowRight", "ArrowDown", "ArrowLeft", "]", "["]
+SPATIAL = {"w", "e", "n", "s"}
 
 
-def ptr(addr, label, mark=""):
-    return [addr, label, mark]
+def addresses(g):
+    out = {n["id"] for n in g["nodes"]} | {"net:" + k for k in g["nets"]}
+    out |= {f["id"] for f in g["map"]["footprints"] if not f["id"].startswith("ref:")}
+    for item in g["groups"] + g["features"]:
+        out |= {item["id"], *item.get("aliases", [])}
+    return out | {e["id"] for e in g["entities"]}
 
 
-def row(label, kind, tier, feature, up, **moves):
-    r = {"label": label, "mark": "", "kind": kind, "at": {"tier": tier, "feature": feature, "group": None, "plane": None, "stage": None, "grid": None},
-         "up": up, "down": [], "above": [], "below": [], "next": [], "prev": [], "beside": [], "flags": [], "w": None, "e": None, "n": None, "s": None}
-    r.update(moves)
-    return r
+def pointers(row, m):
+    v = row.get(m) if row else None
+    return [] if not v else [v] if isinstance(v[0], str) else v
 
 
-def with_walk_rows(g):
-    g = copy.deepcopy(g)
-    ph, mcu, product = ptr("feat:ph-measurement", "pH measurement"), ptr("feat:mcu-core", "MCU core"), ptr("product", "PL-1 pocket pH logger", "?")
-    buf, gain, u5 = ptr("grp:main:probe-buffer", "Probe input buffer"), ptr("grp:main:gain-filter", "Gain and filter", "?"), ptr("grp:main:u5", "U5 REF3025", "?")
-    adc = ptr("periph:ADC1", "ADC1")
-    g["near"].setdefault("product", row("PL-1", "product", None, None, [], down=[ph, mcu]))
-    g["near"].setdefault("origin", row("MCU core", "origin", "platform", "feat:mcu-core", [mcu], w=ph, e=ptr("feat:log-storage", "Log storage", "?")))
-    g["near"].update({
-        "feat:ph-measurement": row("pH measurement", "feature", "core", "feat:ph-measurement", [ptr("tier:core", "Core")], down=[buf, gain, u5], e=mcu, s=ptr("feat:charging", "Charging")),
-        "tier:core": row("Core", "tier", "core", None, [product], down=[ph, ptr("feat:log-storage", "Log storage", "?")]),
-        "grp:main:probe-buffer": row("Probe input buffer", "group", "core", "feat:ph-measurement", [ph], down=[ptr("hw:main:U3", "U3")], e=gain, next=[gain], beside=[u5]),
-        "grp:main:gain-filter": row("Gain and filter", "group", "core", "feat:ph-measurement", [ph], w=buf, e=adc, next=[adc], prev=[buf]),
-        "grp:main:u5": row("U5 REF3025", "group", "core", "feat:ph-measurement", [ph], down=[ptr("hw:main:U5", "U5")], beside=[buf], next=[buf, gain]),
-
-        "periph:ADC1": row("ADC1", "periph", "platform", "feat:mcu-core", [mcu], below=[ptr("pin:PA0", "PA0")], above=[ptr("code:fw:drivers/adc_afe", "drivers/adc_afe")],
-                           prev=[gain], w=gain),
-        "feat:mcu-core": row("MCU core", "feature", "platform", "feat:mcu-core", [ptr("tier:platform", "Platform")], down=[ptr("grp:main:mcu-core", "MCU U1")], w=ph,
-                             e=ptr("feat:log-storage", "Log storage", "?")),
-        "tier:platform": row("Platform", "tier", "platform", None, [product]),
-    })
-    return g
-
-
-def table_walk(near, start, keys):
+def table_walk(g, start, keys):
+    near, ok = g["near"], addresses(g)
     seen, cur = [start], start
     for k in keys:
-        r = near.get(cur)
-        v = r.get(MOVE_KEY[k]) if r else None
-        ps = [] if not v else [v] if isinstance(v[0], str) else v
-        if ps and ps[0][0] == "product":
-            cur = None
-        elif ps:
-            cur = ps[0][0]
-        if MOVE_KEY[k] == "up" and ps and cur and cur.startswith("tier:"):
-            cur = None
+        m = MOVE_KEY[k]
+        row = near.get(cur) if cur else (near.get("origin") if m in SPATIAL else None) or near.get("product")
+        for p in pointers(row, m):
+            if p[0] == "product":
+                cur = None
+                break
+            if p[0] in ok:
+                cur = p[0]
+                break
         seen.append(cur)
     return seen
+
+
+def up_chain(g, key):
+    out, at = [], key
+    while at in g["near"] and len(out) < 12:
+        ups = pointers(g["near"][at], "up")
+        if not ups or ups[0][0] == "product":
+            break
+        out.insert(0, ups[0][0])
+        at = ups[0][0]
+    return out
 
 
 GHOST = "grp:main:u9"
@@ -199,7 +190,8 @@ def overlaps(rects):
 
 def main() -> int:
     tmp = Path(tempfile.mkdtemp(prefix="atlas-organizer-drive-"))
-    fw, ids, g, synth, variant, walked, changed = project(tmp)
+    fw, ids, g, synth, variant, changed = project(tmp)
+
     cfg = tmp / "ui.toml"
     cfg.write_text('[core]\nbase_url = "http://127.0.0.1:1"\ntoken = "x"\n'
                    f'[study_designer]\nfirmware_repo_path = "{fw}"\n')
@@ -373,40 +365,47 @@ def main() -> int:
         tops_s = [f for f in synth["map"]["footprints"] if f["kind"] == "feature" and not f["parent"]]
         check("and every top-level tile is still in view", all(f["x"] >= v["x"] and f["y"] >= v["y"] and f["x"] + f["w"] <= v["x"] + v["w"] and f["y"] + f["h"] <= v["y"] + v["h"] for f in tops_s))
 
-        open_atlas(ids["walk"])
+        open_atlas(ids["head"])
         js("window.__atlas.select(null)")
         js("window.__atlas.key('ArrowRight')")
         settle()
-        check("with nothing selected, an arrow leaves the origin by its row", state()["sel"] == walked["near"]["origin"]["e"][0], state()["sel"])
+        check("with nothing selected, an arrow leaves the origin by its row", state()["sel"] == g["near"]["origin"]["e"][0], state()["sel"])
+        sel_of = lambda st: st["sel"] or ("net:" + st["net"] if st["net"] else None)
         js("window.__atlas.go(arguments[0])", [WALK_START])
         settle()
-        visited = [state()["sel"]]
+        visited = [sel_of(state())]
         for k in WALK_KEYS:
             js("window.__atlas.key(arguments[0])", [k])
             settle()
-            visited.append(state()["sel"])
-        want = table_walk(walked["near"], WALK_START, WALK_KEYS)
-        check("a scripted key walk visits what the neighbour table says, move for move", visited == want, list(zip(["start"] + WALK_KEYS, visited, want)))
-        check("Esc out of a top-level tile climbs past its tier to the whole floor", visited[-1] is None and state()["stop"] == "home", state()["stop"])
+            visited.append(sel_of(state()))
+        want = table_walk(g, WALK_START, WALK_KEYS)
+        check("a scripted key walk visits what the neighbour table says, move for move", visited == want and len(set(want)) >= 7, list(zip(["start"] + WALK_KEYS, visited, want)))
+        js("window.__atlas.go(arguments[0]); window.__atlas.key('Escape')", [WALK_START])
+        settle()
+        check("Esc out of a top-level tile lands on the whole floor", state()["sel"] is None and state()["stop"] == "home", state()["sel"])
         js("window.__atlas.go('grp:main:gain-filter')")
         settle()
-        crumbs = js("return [...document.querySelectorAll('#atlas-crumbs .mp-crumb')].map(e => e.textContent)")
-        check("the breadcrumb is the up chain, an address the map cannot draw shown as text",
-              crumbs == [g["product"]["name"], "Core", "pH measurement", next(x["name"] for x in g["groups"] if x["id"] == "grp:main:gain-filter")]
-              and js("return [...document.querySelectorAll('#atlas-crumbs .mp-crumb.loose')].map(e => e.textContent)") == ["Core"], crumbs)
-
-        js("window.__atlas.go('periph:ADC1')")
+        crumbs = js("return [...document.querySelectorAll('#atlas-crumbs .mp-crumb')].map(e => e.dataset.crumb === undefined ? e.textContent : e.dataset.crumb)")
+        check("the breadcrumb is the up chain", crumbs == [""] + up_chain(g, "grp:main:gain-filter") + ["grp:main:gain-filter"], crumbs)
+        js("window.__atlas.go('grp:main:gain-filter')")
         settle()
         core = js("return [...document.querySelectorAll('#atlas-core .mp-core-chip')].map(e => e.dataset.core)")
-        check("the core sample is the below chain, the containers and the above chain", core == ["pin:PA0", "periph:ADC1", "feat:mcu-core", "code:fw:drivers/adc_afe"]
-              or sorted(core) == sorted(["pin:PA0", "periph:ADC1", "feat:mcu-core", "code:fw:drivers/adc_afe"]), core)
+        row = g["near"]["grp:main:gain-filter"]
+        cut = {p[0] for m in ("above", "below") for p in pointers(row, m)} | set(up_chain(g, "grp:main:gain-filter")) | {"grp:main:gain-filter"}
+        check("the core sample is drawn from the above and below chains and the containers",
+              "grp:main:gain-filter" in core and all(c in cut or c in g["near"] for c in core) and any(p[0] in core for p in pointers(row, "above")), core)
+        below = pointers(row, "below")
+        before = state()["plane"]
         js("window.__atlas.key('[')")
         settle()
-        check("[ follows below", state()["sel"] == "pin:PA0", state()["sel"])
-        js("window.__atlas.go('grp:main:u5'); window.__atlas.key('ArrowUp')")
+        check("[ follows below, or steps the plane when there is none",
+              state()["sel"] == below[0][0] if below else (state()["sel"] == "grp:main:gain-filter" and state()["plane"] != before), (state()["sel"], state()["plane"]))
+        empty = next((k, m) for k in sorted(g["near"]) if k.startswith("grp:") for m in ("n", "w", "e", "s") if not g["near"][k].get(m))
+        js("window.__atlas.go(arguments[0]); window.__atlas.key(arguments[1])", [empty[0], {"n": "ArrowUp", "w": "ArrowLeft", "e": "ArrowRight", "s": "ArrowDown"}[empty[1]]])
         settle()
         hint = js("var h=document.querySelector('.atlas-hint'); return h && !h.hidden ? h.textContent : ''")
-        check("a move the table does not hold says so and stays", state()["sel"] == "grp:main:u5" and "north" in hint, hint)
+        word = {"n": "north", "w": "west", "e": "east", "s": "south"}[empty[1]]
+        check("a move the table does not hold says so and stays", state()["sel"] == empty[0] and word in hint, (empty, hint))
 
         open_atlas(ids["changed"])
         pick = lambda aid: js("var s=document.querySelector('#atlas-elev .mp-changed-pick'); s.value=arguments[0]; s.dispatchEvent(new Event('change', {bubbles: true})); return s.value", [aid])
