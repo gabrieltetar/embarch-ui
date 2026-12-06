@@ -450,14 +450,17 @@
       var ref = f.kind === "periph-ref", real = ref ? fp[f.of] : f, ent = periphEntry({ of: f.of, parent: real ? real.parent : f.parent });
       var n = H.node(f.of), prov = f.prov || (ent ? ent.prov : null), scope = f.scope || (ent ? ent.scope : null);
       var name = n ? n.label : String(f.of).replace(/^periph:/, "");
-      var g = tokEl(el("g", { "class": "mp-p" + (ref ? " ref" : "") + olClass(prov), "data-id": ref ? f.id : f.of }, gGroups), tierOf[f.id]);
+      var warn = !ref && !!f.warn;
+      var g = tokEl(el("g", { "class": "mp-p" + (ref ? " ref" : "") + (warn ? " warn" : "") + olClass(prov), "data-id": ref ? f.id : f.of }, gGroups), tierOf[f.id]);
       if (ref && (f.pts || []).length > 1) el("path", { "class": "mp-p-line", d: pathD(f.pts) }, g);
-      el("rect", { "class": "mp-p-rect", x: fx(f.x), y: fx(f.y), width: fx(f.w), height: fx(f.h), rx: 3 }, g);
-      el("title", {}, g).textContent = name + (scope ? " · " + scope : "") + (ent && ent.via ? " · " + ent.via : "") + (ref ? " · stands in for the block on the origin tile" : "");
+      el("rect", { "class": "mp-p-rect", x: fx(f.x), y: fx(f.y), width: fx(f.w), height: fx(f.h), rx: warn ? fx(f.h / 2) : 3 }, g);
+      el("title", {}, g).textContent = name + (warn ? " · enabled in the devicetree, serves no feature: is it needed?" : (scope ? " · " + scope : "")) +
+        (ent && ent.via ? " · " + ent.via : "") + (ref ? " · stands in for the block on the origin tile" : "");
       if (!ref) elOf[f.of] = g;
       var l = tokEl(document.createElement("div"), tierOf[f.id]);
-      l.className = "mp-pl" + (ref ? " ref" : "") + olClass(prov);
-      l.innerHTML = '<span class="mp-pl-name">' + esc(name) + "</span>" + tagHTML(prov) + (scope ? '<span class="mp-pl-scope">' + esc(scope) + "</span>" : "");
+      l.className = "mp-pl" + (ref ? " ref" : "") + (warn ? " warn" : "") + olClass(prov);
+      l.innerHTML = warn ? '<span class="mp-pl-name">⚠ ' + esc(name) + '</span><span class="mp-pl-scope">no feature · needed?</span>' :
+        '<span class="mp-pl-name">' + esc(name) + "</span>" + tagHTML(prov) + (scope ? '<span class="mp-pl-scope">' + esc(scope) + "</span>" : "");
       labels.appendChild(l);
       if (!ref) lblOf[f.of] = l;
       blockEls.push({ f: f, g: g, l: l, ref: ref });
@@ -1624,7 +1627,8 @@
     }
 
     function nodePanel(r, focus) {
-      var n = r.o, h = H.nodeHead(n);
+      var n = r.o, h = H.nodeHead(n), warnFp = fp[n.id] && fp[n.id].warn;
+      if (warnFp) h += '<div class="mp-warn mp-p-warn"><b>Warning</b> · enabled in the devicetree and serves no feature the atlas can trace (devicetree references, drivers, pins, register access, interrupts, activities). Is it needed? The question round asks: <span class="mono">embarch-atlas story ask</span></div>' + probsOf([n.id]);
       if (periphUse[n.id]) {
         h += '<div class="at-sec mp-serves"><h4>Features it serves · ' + periphUse[n.id].length + '</h4><div class="mp-members">' + periphUse[n.id].map(function (u) {
 

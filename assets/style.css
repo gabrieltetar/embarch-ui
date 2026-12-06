@@ -1960,12 +1960,14 @@ table.data-table {
 .at-link:hover { border-color: var(--accent); }
 .at-link.mis { border-color: var(--danger); color: var(--danger); }
 .at-link.unv { border-color: var(--warning); border-style: dashed; color: var(--warning); }
+.at-link.warn { border-color: var(--warning); color: var(--warning); }
 .at-link.net { font-family: var(--font-mono); font-size: 11px; }
 .at-link.rail { color: var(--text-tertiary); }
 .at-link .via { color: var(--text-tertiary); font-family: var(--font-mono); font-size: 10px; margin-left: 4px; }
 .at-prob { display: block; width: 100%; text-align: left; margin-bottom: 4px; padding: 5px 8px; }
 .at-problem { overflow: hidden; border: 1px solid var(--danger); background: var(--danger-soft-bg); border-radius: 10px; padding: 10px 12px; }
 .at-problem.unv { border-color: var(--warning); border-style: dashed; background: var(--warning-soft-bg); }
+.at-problem.warn { border-color: var(--warning); background: var(--warning-soft-bg); }
 .at-problem-title { font-weight: 650; font-size: 13px; overflow-wrap: anywhere; }
 .at-settle { font-size: 11.5px; margin-top: 4px; }
 .at-src-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
@@ -2970,6 +2972,9 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .mp-p.ref > .mp-p-rect { stroke-dasharray: 5 3; fill: none; }
 .mp-p.ol-dashed > .mp-p-rect { stroke: var(--mp-proposed); }
 .mp-p:hover > .mp-p-rect { stroke-width: 2.2; }
+.mp-p.warn > .mp-p-rect { fill: var(--warning-soft-bg); stroke: var(--warning); stroke-dasharray: 6 3; stroke-width: 1.8; }
+.mp-pl.warn .mp-pl-name { color: var(--warning); }
+.mp-pl.warn .mp-pl-scope { color: var(--warning); opacity: .85; }
 .mp-pl { position: absolute; box-sizing: border-box; display: none; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1px; padding: 0 7px; overflow: hidden; pointer-events: none; font-family: var(--font-ui); }
 .mp-on .mp-pl.d-periph-block { display: flex; }
 .mp-p-line { fill: none; stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 4 4; stroke-opacity: .7; vector-effect: non-scaling-stroke; }
