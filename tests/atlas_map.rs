@@ -3,14 +3,38 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 use serde_json::Value;
 
 const FIXTURE: &str = include_str!("fixtures/atlas/pl1/graph.v2.json");
+const FIXTURE_V3: &str = include_str!("fixtures/atlas/pl1/graph.v3.json");
 const MAP_JS: &str = include_str!("../assets/atlas-map.js");
 const ATLAS_JS: &str = include_str!("../assets/atlas.js");
 const STYLE_CSS: &str = include_str!("../assets/style.css");
 
 const DRAWN_AT_EVERY_LEVEL: [&str; 3] = ["strip", "pin-stub", "cite"];
+const NO_GEOMETRY_IN_THE_CONTRACT: [&str; 1] = ["wire"];
+const FOOTPRINT_KINDS: [&str; 8] = ["feature", "group", "unassigned", "not-grouped", "no-home", "origin-card", "periph", "periph-ref"];
 
 fn graph() -> Value {
     serde_json::from_str(FIXTURE).expect("the PL-1 fixture parses")
+}
+
+fn graph_v3() -> Value {
+    serde_json::from_str(FIXTURE_V3).expect("the PL-1 schema-3 fixture parses")
+}
+
+fn token_lists(level: &Value) -> Vec<(&str, Vec<&str>)> {
+    let mut out = Vec::new();
+    for (_plane, lists) in level["planes"].as_object().unwrap() {
+        for list in ["draw", "label"] {
+            out.push((list, strs(lists, list)));
+        }
+        if let Some(by_tier) = lists["by_tier"].as_object() {
+            for (_tier, tl) in by_tier {
+                for list in ["draw", "label"] {
+                    out.push((list, strs(tl, list)));
+                }
+            }
+        }
+    }
+    out
 }
 
 fn strs<'a>(v: &'a Value, key: &str) -> Vec<&'a str> {
@@ -32,15 +56,15 @@ fn the_fixture_is_a_schema_2_graph_that_still_holds_schema_1() {
 
 #[test]
 fn every_level_token_is_one_the_tab_draws() {
-    let g = graph();
     let mut unknown = BTreeSet::new();
-    for level in g["map"]["levels"].as_array().unwrap() {
-        for (_plane, lists) in level["planes"].as_object().unwrap() {
-            for (list, prefix) in [("draw", "d-"), ("label", "l-")] {
-                for token in strs(lists, list) {
+    for g in [graph(), graph_v3()] {
+        for level in g["map"]["levels"].as_array().unwrap() {
+            for (list, tokens) in token_lists(level) {
+                let prefix = if list == "draw" { "d-" } else { "l-" };
+                for token in tokens {
                     let class = format!("{prefix}{token}");
                     let drawn = STYLE_CSS.contains(&format!(".{class}")) || MAP_JS.contains(&format!("\"{class}\""));
-                    if !drawn && !DRAWN_AT_EVERY_LEVEL.contains(&token) {
+                    if !drawn && !DRAWN_AT_EVERY_LEVEL.contains(&token) && !NO_GEOMETRY_IN_THE_CONTRACT.contains(&token) {
                         unknown.insert(class);
                     }
                 }
@@ -48,6 +72,67 @@ fn every_level_token_is_one_the_tab_draws() {
         }
     }
     assert!(unknown.is_empty(), "level tokens the tab does not draw: {unknown:?}");
+}
+
+#[test]
+fn the_schema_3_fixture_keeps_schema_2_and_adds_the_organizer() {
+    let g = graph_v3();
+    assert_eq!(g["schema"], 3);
+    for key in ["product", "boards", "groups", "features", "entities", "planes", "map", "why", "trails", "story", "near"] {
+        assert!(!g[key].is_null(), "schema-3 field {key} is missing");
+    }
+    for key in ["origin", "zones", "home", "core", "drawer", "chains", "panel", "moved"] {
+        assert!(!g["map"][key].is_null(), "map.{key} is missing");
+    }
+    assert!(!g["vocab"]["tiers"].as_array().unwrap().is_empty());
+}
+
+#[test]
+fn every_footprint_kind_is_one_the_tab_draws() {
+    for g in [graph(), graph_v3()] {
+        for f in g["map"]["footprints"].as_array().unwrap() {
+            let kind = f["kind"].as_str().unwrap();
+            assert!(FOOTPRINT_KINDS.contains(&kind), "footprint kind {kind} is unknown to the tab");
+        }
+    }
+    for kind in FOOTPRINT_KINDS {
+        assert!(MAP_JS.contains(&format!("\"{kind}\"")), "atlas-map.js never names footprint kind {kind}");
+    }
+}
+
+#[test]
+fn every_coordinate_the_tab_draws_from_is_inside_the_floor() {
+    let g = graph_v3();
+    let (w, h) = (g["map"]["w"].as_f64().unwrap(), g["map"]["h"].as_f64().unwrap());
+    let inside = |r: &Value, what: &str| {
+        let (x, y, rw, rh) = (r["x"].as_f64().unwrap(), r["y"].as_f64().unwrap(), r["w"].as_f64().unwrap(), r["h"].as_f64().unwrap());
+        assert!(x >= 0.0 && y >= 0.0 && x + rw <= w + 0.5 && y + rh <= h + 0.5, "{what} lies outside the floor");
+    };
+    for f in g["map"]["footprints"].as_array().unwrap() {
+        inside(f, f["id"].as_str().unwrap());
+    }
+    for key in ["home", "core", "drawer"] {
+        inside(&g["map"][key], key);
+    }
+    for chain in g["map"]["chains"].as_array().unwrap() {
+        for chip in chain["chips"].as_array().unwrap() {
+            inside(chip, chip["label"].as_str().unwrap());
+        }
+    }
+}
+
+#[test]
+fn every_top_level_tile_lies_inside_home() {
+    let g = graph_v3();
+    let home = &g["map"]["home"];
+    let (hx, hy, hw, hh) = (home["x"].as_f64().unwrap(), home["y"].as_f64().unwrap(), home["w"].as_f64().unwrap(), home["h"].as_f64().unwrap());
+    for f in g["map"]["footprints"].as_array().unwrap() {
+        if f["kind"] != "feature" || !f["parent"].is_null() {
+            continue;
+        }
+        let (x, y, w, h) = (f["x"].as_f64().unwrap(), f["y"].as_f64().unwrap(), f["w"].as_f64().unwrap(), f["h"].as_f64().unwrap());
+        assert!(x >= hx && y >= hy && x + w <= hx + hw && y + h <= hy + hh, "{} lies outside map.home", f["id"]);
+    }
 }
 
 #[test]
@@ -104,10 +189,37 @@ fn the_map_restates_no_served_vocabulary() {
         "\"Circuit group\"",
         "\"Devicetree node\"",
         "\"Requirement\"",
+        "\"Core\"",
+        "\"Transport\"",
+        "\"Interface\"",
+        "\"Auxiliary\"",
+        "\"Platform\"",
+        "\"Dormant\"",
+        "\"Service\"",
     ] {
+
         assert!(!MAP_JS.contains(word), "atlas-map.js restates served vocabulary: {word}");
     }
-    for served in ["VOC.prov", "VOC.roles", "VOC.item_status", "VOC.port_dirs", "MAP.levels", "MAP.lenses", "MAP.footprints", "G.why", "G.planes"] {
+    for served in [
+        "VOC.prov",
+        "VOC.roles",
+        "VOC.item_status",
+        "VOC.port_dirs",
+        "VOC.tiers",
+        "MAP.levels",
+        "MAP.lenses",
+        "MAP.footprints",
+        "MAP.zones",
+        "MAP.chains",
+        "MAP.panel",
+        "MAP.home",
+        "MAP.core",
+        "MAP.moved",
+        "G.why",
+        "G.planes",
+        "G.story",
+    ] {
+
         assert!(MAP_JS.contains(served), "atlas-map.js no longer reads {served}");
     }
 }

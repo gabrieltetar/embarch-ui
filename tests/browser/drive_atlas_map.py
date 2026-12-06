@@ -1,19 +1,3 @@
-"""The Atlas tab's map of a schema-2 atlas, in a real browser.
-
-Brings its own project: a throwaway git repo and an `embarch/atlas/` holding
-one atlas whose `graph.json` is `tests/fixtures/atlas/pl1/graph.v2.json`, the
-invented PL-1 pocket pH logger that embarch-atlas's map contract is fixed on.
-Nothing in it comes from a real product.
-
-It starts its own embarch-ui (the tab makes no Core call) and drives what
-`cargo test` cannot see: the first screen, the four altitude levels on both
-drawn planes, the provenance outlines, the why panel with its citations, the
-lenses, the search, the problems walk and the links into the map.
-
-    cargo build --release
-    geckodriver --port 4444 &
-    python3 tests/browser/drive_atlas_map.py
-"""
 import json, os, shutil, subprocess, sys, tempfile, time, urllib.request
 import addr
 from pathlib import Path
@@ -188,7 +172,9 @@ def main() -> int:
         check("only the groups in view were built", st["built"] < len(g["groups"]), st["built"])
         roles = js("return [...document.querySelectorAll('.at-part[data-id=\"hw:main:R17\"] .mp-role')].map(e => e.textContent)")
         check("a part carries its role word from the served vocabulary", roles == [g["vocab"]["roles"]["shunt"]], roles)
-        check("nets inside the group are wires", shown(".mp-g[data-id=\"grp:main:charge-sense\"] .mp-w") >= 2)
+        check("nets inside the group are named on their pins, and the tab routes no wire of its own",
+              shown(".mp-g[data-id=\"grp:main:charge-sense\"] .at-nl") >= 2 and js("return document.querySelectorAll('#atlas-map .mp-w, #atlas-map .mp-wires').length") == 0)
+
 
         js("window.__atlas.select('hw:main:R17')")
         settle()

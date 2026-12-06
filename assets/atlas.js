@@ -35,6 +35,7 @@
   var problemOf = {}, lastZ = -1, rafPending = false, pageDpi = 110, hubParts = {};
   var root, layerEls = [], clusterEls = [], bandEls = [], wireG, pulse, codeNodes = [], billboards = [];
   var M = null, pendingRoute = null, heldRoute = null;
+  var KNOWN_SCHEMAS = [1, 2, 3];
 
   function el(tag, attrs, parent) {
     var e = document.createElementNS(NS, tag);
@@ -84,7 +85,9 @@
         showEmpty("no atlas under " + ix.project + "/embarch/atlas/atlases");
         return;
       }
-      var want = atlasId && ix.atlases.some(function (a) { return a.id === atlasId && a.graph; }) ? atlasId : ix.default;
+      var asked = (pendingRoute || heldRoute || {}).atlas;
+      var has = function (id) { return id && ix.atlases.some(function (a) { return a.id === id && a.graph; }); };
+      var want = has(asked) ? asked : has(atlasId) ? atlasId : ix.default;
       if (!want) {
         clearMap();
         showEmpty("no atlas here has a graph.json — run embarch-atlas graph <atlas>");
@@ -110,7 +113,8 @@
     }).catch(function (e) { clearMap(); showEmpty(e.message); });
   }
 
-  picker.addEventListener("change", function () { loadAtlas(picker.value); });
+  picker.addEventListener("change", function () { heldRoute = null; pendingRoute = null; loadAtlas(picker.value); });
+
 
   function clearMap() {
     if (M) { M.close(); M = null; }
@@ -168,6 +172,11 @@
 
   function build(g) {
     clearMap();
+    var schema = g.schema == null ? 1 : g.schema;
+    if (KNOWN_SCHEMAS.indexOf(schema) < 0) {
+      showEmpty("This atlas's graph.json is schema " + schema + ", which this version of the Atlas tab does not know how to draw: update embarch-ui.");
+      return;
+    }
     var lix = ingest(g), L;
     if (g.schema >= 2 && g.map && window.EmbarchAtlasMap) { openMap(g); return; }
     var NLn = NL;
@@ -265,6 +274,16 @@
     pendingRoute = null;
     if (!p || !G) return;
     heldRoute = p;
+    if (p.atlas && p.atlas !== atlasId) {
+      var named = index && index.atlases.filter(function (a) { return a.id === p.atlas; })[0];
+      if (named && named.graph) {
+        pendingRoute = p;
+        picker.value = p.atlas;
+        loadAtlas(p.atlas);
+        return;
+      }
+      routeNote("the link names atlas " + p.atlas + ", which " + (named ? "has no graph.json" : "this project does not hold") + "; it opened on " + atlasId);
+    }
     if (M) { M.route(p); return; }
     if (!p.focus) return;
     if (/^net:/.test(p.focus) && nets[p.focus.slice(4)]) {
@@ -1158,7 +1177,8 @@
     setTilt(e.target.value / 100);
     if (sel) { cam.x = byId[sel].px; cam.y = byId[sel].py; render(); } else fit(true);
   });
-  document.getElementById("atlas-fit").onclick = function () { fit(); };
+  document.getElementById("atlas-fit").onclick = function () { if (M) { M.key({ key: "f" }); return; } fit(); };
+
 
   function buildChips() {
     var box = document.getElementById("atlas-layer-chips");

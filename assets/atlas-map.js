@@ -1,7 +1,10 @@
 (function () {
   "use strict";
 
-  var STRIP_NAME = { "unassigned": "No feature yet", "not-grouped": "Not grouped" };
+  var STRIP_NAME = { "unassigned": "No feature yet", "not-grouped": "Not grouped", "no-home": "No home, serves a feature" };
+  var TILE_KINDS = { "feature": 1, "unassigned": 1, "not-grouped": 1, "no-home": 1, "origin-card": 1 };
+  var BLOCK_KINDS = { "periph": 1, "periph-ref": 1 };
+  var CHAIN_TIER = "core";
   var NODE_PLANE = { dt: "bind", req: "prod" };
   var READABLE_PX = 6.2;
   var TP_LABEL_CHAR_PX = 6.3, TP_LABEL_H_PX = 14;
@@ -11,15 +14,17 @@
   var TAB_NAME_CHAR_PX = 6.9, TAB_TAG_PX = 72, TAB_PAD_PX = 34, TAB_CHIP_PX = 84, TAB_KICK_PX = 70;
   var FILL_GAIN = 1.38;
   var FILL_MAX = 0.9;
-  var HUB_NET_PINS = 12;
   var ROLE_CHAR_W = 2.9;
   var CORE_PER_PLANE = 3;
   var FIT_PAD_X = 18, FIT_PAD_TOP = 52, FIT_PAD_BOTTOM = 14, FLY_SHIFT_Y = 14;
+  var CHIP_LABEL_MIN_PX = 34, BLOCK_LABEL_MIN_PX = 30, ZONE_HEAD_MIN_PX = 130;
+  var TAB_UNDER_CHILDREN_PX = 32, TAB_HALF_PX = 9;
   var KEYS = [
     ["click · Enter", "descend"], ["Esc · Backspace", "ascend"], ["[ ]", "plane down, up"], ["arrows", "next sibling"],
     ["w", "why panel"], ["n p", "next, previous problem"], ["/", "search"], ["f", "fit"], ["u", "hide unconfirmed"],
     ["1 2 3", "lenses"], ["shift click", "select, stay"]
   ];
+  var KEYS_ORGANIZED = [["f", "home, then the core"]];
 
   function open(H, G) {
     var svg = H.svg, wrap = H.wrap, ins = H.ins, el = H.el, esc = H.esc, fx = H.fx, clamp = H.clamp, cam = H.cam, view = H.view;
@@ -35,11 +40,16 @@
     var zoomEl = document.getElementById("atlas-zoom");
     var inspectorPane = ins;
 
-    var fp = {}, kids = {}, feats = {}, groups = {}, alias = {}, ents = {}, trails = {}, probs = {};
+    var fp = {}, kids = {}, feats = {}, groups = {}, alias = {}, ents = {}, trails = {}, probs = {}, tiers = {}, periphUse = {};
+    var ORIGIN = MAP.origin || null, STORY = G.story || null, CHANGES = G.changes || null;
     MAP.footprints.forEach(function (f) {
       fp[f.id] = f;
       var k = f.parent || "";
       (kids[k] = kids[k] || []).push(f);
+    });
+    (VOC.tiers || []).forEach(function (t) { tiers[t.id] = t; });
+    G.features.forEach(function (f) {
+      (f.peripherals || []).forEach(function (p) { (periphUse[p.id] = periphUse[p.id] || []).push({ feature: f.id, scope: p.scope, prov: p.prov, via: p.via }); });
     });
     G.features.forEach(function (f) { feats[f.id] = f; (f.aliases || []).forEach(function (a) { alias[a] = f.id; }); });
     G.groups.forEach(function (g) { groups[g.id] = g; (g.aliases || []).forEach(function (a) { alias[a] = g.id; }); });
@@ -75,30 +85,74 @@
       (partsIn[f.id] = partsIn[f.id] || []).push(id);
     });
 
-    var drawFps = MAP.footprints.filter(function (f) { return f.kind !== "group"; });
+    var drawFps = MAP.footprints.filter(function (f) { return TILE_KINDS[f.kind]; });
     var featFps = drawFps.filter(function (f) { return f.kind !== "not-grouped"; });
     var contFps = MAP.footprints.filter(function (f) { return f.kind === "group" || f.kind === "not-grouped"; });
+    var blockFps = MAP.footprints.filter(function (f) { return BLOCK_KINDS[f.kind]; });
+    var blocksIn = {};
+    blockFps.forEach(function (f) { if (f.parent) blocksIn[f.parent] = 1; });
+
+    var tierOf = {};
+    MAP.footprints.forEach(function (f) {
+      var top = fp[featChain(f.id)[0]];
+      tierOf[f.id] = top && top.tier ? top.tier : null;
+    });
     var headH = {};
     MAP.footprints.forEach(function (f) {
       var all = f.h, fonly = f.h;
       (kids[f.id] || []).forEach(function (c) {
         all = Math.min(all, c.y - f.y);
-        if (c.kind !== "group") fonly = Math.min(fonly, c.y - f.y);
+        if (c.kind !== "group" && !BLOCK_KINDS[c.kind]) fonly = Math.min(fonly, c.y - f.y);
       });
       headH[f.id] = { all: all, feat: fonly };
     });
 
-    var level = 0, focus = { f: null, g: null, p: null }, tok = {};
+    var level = 0, focus = { f: null, g: null, p: null }, tokCache = {}, tokEls = [];
     var sel = null, selR = null, selNet = null, selPin = null, selLink = null, focusProb = null;
     var marks = [], trail = null, hideUnc = false, uncNote = false, keysOpen = false, lastZ = -1, lastSig = "", layoutDirty = true;
-    var zMin = 0.02, zMax = 40;
+    var zMin = 0.02, zMax = 40, stopIx = 0;
+
+    function tokensOf(tier) {
+      var key = tier || "";
+      if (tokCache[key]) return tokCache[key];
+      var lv = MAP.levels[level], pl = (lv.planes || {})[plane] || { draw: [], label: [] };
+      var src = (tier && pl.by_tier && pl.by_tier[tier]) || pl, set = {}, cls = [];
+      (src.draw || []).forEach(function (t) { set["d-" + t] = 1; cls.push("d-" + t); });
+      (src.label || []).forEach(function (t) { set["l-" + t] = 1; cls.push("l-" + t); });
+      tokCache[key] = { set: set, cls: cls };
+      return tokCache[key];
+    }
+    function tok(id) { return tokensOf(tierOf[id]).set; }
+    function tokEl(e, tier) { tokEls.push({ e: e, t: tier || null, on: [] }); return e; }
+    function applyTokens() {
+      tokCache = {};
+      tokEls.forEach(function (x) {
+        var cls = tokensOf(x.t).cls;
+        if (x.on.length) DOMTokenList.prototype.remove.apply(x.e.classList, x.on);
+        if (cls.length) DOMTokenList.prototype.add.apply(x.e.classList, cls);
+        x.on = cls;
+      });
+    }
 
     function pv(p) { return (VOC.prov || {})[p] || { name: p || "", outline: "solid", tag: null, proposed: false }; }
     function tagHTML(p) { var t = pv(p).tag; return t ? '<span class="mp-tag" title="' + esc(t) + '">' + esc(t) + "</span>" : ""; }
     function olClass(p) { return " ol-" + pv(p).outline + (pv(p).proposed ? " unc" : ""); }
     function isTP(n) { return !!tpSet[n.id] || n.sym_kind === "testpoint"; }
     function lens(id) { return MAP.lenses.filter(function (l) { return l.id === id; })[0]; }
-    function stripName(f) { return (STRIP_NAME[f.kind] || f.kind) + (f.board ? " · " + f.board : ""); }
+    function stripName(f) {
+      if (f.kind === "origin-card") return "MCU" + (ORIGIN && ORIGIN.entity ? " · " + nameOf(ORIGIN.entity) : "");
+      return (STRIP_NAME[f.kind] || f.kind) + (f.board ? " · " + f.board : "");
+    }
+    function tierName(id) { return id && tiers[id] ? tiers[id].name : id || ""; }
+    function tierTagHTML(t) {
+      if (!t || !t.id) return "";
+      var v = pv(t.prov), title = "tier " + tierName(t.id) + " · " + v.name + (t.basis ? " · " + t.basis : "");
+      return '<span class="mp-tier tk-tier-tag ol-' + esc(v.outline) + (v.proposed ? " unc-t" : "") + '" title="' + esc(title) + '">' + esc(tierName(t.id)) + (v.tag ? " ?" : "") + "</span>";
+    }
+    function periphEntry(block) {
+      var use = periphUse[block.of] || [], own = use.filter(function (u) { return u.feature === block.parent; })[0];
+      return own || use[0] || null;
+    }
     function netName(key) { var n = H.net(key); return n ? n.name : key; }
     function netKey(addr) { return String(addr).replace(/^net:/, ""); }
 
@@ -115,6 +169,8 @@
     function resolve(addr) {
       if (!addr) return null;
       var n, m, k;
+      if (addr === "map:origin" && fp[addr]) return { kind: "origin", id: addr, o: fp[addr] };
+      if (/^ref:/.test(addr)) return fp[addr] && fp[addr].of && fp[addr].of !== addr ? resolve(fp[addr].of) : null;
       if (/^map:/.test(addr)) return fp[addr] ? { kind: "strip", id: addr, o: fp[addr] } : null;
       if (/^feat:/.test(addr)) { n = feats[addr] || feats[alias[addr]]; return n ? { kind: "feature", id: n.id, o: n } : null; }
       if (/^grp:/.test(addr)) { n = groups[addr] || groups[alias[addr]]; return n ? { kind: "group", id: n.id, o: n } : null; }
@@ -143,8 +199,9 @@
     }
     function pathOf(r) {
       if (!r) return [];
-      if (r.kind === "feature" || r.kind === "strip") return featChain(r.id);
+      if (r.kind === "feature" || r.kind === "strip" || r.kind === "origin") return featChain(r.id);
       if (r.kind === "group") return featChain(r.id);
+      if (r.kind === "node" && fp[r.id]) return featChain(r.id);
       if (r.kind === "part" || r.kind === "pad") {
         var pid = r.kind === "pad" ? r.part : r.id, a = ap[pid];
         return a ? featChain(a.c).concat([pid]) : [pid];
@@ -154,9 +211,9 @@
     function nameOf(id) {
       if (feats[id]) return feats[id].name;
       if (groups[id]) return groups[id].name;
-      if (fp[id]) return stripName(fp[id]);
       var n = H.node(id);
       if (n) return n.kind === "part" ? n.ref : n.label;
+      if (fp[id]) return stripName(fp[id]);
       if (ents[id]) return ents[id].label;
       if (probs[id]) return probs[id].id;
       if (trails[id]) return trails[id].title;
@@ -181,9 +238,11 @@
     var gLinks = el("g", { "class": "mp-links" }, root);
     var gFeats = el("g", { "class": "mp-feats" }, root);
     var gGroups = el("g", { "class": "mp-groups" }, root);
+    var gChains = el("g", { "class": "mp-chains" }, root);
     var gOver = el("g", { "class": "mp-over" }, root);
     var pulse = el("circle", { "class": "at-pulse", r: 10 }, gOver);
-    var elOf = {}, lblOf = {}, partsG = {}, shown = {}, ends = {}, ports = [], linkEls = [], billboards = {}, tpEls = [];
+    var elOf = {}, lblOf = {}, partsG = {}, shown = {}, ports = [], linkEls = [], billboards = {}, tpEls = [];
+    var zoneEls = [], blockEls = [], chipEls = [], faceEls = [], originEl = null;
 
     function rollHTML(r) {
       var h = "", lp = lens("proposed"), lt = lens("test-points"), ln = lens("not-grouped");
@@ -207,21 +266,37 @@
     }
 
     function depthOf(f) { return featChain(f.id).length; }
+    function tileFlags(f, o) {
+      var t = tiers[f.tier], s = "";
+      if (f.tier) s += " tier-" + f.tier + (t && t.emph ? " emph-" + t.emph : "");
+      if (ORIGIN && ORIGIN.tile === f.id) s += " origin";
+      if (f.card) s += " card";
+      if (f.chip) s += " chip";
+      if (f.ghost) s += " gone";
+      if (o) return "feat k-" + o.kind + (f.parent ? " sub" : "") + olClass(o.prov) + " w-" + o.worst + s;
+      return (f.kind === "origin-card" ? "ocard" : "strip") + " k-" + f.kind + s;
+    }
+    function stripCount(f) { return (kids[f.id] || []).length + (partsIn[f.id] || []).length; }
     drawFps.slice().sort(function (a, b) { return depthOf(a) - depthOf(b); }).forEach(function (f) {
-      var o = feats[f.id];
-      var flags = o ? "feat k-" + o.kind + (f.parent ? " sub" : "") + olClass(o.prov) + " w-" + o.worst : "strip k-" + f.kind;
-      var g = el("g", { "class": "mp-f " + flags, "data-id": f.id }, gFeats);
-      el("rect", { "class": "mp-f-rect", x: fx(f.x), y: fx(f.y), width: fx(f.w), height: fx(f.h), rx: 9 }, g);
+      var o = feats[f.id], flags = tileFlags(f, o);
+      var g = tokEl(el("g", { "class": "mp-f " + flags, "data-id": f.id }, gFeats), tierOf[f.id]);
+      el("rect", { "class": "mp-f-rect", x: fx(f.x), y: fx(f.y), width: fx(f.w), height: fx(f.h), rx: f.chip ? Math.min(f.h / 2, 18) : 9 }, g);
+      if (ORIGIN && ORIGIN.tile === f.id) el("rect", { "class": "mp-f-origin", x: fx(f.x + 5), y: fx(f.y + 5), width: fx(Math.max(0, f.w - 10)), height: fx(Math.max(0, f.h - 10)), rx: 6 }, g);
       elOf[f.id] = g;
-      var l = document.createElement("div");
+      var l = tokEl(document.createElement("div"), tierOf[f.id]);
       l.className = "mp-fl " + flags;
       if (o) {
-        l.innerHTML = '<div class="mp-fl-head tk-feature-name">' + (o.kind !== "product" ? '<span class="mp-kick">' + esc(o.kind) + "</span>" : "") +
-          '<span class="mp-name">' + esc(o.name) + "</span>" + tagHTML(o.prov) + '<span class="mp-roll tk-feature-roll">' + rollHTML(o.roll || {}) + "</span></div>" +
+        var tierTag = f.parent ? "" : tierTagHTML(o.tier);
+        l.innerHTML = '<div class="mp-fl-head tk-feature-name">' + (o.kind !== "product" && !tierTag ? '<span class="mp-kick">' + esc(o.kind) + "</span>" : "") +
+          '<span class="mp-name">' + esc(o.name) + "</span>" + tagHTML(o.prov) + tierTag + '<span class="mp-roll tk-feature-roll">' + rollHTML(o.roll || {}) + "</span></div>" +
           '<div class="mp-fl-purpose tk-feature-purpose">' + tagHTML(o.prov) + esc(o.purpose || "") + "</div>" +
+          (f.card ? '<div class="mp-fl-meta mp-fl-card">no circuit group and no peripheral found for it</div>' : "") +
           '<div class="mp-fl-meta tk-feature-roll">' + esc(countsText(o)) + '</div><div class="mp-fl-meta tk-feature-prov"><i class="mp-pv ol-' + pv(o.prov).outline + '"></i>' + esc(provLine(o.prov, o)) + "</div>";
+      } else if (f.kind === "origin-card") {
+        l.innerHTML = '<div class="mp-fl-head"><span class="mp-kick">origin</span><span class="mp-name">' + esc(stripName(f)) + "</span></div>" +
+          (ORIGIN && ORIGIN.reason ? '<div class="mp-fl-meta mp-fl-reason">' + esc(ORIGIN.reason) + "</div>" : "");
       } else {
-        l.innerHTML = '<div class="mp-fl-head"><span class="mp-name">' + esc(stripName(f)) + "</span></div>";
+        l.innerHTML = '<div class="mp-fl-head"><span class="mp-name">' + esc(stripName(f)) + (f.chip ? " · " + stripCount(f) : "") + "</span></div>";
       }
       labels.appendChild(l);
       lblOf[f.id] = l;
@@ -249,7 +324,7 @@
       ports.push({ inner: inner, t: t, f: f, p: p, name: name, shown: name });
     }
 
-    function buildTestPoint(parent, n) {
+    function buildTestPoint(parent, n, cid) {
       var a = ap[n.id], p0 = n.sym.pins[0], key = p0 && p0.net;
       var g = el("g", { "class": "mp-tp" + olClass(n.member_prov), "data-id": n.id, transform: "translate(" + fx(a.x) + "," + fx(a.y) + ")" }, parent);
       el("circle", { "class": "mp-tp-dot", r: 2.8 }, g);
@@ -262,26 +337,27 @@
       }
       el("title", {}, g).textContent = n.ref + (n.role && n.role.text ? " — " + n.role.text : "");
       elOf[n.id] = g;
-      tpEls.push({ g: g, l: lg, net: key, x: a.x, y: a.y, w: 10 + chars * TP_LABEL_CHAR_PX });
+      tpEls.push({ g: g, l: lg, net: key, x: a.x, y: a.y, w: 10 + chars * TP_LABEL_CHAR_PX, c: cid });
     }
 
     contFps.forEach(function (f) {
       var o = groups[f.id], host;
       if (o) {
-        host = el("g", { "class": "mp-g" + olClass(o.prov) + " w-" + o.worst, "data-id": o.id }, gGroups);
+        host = el("g", { "class": "mp-g" + olClass(o.prov) + " w-" + o.worst + (o.empty ? " empty" : "") + (f.ghost ? " gone" : ""), "data-id": o.id }, gGroups);
         el("rect", { "class": "mp-g-rect", x: fx(f.x), y: fx(f.y), width: fx(f.w), height: fx(f.h), rx: 5 }, host);
         elOf[o.id] = host;
       } else {
         host = el("g", { "class": "mp-g bare", "data-id": f.id }, gGroups);
       }
+      tokEl(host, tierOf[f.id]);
       var tg = el("g", { "class": "mp-tps" }, host);
-      (partsIn[f.id] || []).forEach(function (pid) { var n = H.node(pid); if (isTP(n)) buildTestPoint(tg, n); });
+      (partsIn[f.id] || []).forEach(function (pid) { var n = H.node(pid); if (isTP(n)) buildTestPoint(tg, n, f.id); });
       partsG[f.id] = { host: host, built: false };
       if (!o) return;
       var pg = el("g", { "class": "mp-ports" }, host);
       (o.ports || []).forEach(function (p) { if (p.x != null && p.y != null) buildPort(pg, f, p); });
-      var l = document.createElement("div");
-      l.className = "mp-gl" + olClass(o.prov) + " w-" + o.worst;
+      var l = tokEl(document.createElement("div"), tierOf[f.id]);
+      l.className = "mp-gl" + olClass(o.prov) + " w-" + o.worst + (o.empty ? " empty" : "");
       l.innerHTML = '<div class="mp-gl-tab tk-group-name"><span class="mp-name">' + esc(o.name) + "</span>" + tagHTML(o.prov) +
         '<span class="mp-roll tk-group-roll">' + rollHTML(o.roll || {}) + "</span></div>" +
         '<div class="mp-gl-body"><div class="mp-gl-purpose tk-group-purpose">' + tagHTML(o.prov) + esc(o.purpose || "") + "</div>" +
@@ -313,81 +389,103 @@
       return at(best[1] < 0 ? 0.5 : (best[0] + best[1]) / 2 / N);
     }
 
+    function pathD(pts) { return "M" + pts.map(function (p) { return fx(p[0]) + "," + fx(p[1]); }).join("L"); }
     (MAP.links || []).forEach(function (l, i) {
-      var d = "M" + l.pts.map(function (p) { return fx(p[0]) + "," + fx(p[1]); }).join("L");
-      var unc = (feats[l.a] && pv(feats[l.a].prov).proposed) || (feats[l.b] && pv(feats[l.b].prov).proposed);
-      var g = el("g", { "class": "mp-link k-" + l.kind + (unc ? " unc" : ""), "data-link": i }, gLinks);
+      var d = pathD(l.pts);
+      var g = tokEl(el("g", { "class": "mp-link k-" + l.kind, "data-link": i }, gLinks), null);
+      if (l.id) elOf[l.id] = g;
       el("path", { "class": "mp-link-hit", d: d }, g);
       el("path", { "class": "mp-link-line", d: d, "stroke-width": fx(1.4 + Math.min(l.n, 6) * 0.75) }, g);
       el("title", {}, g).textContent = nameOf(l.a) + " ↔ " + nameOf(l.b) + " · " + l.n + " " + l.kind + " · " + l.nets.map(function (n) { return netName(netKey(n)); }).join(", ");
       var mid = clipMid(l);
-      var pill = el("g", { "class": "mp-link-pill k-" + l.kind, transform: "translate(" + fx(mid[0]) + "," + fx(mid[1]) + ")" }, gOver);
+      var pill = tokEl(el("g", { "class": "mp-link-pill k-" + l.kind, transform: "translate(" + fx(mid[0]) + "," + fx(mid[1]) + ")" }, gOver), null);
       var inner = el("g", {}, pill), txt = l.n + " " + l.kind, w = txt.length * 6.2 + 14;
       el("rect", { x: fx(-w / 2), y: -9, width: fx(w), height: 18, rx: 9 }, inner);
       el("text", { "text-anchor": "middle", y: 3.6 }, inner).textContent = txt;
       linkEls.push({ g: g, pill: pill, inner: inner, l: l });
     });
 
-    function containerEnds(cid) {
-      if (ends[cid]) return ends[cid];
-      var m = {};
-      (partsIn[cid] || []).forEach(function (pid) {
-        var n = H.node(pid), a = ap[pid];
-        if (isTP(n)) {
-          var p0 = n.sym.pins[0];
-          if (p0 && p0.net) (m[p0.net] = m[p0.net] || []).push({ x: a.x, y: a.y, s: "c", part: pid, k: 0, tp: true });
-          return;
+    (MAP.zones || []).forEach(function (zn) {
+      if (!(zn.w > 0 && zn.h > 0)) return;
+      var l = document.createElement("div");
+      l.className = "mp-zl" + (zn.tier ? " tier-" + zn.tier : "") + " zone-" + zn.id;
+      l.setAttribute("data-zone", zn.id);
+      l.innerHTML = '<span class="mp-zl-name">' + esc(zn.name || zn.id) + "</span>" +
+        (zn.drafted ? '<span class="mp-zl-drafted" title="' + esc(zn.drafted + " of its tiles have a tier no engineer has confirmed") + '">' + zn.drafted + " drafted</span>" : "");
+      labels.appendChild(l);
+      zoneEls.push({ z: zn, l: l });
+    });
+
+    blockFps.forEach(function (f) {
+      var ref = f.kind === "periph-ref", real = ref ? fp[f.of] : f, ent = periphEntry({ of: f.of, parent: real ? real.parent : f.parent });
+      var n = H.node(f.of), prov = ent ? ent.prov : null, name = n ? n.label : String(f.of).replace(/^periph:/, "");
+      var g = tokEl(el("g", { "class": "mp-p" + (ref ? " ref" : "") + olClass(prov) + (f.ghost ? " gone" : ""), "data-id": ref ? f.id : f.of }, gGroups), tierOf[f.id]);
+      el("rect", { "class": "mp-p-rect", x: fx(f.x), y: fx(f.y), width: fx(f.w), height: fx(f.h), rx: 3 }, g);
+      el("title", {}, g).textContent = name + (ent ? " · " + ent.scope + (ent.via ? " · " + ent.via : "") : "") + (ref ? " · stands in for the block on the origin tile" : "");
+      if (!ref) elOf[f.of] = g;
+      var l = tokEl(document.createElement("div"), tierOf[f.id]);
+      l.className = "mp-pl" + (ref ? " ref" : "") + olClass(prov);
+      l.innerHTML = '<span class="mp-pl-name">' + esc(name) + "</span>" + tagHTML(prov) + (ent ? '<span class="mp-pl-scope">' + esc(ent.scope) + "</span>" : "");
+      labels.appendChild(l);
+      if (!ref) lblOf[f.of] = l;
+      blockEls.push({ f: f, g: g, l: l, ref: ref });
+    });
+
+    var invEls = [];
+    function breakMark(parent, p, q) {
+      var g = el("g", { "class": "mp-chain-break", transform: "translate(" + fx((p[0] + q[0]) / 2) + "," + fx((p[1] + q[1]) / 2) + ")" }, parent);
+      var inner = el("g", {}, g);
+      el("rect", { x: -9, y: -9, width: 18, height: 18, rx: 4 }, inner);
+      el("path", { d: "M-4,5L1,-5M1,5L6,-5" }, inner);
+      invEls.push(inner);
+      return g;
+    }
+    (MAP.chains || []).forEach(function (ch) {
+      var v = pv(ch.prov), brk = {}, pts = ch.pts || [], chips = ch.chips || [], i;
+      (ch.breaks || []).forEach(function (b) { brk[b] = 1; });
+      var g = tokEl(el("g", { "class": "mp-chain ol-" + v.outline + (v.proposed ? " drafted" : "") + " route-" + (ch.route || "axis"), "data-chain": ch.id }, gChains), CHAIN_TIER);
+      el("title", {}, g).textContent = (ch.name || ch.id) + " · " + v.name + ((ch.breaks || []).length ? " · " + ch.breaks.length + " hop not found" : "");
+      if (pts.length === chips.length && pts.length > 1) {
+        for (i = 1; i < pts.length; i++) {
+          el("path", { "class": "mp-chain-seg" + (brk[chips[i].stage] ? " break" : ""), d: pathD([pts[i - 1], pts[i]]) }, g);
+          if (brk[chips[i].stage]) breakMark(g, pts[i - 1], pts[i]).appendChild(el("title", {})).textContent = "no hop found into " + chips[i].label;
         }
-        n.sym.pins.forEach(function (p, k) {
-          if (p.net) (m[p.net] = m[p.net] || []).push({ x: a.x + p.x, y: a.y + p.y, s: p.s, part: pid, k: k });
-        });
+      } else if (pts.length > 1) el("path", { "class": "mp-chain-seg", d: pathD(pts) }, g);
+      chips.forEach(function (c) {
+        var ok = !!resolve(c.at);
+        var cg = el("g", { "class": "mp-chip-b" + (c["in"] ? "" : " ext") + (brk[c.stage] ? " after-break" : "") + (ok ? "" : " loose"), "data-chip": c.at }, g);
+        el("rect", { x: fx(c.x), y: fx(c.y), width: fx(c.w), height: fx(c.h), rx: fx(Math.min(c.h / 2, 12)) }, cg);
+        el("title", {}, cg).textContent = c.label + " · " + nameOf(c.at) + (c.hop ? " · " + c.hop.kind + ": " + c.hop.basis : brk[c.stage] ? " · no hop found into this stage" : "");
+        var l = tokEl(document.createElement("div"), CHAIN_TIER);
+        l.className = "mp-cl" + (c["in"] ? "" : " ext") + " ol-" + v.outline;
+        l.textContent = c.label;
+        labels.appendChild(l);
+        chipEls.push({ c: c, l: l, g: cg });
       });
-      ends[cid] = m;
-      return m;
-    }
-    function wired(key, e) {
-      var net = H.net(key) || {};
-      return e.length >= 2 && e.length <= HUB_NET_PINS && !net.rail && !net.ground;
-    }
-    function crossings(boxes, x0, y0, x1, y1) {
-      var lx = Math.min(x0, x1), hx = Math.max(x0, x1), ly = Math.min(y0, y1), hy = Math.max(y0, y1), n = 0;
-      boxes.forEach(function (b) { if (lx < b.x1 && hx > b.x0 && ly < b.y1 && hy > b.y0) n++; });
-      return n;
-    }
-    function buildWires(cid, wg) {
-      var m = containerEnds(cid), boxes = [];
-      (partsIn[cid] || []).forEach(function (pid) {
-        var n = H.node(pid), a = ap[pid];
-        if (isTP(n)) return;
-        boxes.push({ x0: a.x - n.sym.w / 2, x1: a.x + n.sym.w / 2, y0: a.y - n.sym.h / 2, y1: a.y + n.sym.h / 2 });
-      });
-      Object.keys(m).forEach(function (key) {
-        var e = m[key];
-        if (!wired(key, e)) return;
-        var inT = [0], out = {}, d = "", i, j;
-        for (i = 1; i < e.length; i++) out[i] = 1;
-        while (inT.length < e.length) {
-          var bi = -1, bj = -1, bd = Infinity;
-          for (i = 0; i < inT.length; i++) {
-            for (j in out) {
-              var dd = Math.abs(e[inT[i]].x - e[j].x) + Math.abs(e[inT[i]].y - e[j].y);
-              if (dd < bd) { bd = dd; bi = inT[i]; bj = +j; }
-            }
-          }
-          var a = e[bj], b = e[bi];
-          var hv = crossings(boxes, a.x, a.y, b.x, a.y) + crossings(boxes, b.x, a.y, b.x, b.y);
-          var vh = crossings(boxes, a.x, a.y, a.x, b.y) + crossings(boxes, a.x, b.y, b.x, b.y);
-          var hFirst = hv === vh ? a.s === "l" || a.s === "r" : hv < vh;
-          d += "M" + fx(a.x) + "," + fx(a.y) + (hFirst ? "H" + fx(b.x) + "V" + fx(b.y) : "V" + fx(b.y) + "H" + fx(b.x));
-          delete out[bj];
-          inT.push(bj);
-        }
-        el("path", { "class": "mp-w" + ((H.net(key) || {}).fw ? " fw" : ""), d: d, "data-net": key }, wg);
-      });
+    });
+
+    var FACE_PATH = { w: "M-7,0L0,-5L0,5Z", e: "M7,0L0,-5L0,5Z", n: "M0,-7L-5,0L5,0Z", s: "M0,7L-5,0L5,0Z" };
+    var FACE_TEXT = { w: { x: 6, y: 3.5, a: "start" }, e: { x: -6, y: 3.5, a: "end" }, n: { x: 0, y: 14, a: "middle" }, s: { x: 0, y: -8, a: "middle" } };
+    if (ORIGIN) (ORIGIN.faces || []).forEach(function (fc) {
+      var n = H.node(fc.periph), name = n ? n.label : String(fc.periph).replace(/^periph:/, ""), side = FACE_PATH[fc.side] ? fc.side : "e";
+      var g = tokEl(el("g", { "class": "mp-face side-" + side, "data-face": fc.block || fc.periph, transform: "translate(" + fx(fc.x) + "," + fx(fc.y) + ")" }, gOver), tierOf[ORIGIN.tile]);
+      var inner = el("g", {}, g), at = FACE_TEXT[side];
+      el("path", { "class": "mp-face-mark", d: FACE_PATH[side] }, inner);
+      el("text", { "class": "mp-face-lbl", x: at.x, y: at.y, "text-anchor": at.a }, inner).textContent = name;
+      el("title", {}, g).textContent = name + (fc.to ? " → " + nameOf(fc.to) : "");
+      faceEls.push({ fc: fc, g: g, inner: inner });
+    });
+    if (ORIGIN && ORIGIN.x != null && ORIGIN.y != null) {
+      var og = el("g", { "class": "mp-origin-mark", transform: "translate(" + fx(ORIGIN.x) + "," + fx(ORIGIN.y) + ")" }, gOver);
+      var oin = el("g", {}, og);
+      el("path", { d: "M-11,0H11M0,-11V11" }, oin);
+      el("circle", { r: 4.5 }, oin);
+      el("title", {}, og).textContent = "origin · rung " + ORIGIN.rung + (ORIGIN.reason ? ": " + ORIGIN.reason : "");
+      originEl = { g: og, inner: oin };
     }
 
     function decoratePart(n, g, cid) {
-      var s = n.sym, m = containerEnds(cid), own = groups[cid];
+      var s = n.sym, own = groups[cid];
       if (pv(n.member_prov).proposed) {
         g.classList.add("unc");
         if (!own || !pv(own.prov).proposed) {
@@ -413,11 +511,7 @@
         t.textContent = word;
       }
       if (n.role && n.role.text) el("title", {}, g).textContent = n.ref + " — " + n.role.text;
-      g.querySelectorAll(".at-nl").forEach(function (t2) {
-        var key = t2.getAttribute("data-net"), k = +t2.getAttribute("data-pin"), e = m[key] || [];
-        var first = e.filter(function (x) { return !x.tp; })[0];
-        if (!wired(key, e) || (first && first.part === n.id && first.k === k)) t2.classList.add("nl-key");
-      });
+      g.querySelectorAll(".at-nl").forEach(function (t2) { t2.classList.add("nl-key"); });
       if (n.bb) billboards[n.id] = n;
     }
 
@@ -425,10 +519,7 @@
       var c = partsG[cid];
       if (!c || c.built) return;
       c.built = true;
-      c.w = el("g", { "class": "mp-wires" }, c.host);
       c.p = el("g", { "class": "mp-parts" }, c.host);
-      c.host.insertBefore(c.w, c.host.querySelector(".mp-tps"));
-      buildWires(cid, c.w);
       (partsIn[cid] || []).forEach(function (pid) {
         var n = H.node(pid);
         if (isTP(n)) return;
@@ -496,11 +587,9 @@
     }
 
     function syncClasses() {
-      var lv = MAP.levels[level], pl = (lv.planes || {})[plane] || { draw: [], label: [] };
-      tok = {};
-      pl.draw.forEach(function (t) { tok["d-" + t] = 1; });
-      pl.label.forEach(function (t) { tok["l-" + t] = 1; });
-      var c = ["atlas-map-wrap", "mp-on", "pl-" + plane, "lv-" + level].concat(Object.keys(tok));
+      var lv = MAP.levels[level];
+      applyTokens();
+      var c = ["atlas-map-wrap", "mp-on", "pl-" + plane, "lv-" + level];
       MAP.lenses.forEach(function (l) { if (lensOn[l.id]) c.push("lens-" + l.id); });
       if (hideUnc) c.push("hide-unc");
       if (sel || selNet || selLink != null) c.push("mp-sel");
@@ -526,26 +615,41 @@
       });
     })();
 
+    function placeBox(l, r, z) {
+      l.style.left = fx(r.x * z) + "px"; l.style.top = fx(r.y * z) + "px";
+      l.style.width = fx(r.w * z) + "px"; l.style.height = fx(r.h * z) + "px";
+    }
     function layoutLabels() {
-      var z = cam.z, groupsDrawn = tok["d-group-block"] || tok["d-group-outline"], portsDrawn = tok["d-group-port"];
+      var z = cam.z;
       drawFps.forEach(function (f) {
+        var t = tok(f.id), groupsDrawn = t["d-group-block"] || t["d-group-outline"];
         var l = lblOf[f.id], w = f.w * z, hh = (groupsDrawn ? headH[f.id].all : headH[f.id].feat) * z;
+        var fo = feats[f.id], tab = !!fo && w >= 60 && !!t["l-feature-name"] && hh < (groupsDrawn || blocksIn[f.id] && t["d-periph-block"] ? TAB_UNDER_CHILDREN_PX : 16);
+
+        l.classList.toggle("tab", tab);
+        if (tab) {
+          l.style.left = fx(f.x * z + 8) + "px"; l.style.top = fx(f.y * z - TAB_HALF_PX) + "px";
+          l.style.width = ""; l.style.maxWidth = fx(w - 16) + "px"; l.style.height = "";
+          l.classList.remove("xs", "sm");
+          l.classList.add("one");
+          l.classList.toggle("tight", HEAD_NAME_CHAR_PX * fo.name.length + (pv(fo.prov).tag ? TAB_TAG_PX : 0) + (fo.tier && !f.parent && t["l-tier-tag"] ? TAB_TAG_PX : 0) + 24 > w - 16);
+          return;
+        }
         l.style.left = fx(f.x * z) + "px"; l.style.top = fx(f.y * z) + "px";
-        l.style.width = fx(w) + "px"; l.style.height = fx(hh) + "px";
+        l.style.width = fx(w) + "px"; l.style.height = fx(hh) + "px"; l.style.maxWidth = "";
         l.classList.toggle("xs", w < 60 || hh < 16);
         l.classList.toggle("sm", w < 150 || hh < 30);
         var oneLine = hh < (groupsDrawn ? ONE_LINE_UNDER_TABS_PX : ONE_LINE_PX);
         l.classList.toggle("one", oneLine);
-        var fo = feats[f.id];
         l.classList.toggle("tight", !!fo && oneLine && !!pv(fo.prov).tag && HEAD_NAME_CHAR_PX * fo.name.length + TAB_TAG_PX + (fo.kind !== "product" ? TAB_KICK_PX : 0) > w - 22);
         var pur = l.querySelector(".mp-fl-purpose");
-        if (pur && tok["l-feature-name"] && w >= 60 && hh >= 16) {
-          var chips = tok["l-feature-roll"] && !oneLine ? headChips(feats[f.id]) : 0;
+        if (pur && t["l-feature-name"] && w >= 60 && hh >= 16) {
+          var chips = t["l-feature-roll"] && !oneLine ? headChips(feats[f.id]) : 0;
           var headPx = chips && HEAD_NAME_CHAR_PX * feats[f.id].name.length + HEAD_CHIP_PX * (chips + (pv(feats[f.id].prov).tag ? 1 : 0)) > w - 22 ? HEAD_LINE_PX * 2 : HEAD_LINE_PX;
           var avail = hh - 16 - headPx, metas = l.querySelectorAll(".mp-fl-meta"), wide = w >= 150;
-          var wantPur = wide && tok["l-feature-purpose"] && avail >= 21, i;
+          var wantPur = wide && t["l-feature-purpose"] && avail >= 21, i;
           for (i = 0; i < metas.length; i++) {
-            var on = wide && tok[i ? "l-feature-prov" : "l-feature-roll"] && avail >= (wantPur ? 21 : 0) + 19 * (i + 1);
+            var on = wide && (metas[i].classList.contains("mp-fl-card") || t[metas[i].classList.contains("tk-feature-prov") ? "l-feature-prov" : "l-feature-roll"]) && avail >= (wantPur ? 21 : 0) + 19 * (i + 1);
             metas[i].classList.toggle("nofit", !on);
             if (on) avail -= 19;
           }
@@ -557,41 +661,60 @@
       contFps.forEach(function (f) {
         var l = lblOf[f.id], o = groups[f.id];
         if (!l || !o) return;
+        var t = tok(f.id), portsDrawn = t["d-group-port"];
         var w = f.w * z, bodyH = f.h;
         if (portsDrawn) (o.ports || []).forEach(function (p) { if (p.y != null && p.y > 8) bodyH = Math.min(bodyH, p.y); });
         var hpx = bodyH * z - (portsDrawn && bodyH < f.h ? 20 : 12);
         l.style.left = fx(f.x * z) + "px"; l.style.top = fx(f.y * z) + "px"; l.style.width = fx(w) + "px";
         l.classList.toggle("xs", w < 50);
-        var softChips = tok["l-group-roll"] ? headChips(o) - (o.roll && o.roll.mis ? 1 : 0) - (o.roll && o.roll.unv ? 1 : 0) : 0;
+        var softChips = t["l-group-roll"] ? headChips(o) - (o.roll && o.roll.mis ? 1 : 0) - (o.roll && o.roll.unv ? 1 : 0) : 0;
         l.classList.toggle("tight", TAB_NAME_CHAR_PX * o.name.length + (pv(o.prov).tag ? TAB_TAG_PX : 0) + TAB_CHIP_PX * softChips + TAB_PAD_PX > w);
         var body = l.querySelector(".mp-gl-body");
         body.style.height = fx(Math.max(0, hpx)) + "px";
-        var lines = Math.floor((hpx - 14 - (tok["l-group-roll"] ? 18 : 0)) / 16);
+        var lines = Math.floor((hpx - 14 - (t["l-group-roll"] ? 18 : 0)) / 16);
         var pur = l.querySelector(".mp-gl-purpose");
         pur.style.webkitLineClamp = Math.max(1, lines);
         pur.classList.toggle("nofit", lines < 1 || w < GROUP_PURPOSE_MIN_PX);
         l.querySelector(".mp-gl-meta").classList.toggle("nofit", hpx < 30 || w < 110);
       });
+      blockEls.forEach(function (b) {
+        placeBox(b.l, b.f, z);
+        b.l.classList.toggle("xs", b.f.w * z < BLOCK_LABEL_MIN_PX || b.f.h * z < 14);
+        b.l.classList.toggle("sm", b.f.h * z < 34);
+      });
+      chipEls.forEach(function (c) {
+        placeBox(c.l, c.c, z);
+        c.l.classList.toggle("xs", c.c.w * z < CHIP_LABEL_MIN_PX || c.c.h * z < 11);
+      });
+      zoneEls.forEach(function (zl) {
+        zl.l.style.left = fx(zl.z.x * z) + "px"; zl.l.style.top = fx(zl.z.y * z) + "px";
+        zl.l.style.maxWidth = fx(Math.max(zl.z.w * z, ZONE_HEAD_MIN_PX)) + "px";
+        zl.l.classList.toggle("lift", (zl.z.tiles || []).some(function (id) { return lblOf[id] && lblOf[id].classList.contains("tab") && fp[id] && Math.abs(fp[id].y - zl.z.y) < 1; }));
+      });
+
       var inv = "scale(" + (1 / z).toFixed(5) + ")";
-      if (portsDrawn) {
-        ports.forEach(function (p) {
-          p.inner.setAttribute("transform", inv);
-          var room = Math.floor((p.f.w * z * 0.46 - 12) / PORT_CHAR_PX);
-          if (p.gap != null) room = Math.min(room, Math.floor((p.gap * z - 6) / PORT_CHAR_PX));
-          var txt = room >= p.name.length ? p.name : room >= 3 ? p.name.slice(0, room - 1) + "…" : "";
-          if (txt !== p.shown) { p.shown = txt; p.t.textContent = txt; }
-        });
-      }
+      faceEls.forEach(function (fe) { fe.inner.setAttribute("transform", inv); });
+      if (originEl) originEl.inner.setAttribute("transform", inv);
+      invEls.forEach(function (e) { e.setAttribute("transform", inv); });
+      ports.forEach(function (p) {
+        if (!tok(p.f.id)["d-group-port"]) return;
+        p.inner.setAttribute("transform", inv);
+        var room = Math.floor((p.f.w * z * 0.46 - 12) / PORT_CHAR_PX);
+        if (p.gap != null) room = Math.min(room, Math.floor((p.gap * z - 6) / PORT_CHAR_PX));
+        var txt = room >= p.name.length ? p.name : room >= 3 ? p.name.slice(0, room - 1) + "…" : "";
+        if (txt !== p.shown) { p.shown = txt; p.t.textContent = txt; }
+      });
       linkEls.forEach(function (le) { le.inner.setAttribute("transform", inv); });
-      if (lensOn["test-points"] && tok["d-test-point-dot"]) {
+      if (lensOn["test-points"]) {
         var placed = [];
-        if (portsDrawn && tok["l-port-net"] && !tok["d-part-symbol"]) {
-          ports.forEach(function (p) {
-            var pw = p.shown.length * PORT_CHAR_PX + 12, px = (p.f.x + p.p.x) * z, py = (p.f.y + p.p.y) * z;
-            placed.push({ x: p.p.side === "r" ? px - pw : p.p.side === "l" ? px : px - pw / 2, y: py - TP_LABEL_H_PX / 2, w: pw, h: TP_LABEL_H_PX });
-          });
-        }
+        ports.forEach(function (p) {
+          var t = tok(p.f.id);
+          if (!t["d-group-port"] || !t["l-port-net"] || t["d-part-symbol"]) return;
+          var pw = p.shown.length * PORT_CHAR_PX + 12, px = (p.f.x + p.p.x) * z, py = (p.f.y + p.p.y) * z;
+          placed.push({ x: p.p.side === "r" ? px - pw : p.p.side === "l" ? px : px - pw / 2, y: py - TP_LABEL_H_PX / 2, w: pw, h: TP_LABEL_H_PX });
+        });
         tpEls.forEach(function (t) {
+          if (!tok(t.c)["d-test-point-dot"]) return;
           var r = { x: t.x * z + 4, y: t.y * z - TP_LABEL_H_PX / 2, w: t.w, h: TP_LABEL_H_PX };
           var free = !(hideUnc && t.g.classList.contains("unc")) && !placed.some(function (q) { return hits(r, q); });
           t.l.style.display = free ? "" : "none";
@@ -610,14 +733,13 @@
     }
 
     function cull() {
-      var want = !!tok["d-part-symbol"], vr = viewRect();
+      var vr = viewRect();
       contFps.forEach(function (f) {
-        var c = partsG[f.id], vis = want && hits(f, vr);
+        var c = partsG[f.id], vis = !!tok(f.id)["d-part-symbol"] && hits(f, vr);
         if (vis) ensureParts(f.id);
         if (c.built && shown[f.id] !== vis) {
           shown[f.id] = vis;
           c.p.style.display = vis ? "" : "none";
-          c.w.style.display = vis ? "" : "none";
         }
       });
     }
@@ -633,14 +755,30 @@
       drawCrumbs();
     }
 
+    function fitZoom(r) {
+      var z = Math.min((view.w - FIT_PAD_X * 2) / r.w, (view.h - FIT_PAD_TOP - FIT_PAD_BOTTOM) / r.h);
+      return z > 0 ? z : 0.3;
+    }
+    function fitRect(r, now) {
+      var z = fitZoom(r), cx = r.x + r.w / 2, cy = r.y + r.h / 2 + (FIT_PAD_BOTTOM - FIT_PAD_TOP) / 2 / z;
+      if (now) { cam.x = cx; cam.y = cy; cam.z = z; render(); }
+      else H.animateCam(cx, cy, z, 380);
+    }
+    function stops() {
+      return [MAP.home, MAP.core].filter(function (r) { return r && r.w > 0 && r.h > 0; });
+    }
     function fit(now) {
-      var z = Math.min((view.w - FIT_PAD_X * 2) / MAP.w, (view.h - FIT_PAD_TOP - FIT_PAD_BOTTOM) / MAP.h);
-      if (!(z > 0)) z = 0.3;
-      zMin = z * 0.6;
+      var whole = { x: 0, y: 0, w: MAP.w, h: MAP.h };
+      zMin = fitZoom(whole) * 0.6;
       H.zoomRange(zMin, zMax);
-      var cy = MAP.h / 2 + (FIT_PAD_BOTTOM - FIT_PAD_TOP) / 2 / z;
-      if (now) { cam.x = MAP.w / 2; cam.y = cy; cam.z = z; render(); }
-      else H.animateCam(MAP.w / 2, cy, z, 380);
+      stopIx = 0;
+      fitRect(stops()[0] || whole, now);
+    }
+    function cycle() {
+      var s = stops();
+      if (s.length < 2) { fit(); return; }
+      stopIx = (stopIx + 1) % s.length;
+      fitRect(s[stopIx]);
     }
     function flyRect(r, fill) {
       var z = clamp(Math.min(fill / Math.max(r.w / view.w, r.h / view.h), (view.h - FIT_PAD_TOP * 2) / r.h), zMin, zMax);
@@ -649,8 +787,9 @@
     function flyTo(id) {
       var r = resolve(id);
       if (!r) return;
-      if (r.kind === "feature" || r.kind === "strip") flyRect(fp[r.id], r.o.kind === "not-grouped" ? flyFill("group") : flyFill("feature"));
+      if (r.kind === "feature" || r.kind === "strip" || r.kind === "origin") flyRect(fp[r.id], r.o.kind === "not-grouped" ? flyFill("group") : flyFill("feature"));
       else if (r.kind === "group") flyRect(fp[r.id], flyFill("group"));
+      else if (r.kind === "node" && fp[r.id]) flyRect(fp[fp[r.id].parent] || fp[r.id], flyFill("feature"));
       else if (r.kind === "part" || r.kind === "pad") {
         var pid = r.kind === "pad" ? r.part : r.id, a = ap[pid], n = r.o;
         if (!a) return;
@@ -687,6 +826,7 @@
         (r.o.features || []).forEach(function (f) { add(f.id); });
         if (r.o.net && H.net(r.o.net)) (H.net(r.o.net).groups || []).forEach(add);
         G.features.forEach(function (f) { if ((f.externals || []).some(function (x) { return x.id === r.id; })) add(f.id); });
+        (periphUse[r.id] || []).forEach(function (u) { add(u.feature); });
       } else if (r.kind === "entity") (r.o.features || []).forEach(add);
       else if (r.kind === "net") (r.o.groups || []).forEach(add);
       return Object.keys(out);
@@ -810,7 +950,7 @@
         flyTo(r.id);
         return true;
       }
-      if (r.kind === "feature" || r.kind === "strip") {
+      if (r.kind === "feature" || r.kind === "strip" || r.kind === "origin" || (r.kind === "node" && fp[r.id])) {
         if (opts.link && opts.plane) setPlane(opts.plane);
         select(r.id);
         flyTo(r.id);
@@ -846,6 +986,12 @@
       }
       var lk = t.closest(".mp-link");
       if (lk) { selectLink(+lk.getAttribute("data-link")); return; }
+      var direct = t.closest("[data-face], [data-chip], .mp-p.ref");
+      if (direct) {
+        var to = direct.getAttribute("data-face") || direct.getAttribute("data-chip") || (resolve(direct.getAttribute("data-id")) || {}).id;
+        if (to && resolve(to)) go(to);
+        return;
+      }
       var n = t.closest("[data-id]");
       if (!n) { select(null); return; }
       if (ev.shiftKey) select(n.getAttribute("data-id"));
@@ -879,7 +1025,7 @@
       if (r.kind === "part") { select(id); flyTo(id); return; }
       if (r.kind === "group" || (r.kind === "strip" && r.o.kind === "not-grouped")) {
         if (level >= levelIx.group && focus.g === id) {
-          if (!tok["d-part-symbol"]) { planeStep(-1); return; }
+          if (!tok(id)["d-part-symbol"]) { planeStep(-1); return; }
           var o = groups[id], first = (o && o.anchors && o.anchors[0]) || nearest(partsIn[id] || [], cam.x, cam.y);
           if (first) { select(first); flyTo(first); }
           return;
@@ -986,6 +1132,7 @@
       else if (k === "ArrowDown") sibling(0, 1);
       else if (k === "w") inspectorPane.classList.toggle("closed");
       else if (k === "u") setHideUnc();
+      else if (k === "f") cycle();
       else if (k === "?") { keysOpen = !keysOpen; drawLegend(); }
       else if (/^[1-9]$/.test(k) && MAP.lenses[+k - 1]) setLens(MAP.lenses[+k - 1].id);
       else if (k === "t") return true;
@@ -1072,7 +1219,7 @@
         return '<button type="button" class="' + cls + '" data-plane="' + esc(p.id) + '" aria-pressed="' + (p.id === plane ? "true" : "false") + '"' + (p.drawn ? "" : ' aria-disabled="true"') +
           ' title="' + esc(p.name + " · " + (p.key || "") + " · " + stateText(p)) + '"><span class="mp-slab-edge"></span><span class="mp-slab-name">' + esc(p.name) + "</span>" +
           (by[p.id] ? '<span class="mp-slab-cut">' + by[p.id].length + "</span>" : "") +
-          (p.drawn ? '<span class="mp-slab-key">' + esc(p.key || "") + "</span>" : "") + '<span class="mp-slab-state">' + esc(stateText(p)) + "</span></button>";
+          (p.drawn ? '<span class="mp-slab-key">' + esc(p.key || "") + "</span>" : "") + '<span class="mp-slab-state">' + esc(stateText(p)) + "</span>" + (p.id === "feat" && STORY ? '<span class="mp-slab-story">' + esc(storyLine()) + "</span>" : "") + "</button>";
       }).join("") + '</div><div class="mp-elev-foot"><kbd>[</kbd> <kbd>]</kbd> step a plane</div>' + legendHTML();
     }
 
@@ -1193,11 +1340,89 @@
     function purposeHTML(o) {
       return o.purpose ? '<div class="mp-purpose">' + tagHTML(o.prov) + esc(o.purpose) + "</div>" : "";
     }
+    function tierHTML(o) {
+      var t = o.tier;
+      if (!t || !t.id) return VOC.tiers && !o.parent ? '<div class="at-sec mp-tier-sec"><h4>Tier</h4><div class="muted">no tier yet</div></div>' : "";
+      var also = (t.also || []).map(function (a) { return tierName(a.id || a.tier || a); }).filter(Boolean);
+      return '<div class="at-sec mp-tier-sec"><h4>Tier' + (o.parent ? " · from " + esc(nameOf(o.parent)) : "") + '</h4><div class="mp-row">' + tierTagHTML(t) +
+        '<span class="mp-tier-test">' + esc(tiers[t.id] ? tiers[t.id].test : "") + "</span></div>" +
+        (t.basis ? '<div class="mp-basis">' + esc(t.basis) + "</div>" : "") +
+        (also.length ? '<div class="mp-count-line">also passes: ' + esc(also.join(", ")) + "</div>" : "") +
+        (t.cite ? H.citeHTML(t.cite) : "") + "</div>";
+    }
+    function stageHTML(o) {
+      if (!(o.stage || []).length) return "";
+      var byId = {};
+      (MAP.chains || []).forEach(function (c) { byId[c.id] = c; });
+      return '<div class="at-sec"><h4>Chain stage</h4>' + o.stage.map(function (s) {
+        var ch = byId[s.chain];
+        return '<div class="mp-row"><span class="mp-stage-chip">' + esc(s.label) + "</span>" + '<span class="mp-member-role">stage ' + (s.index + 1) + " of " + esc(ch ? ch.name || ch.id : s.chain) + "</span>" + (ch ? tagHTML(ch.prov) : "") + "</div>";
+      }).join("") + "</div>";
+    }
+    function periphHTML(o) {
+      if (!(o.peripherals || []).length) return "";
+      return '<div class="at-sec"><h4>Inside the MCU · ' + o.peripherals.length + '</h4><div class="mp-members">' + o.peripherals.map(function (p) {
+        return '<div class="mp-member">' + goBtn(p.id, null, p.prov) + '<span class="badge badge-neutral">' + esc(p.scope) + '</span><span class="mp-member-role">' + esc(p.via || "") + "</span></div>";
+      }).join("") + "</div></div>";
+    }
+    function enablesHTML(o) {
+      if (!(o.enables || []).length) return "";
+      return '<div class="at-sec"><h4>Enables</h4><div class="mp-members">' + o.enables.map(function (e) {
+        return '<div class="mp-member mp-enable">' + goBtn(e.net, netName(netKey(e.net))) + '<span class="badge badge-neutral">' + esc(e.scope) + "</span>" +
+          (e.to ? goBtn(e.to, null, e.prov) : tagHTML(e.prov)) + '<span class="mp-member-role">' + esc(e.basis || "") + "</span></div>";
+      }).join("") + "</div></div>";
+    }
+    function copyRow(cmd) {
+      return '<div class="mp-confirm-row"><code>' + esc(cmd) + '</code><button type="button" class="btn" data-copy="' + esc(cmd) + '">Copy</button></div>';
+    }
+    function storyHTML() {
+      if (!STORY) return VOC.tiers ? '<div class="at-sec mp-story"><h4>Product story</h4><div class="muted">no product story yet: the map is not organized by purpose</div></div>' : "";
+      var st = (VOC.item_status || {})[STORY.status] || STORY.status, q = STORY.questions || {}, h = '<div class="at-sec mp-story"><h4>Product story</h4>';
+      h += '<div class="mp-row"><span class="badge badge-neutral"><i class="mp-pv ol-' + pv(STORY.prov).outline + '"></i>' + esc(st) + "</span>" + tagHTML(STORY.prov) +
+        (q.open ? '<span class="badge badge-warning">' + q.open + (q.open === 1 ? " question open" : " questions open") + "</span>" : "") + "</div>";
+      if (STORY.organized === false) h += '<div class="mp-warn">Not organized by purpose yet' + (STORY.reason ? ": " + esc(STORY.reason) : "") + "</div>";
+      if (q.open && q.cmd) h += '<div class="mp-confirm-h">answer them in a terminal — the map writes nothing</div>' + copyRow(q.cmd);
+      if (STORY.confirm_cmd) h += '<div class="mp-confirm-h">confirm the story</div>' + copyRow(STORY.confirm_cmd);
+      return h + "</div>";
+    }
+    function tierFeatureHTML(f) {
+      return '<button type="button" class="mp-ov-feat k-' + esc(f.kind) + olClass(f.prov) + '" data-go="' + esc(f.id) + '"><span class="mp-ov-name">' + esc(f.name) + tagHTML(f.prov) +
+        '<span class="mp-roll">' + rollHTML({ mis: (f.roll || {}).mis, unv: (f.roll || {}).unv }) + "</span>" + (f.tier ? tierTagHTML(f.tier) : f.kind !== "product" ? '<span class="mp-kick">' + esc(f.kind) + "</span>" : "") + "</span>" +
+        '<span class="mp-ov-purpose">' + esc(f.purpose || "") + "</span></button>";
+    }
+    function panelHTML() {
+      var h = "";
+      MAP.panel.forEach(function (s) {
+        if (s.kind === "purpose") {
+          h += '<div class="at-sec mp-ov-purpose-sec"><h4>' + esc(s.title || "") + '</h4><div class="mp-purpose">' + tagHTML(s.prov) + esc(s.text || "") + "</div></div>" + storyHTML();
+          return;
+        }
+        var ids = (s.ids || []).filter(function (id) { return resolve(id); });
+        if (!ids.length) return;
+        if (s.kind === "drawer") {
+          h += '<div class="at-sec"><h4>' + esc(s.title || "") + '</h4><div class="mp-row">' + ids.map(function (id) { return goBtn(id, stripName(fp[id]) + " · " + stripCount(fp[id])); }).join("") + "</div></div>";
+          return;
+        }
+        h += '<div class="at-sec mp-ov-tier tier-' + esc(s.tier || "none") + '"><h4>' + esc(s.title || tierName(s.tier)) + '</h4><div class="mp-ov-feats">' +
+          ids.map(function (id) { var r = resolve(id); return r.kind === "feature" ? tierFeatureHTML(r.o) : goBtn(id); }).join("") + "</div></div>";
+      });
+      if (!MAP.panel.some(function (s) { return s.kind === "purpose"; })) h = storyHTML() + h;
+      return h;
+    }
+    function originPanel(r) {
+      var h = '<div class="at-kicker">Origin</div><div class="at-title">' + esc(stripName(r.o)) + "</div>";
+      if (ORIGIN) {
+        h += '<div class="mp-purpose">' + esc(ORIGIN.reason || "") + "</div>";
+        h += '<div class="at-kv"><span class="k">rung</span><span class="mono">' + esc(ORIGIN.rung) + "</span>" + (ORIGIN.entity ? '<span class="k">MCU</span><span>' + goBtn(ORIGIN.entity) + "</span>" : "") + "</div>";
+      }
+      return h + actionsHTML(r);
+    }
 
     function featurePanel(r) {
       var o = r.o, h = '<div class="at-kicker">Feature · ' + esc(o.kind) + '</div><div class="at-title">' + esc(o.name) + tagHTML(o.prov) + "</div>" + badgesHTML(o) + purposeHTML(o) + confirmHTML(o);
-      h += '<div class="mp-count-line">' + esc(countsText(o)) + "</div>";
-      h += whyHTML(o.id);
+      h += '<div class="mp-count-line">' + esc(countsText(o)) + (o.unused ? ' · <span class="badge badge-neutral" title="no devicetree use reaches it in this build">unused by this build</span>' : "") + "</div>";
+      if (fp[o.id] && fp[o.id].card) h += '<div class="mp-warn">No circuit group and no MCU peripheral was found for this feature: the question round asks which part or peripheral carries it.</div>';
+      h += tierHTML(o) + stageHTML(o) + whyHTML(o.id) + periphHTML(o);
       var lk = (MAP.links || []).map(function (l, i) { return { l: l, i: i }; }).filter(function (x) { return x.l.a === o.id || x.l.b === o.id; });
       if (lk.length) {
         h += '<div class="at-sec"><h4>Links to other features</h4>';
@@ -1214,7 +1439,9 @@
         h += '<div class="at-sec"><h4>Requirements</h4>';
         o.requirements.forEach(function (q) {
           var e = ents[q.id] || {};
-          h += '<div class="mp-req">' + goBtn(q.id, null, q.prov) + " " + esc(e.text || "") + (q.cite ? H.citeHTML(q.cite) : "") + "</div>";
+          h += '<div class="mp-req' + (q.historic ? " historic" : "") + '">' + goBtn(q.id, null, q.prov) +
+            (q.historic ? '<span class="badge badge-neutral" title="drafted from a section the engineer declared history">history</span>' : "") +
+            ' <span class="mp-req-text">' + esc(e.text || "") + "</span>" + (q.cite ? H.citeHTML(q.cite) : "") + "</div>";
         });
         h += "</div>";
       }
@@ -1233,7 +1460,8 @@
 
     function groupPanel(r) {
       var o = r.o, h = '<div class="at-kicker">' + esc(((VOC.entity_kinds || {}).group || {}).name || "") + " · board " + esc(o.board) + '</div><div class="at-title">' + esc(o.name) + tagHTML(o.prov) + "</div>" + badgesHTML(o) + purposeHTML(o) + confirmHTML(o);
-      h += whyHTML(o.id);
+      if (o.empty) h += '<div class="mp-warn">Every part of this group has left the board: <code>--drop</code> removes it; it cannot be confirmed.</div>';
+      h += stageHTML(o) + whyHTML(o.id) + enablesHTML(o);
       if ((o.serves || []).length) h += '<div class="at-sec"><h4>Also serves</h4><div class="mp-row">' + o.serves.map(function (s) { return goBtn(s.feature || s.id || s, null, s.prov); }).join("") + "</div></div>";
       h += '<div class="at-sec"><h4>Parts · ' + (o.members || []).length + '</h4><div class="mp-members">';
       (o.members || []).forEach(function (m) {
@@ -1265,6 +1493,12 @@
 
     function nodePanel(r, focus) {
       var n = r.o, h = H.nodeHead(n);
+      if (periphUse[n.id]) {
+        h += '<div class="at-sec mp-serves"><h4>Features it serves · ' + periphUse[n.id].length + '</h4><div class="mp-members">' + periphUse[n.id].map(function (u) {
+
+          return '<div class="mp-member">' + goBtn(u.feature, null, u.prov) + '<span class="badge badge-neutral">' + esc(u.scope) + '</span><span class="mp-member-role">' + esc(u.via || "") + "</span></div>";
+        }).join("") + "</div></div>";
+      }
       var fs = (n.features || []);
       if (fs.length) h += '<div class="at-sec"><h4>Features</h4><div class="mp-row">' + fs.map(function (f) { return goBtn(f.id, null, f.prov); }).join("") + "</div></div>";
       else if (n.kind === "module") h += '<div class="at-sec"><h4>Features</h4><div class="muted">no feature has taken this module</div></div>';
@@ -1320,13 +1554,8 @@
       h += '<div class="at-badges"><span class="badge badge-danger">' + c.mismatches + " " + esc(VOC.status.mis) + '</span><span class="badge badge-warning">' + c.unverified + " " + esc(VOC.status.unv) +
         '</span><span class="badge badge-neutral">' + c.features + " features · " + c.groups + " groups · " + c.part + " parts</span></div>";
       (MAP.warnings || []).forEach(function (w) { h += '<div class="mp-warn">' + esc(w.text || w.message || w.kind || JSON.stringify(w)) + "</div>"; });
-      h += '<div class="at-sec"><h4>What it does</h4><div class="mp-ov-feats">';
-      tops.forEach(function (f) {
-        h += '<button type="button" class="mp-ov-feat k-' + esc(f.kind) + olClass(f.prov) + '" data-go="' + esc(f.id) + '"><span class="mp-ov-name">' + esc(f.name) + tagHTML(f.prov) +
-          '<span class="mp-roll">' + rollHTML({ mis: (f.roll || {}).mis, unv: (f.roll || {}).unv }) + "</span>" + (f.kind !== "product" ? '<span class="mp-kick">' + esc(f.kind) + "</span>" : "") + "</span>" +
-          '<span class="mp-ov-purpose">' + esc(f.purpose || "") + "</span></button>";
-      });
-      h += "</div></div>";
+      if (MAP.panel) h += panelHTML();
+      else h += '<div class="at-sec"><h4>What it does</h4><div class="mp-ov-feats">' + tops.map(tierFeatureHTML).join("") + "</div></div>";
       var drafts = G.features.concat(G.groups).filter(function (o) { return o.confirm_cmd; });
       if (drafts.length) {
         h += '<div class="at-sec"><h4>Waiting for your confirmation · ' + drafts.length + '</h4><details class="mp-drafts"><summary>the commands, one per draft — the map writes nothing</summary>';
@@ -1335,7 +1564,7 @@
         });
         h += '<button type="button" class="btn" data-copy="' + esc(drafts.map(function (o) { return o.confirm_cmd; }).join("\n")) + '">Copy all ' + drafts.length + "</button></details></div>";
       }
-      if (c.not_grouped || c.unassigned) {
+      if (!MAP.panel && (c.not_grouped || c.unassigned)) {
         h += '<div class="at-sec"><h4>Not placed yet</h4><div class="mp-row">';
         MAP.footprints.forEach(function (f) { if (f.kind === "unassigned" || f.kind === "not-grouped") h += goBtn(f.id, stripName(f) + " · " + ((kids[f.id] || []).length + (partsIn[f.id] || []).length)); });
         h += "</div></div>";
@@ -1361,6 +1590,7 @@
       else if (selR.kind === "node") h += nodePanel(selR, focus);
       else if (selR.kind === "entity") h += entityPanel(selR);
       else if (selR.kind === "strip") h += stripPanel(selR);
+      else if (selR.kind === "origin") h += originPanel(selR);
       ins.innerHTML = h;
       ins.scrollTop = 0;
       H.wireCites();
@@ -1414,20 +1644,20 @@
       var b = ev.target.closest("[data-plane]");
       if (b) setPlane(b.getAttribute("data-plane"));
     };
-    function ghost(id, on) {
+    function peek(id, on) {
       var r = resolve(id), ids = r ? pathOf(r).slice(-1).concat(related(r)) : [];
       ids.forEach(function (x) {
-        if (elOf[x]) elOf[x].classList.toggle("ghost", on);
-        if (lblOf[x]) lblOf[x].classList.toggle("ghost", on);
+        if (elOf[x]) elOf[x].classList.toggle("peek", on);
+        if (lblOf[x]) lblOf[x].classList.toggle("peek", on);
       });
     }
     coreEl.onclick = function (ev) {
       if (ev.target.closest("[data-trail-close]")) { trail = null; drawCore(); return; }
       var b = ev.target.closest("[data-core]");
-      if (b) { ghost(b.getAttribute("data-core"), false); go(b.getAttribute("data-core")); }
+      if (b) { peek(b.getAttribute("data-core"), false); go(b.getAttribute("data-core")); }
     };
-    coreEl.onmouseover = function (ev) { var b = ev.target.closest("[data-core]"); if (b) ghost(b.getAttribute("data-core"), true); };
-    coreEl.onmouseout = function (ev) { var b = ev.target.closest("[data-core]"); if (b) ghost(b.getAttribute("data-core"), false); };
+    coreEl.onmouseover = function (ev) { var b = ev.target.closest("[data-core]"); if (b) peek(b.getAttribute("data-core"), true); };
+    coreEl.onmouseout = function (ev) { var b = ev.target.closest("[data-core]"); if (b) peek(b.getAttribute("data-core"), false); };
     lensEl.onclick = function (ev) {
       var b = ev.target.closest("[data-lens]");
       if (b) setLens(b.getAttribute("data-lens"));
@@ -1446,7 +1676,7 @@
       if (Object.keys(kinds).length) h += '<div class="mp-elev-h">Links</div>';
       Object.keys(kinds).forEach(function (k) { h += '<span><i class="mp-lk-line k-' + esc(k) + '"></i>' + esc(k) + "</span>"; });
       h += '<button type="button" class="mp-keys-btn" data-keys="1" aria-expanded="' + (keysOpen ? "true" : "false") + '" title="Keys (?)">? keys</button>';
-      if (keysOpen) h += '<div class="mp-keys">' + KEYS.map(function (k) { return "<span><kbd>" + esc(k[0]) + "</kbd>" + esc(k[1]) + "</span>"; }).join("") + "</div>";
+      if (keysOpen) h += '<div class="mp-keys">' + KEYS.map(function (k) { if (k[0] === "f" && stops().length > 1) k = KEYS_ORGANIZED[0]; return "<span><kbd>" + esc(k[0]) + "</kbd>" + esc(k[1]) + "</span>"; }).join("") + "</div>";
       return h + "</div>";
     }
 
@@ -1512,22 +1742,44 @@
       noteEl.hidden = true;
     }
 
+    function storyLine() {
+      var q = STORY.questions || {};
+      return "story " + ((VOC.item_status || {})[STORY.status] || STORY.status) + (q.open ? " · " + q.open + (q.open === 1 ? " question" : " questions") : "");
+    }
+    var movedEl = null;
+    if (MAP.moved && MAP.moved.mode && MAP.moved.mode !== "none") {
+      var movedNames = (MAP.moved.ids || []).map(nameOf);
+      movedEl = document.createElement("div");
+      movedEl.className = "atlas-overlay atlas-moved";
+      movedEl.innerHTML = '<span class="mp-moved-t">Moved since the last build' + (MAP.moved.reason ? ": " + esc(MAP.moved.reason) : "") +
+        (movedNames.length ? " · " + esc(movedNames.slice(0, 6).join(", ")) + (movedNames.length > 6 ? " +" + (movedNames.length - 6) : "") : "") +
+        '</span><button type="button" class="mp-core-x" data-moved-close="1" title="Dismiss">✕</button>';
+      movedEl.onclick = function (ev) { if (ev.target.closest("[data-moved-close]")) movedEl.hidden = true; };
+      wrap.appendChild(movedEl);
+    }
+
     function close() {
       ins.removeEventListener("click", insClick, true);
       crumbsEl.onclick = elevEl.onclick = coreEl.onclick = coreEl.onmouseover = coreEl.onmouseout = lensEl.onclick = uncBtn.onclick = null;
       [crumbsEl, elevEl, coreEl, lensEl, levelEl, noteEl].forEach(function (e) { e.textContent = ""; });
       while (labels.firstChild) labels.removeChild(labels.firstChild);
+      if (movedEl && movedEl.parentNode) movedEl.parentNode.removeChild(movedEl);
       labels.style.transform = "";
       wrap.className = "atlas-map-wrap";
       inspectorPane.classList.remove("closed");
       noteEl.hidden = true;
     }
 
+    function viewBox() {
+      var r = viewRect();
+      return { x: r.x, y: r.y, w: r.w, h: r.h, top: FIT_PAD_TOP / cam.z, bottom: FIT_PAD_BOTTOM / cam.z };
+    }
     function state() {
       var built = 0;
       Object.keys(partsG).forEach(function (k) { if (partsG[k].built) built++; });
       return { plane: plane, level: MAP.levels[level].id, sel: sel, net: selNet, link: selLink, z: cam.z, focus: focus, lenses: lensOn, hideUnc: hideUnc, built: built,
-        crumbs: Array.prototype.map.call(crumbsEl.querySelectorAll(".mp-crumb"), function (b) { return b.textContent; }), trail: trail ? trail.id : null, marks: marks.slice() };
+        crumbs: Array.prototype.map.call(crumbsEl.querySelectorAll(".mp-crumb"), function (b) { return b.textContent; }), trail: trail ? trail.id : null, marks: marks.slice(),
+        stop: stops().length ? ["home", "core"][stopIx] : null, view: viewBox(), schema: G.schema };
     }
 
     drawLensChips();

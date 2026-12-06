@@ -1807,7 +1807,9 @@ table.data-table {
   --at-sym: oklch(35% 0.01 250);
   --at-net: oklch(45% 0.03 250);
 }
-.content.atlas-on { padding: 0; overflow: hidden; display: flex; }
+.content.atlas-on { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.content.atlas-on > .route-note { margin: 8px 12px; flex-shrink: 0; }
+
 .content.atlas-on > .tab-panel.active { flex: 1; min-height: 0; min-width: 0; display: flex; }
 .atlas { flex: 1; min-height: 0; min-width: 0; display: flex; }
 .atlas-map-pane { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -2753,7 +2755,7 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .mp-on .atlas-labels { display: block; }
 .mp-fl, .mp-gl { position: absolute; box-sizing: border-box; font-family: var(--font-ui); color: var(--text-primary); }
 .mp-fl { overflow: hidden; padding: 7px 11px; display: none; flex-direction: column; gap: 4px; }
-.mp-on.l-feature-name .mp-fl.feat, .mp-on .mp-fl.strip { display: flex; }
+.mp-on .mp-fl.feat.l-feature-name, .mp-on .mp-fl.strip, .mp-on .mp-fl.ocard { display: flex; }
 .mp-fl.xs, .mp-gl.xs, .mp-on .nofit { display: none !important; }
 .mp-fl.sm { padding: 3px 7px; }
 .mp-fl.one { padding-top: 2px; padding-bottom: 0; }
@@ -2784,56 +2786,56 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .mp-gl-purpose { font-size: 12px; line-height: 16px; }
 .mp-fl-meta { font-size: 10.5px; line-height: 15px; color: var(--text-tertiary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; flex-shrink: 0; }
 .mp-on .tk-feature-roll, .mp-on .tk-feature-purpose, .mp-on .tk-feature-prov, .mp-on .tk-group-name, .mp-on .tk-group-roll, .mp-on .tk-group-purpose { display: none; }
-.mp-on.l-feature-roll .tk-feature-roll, .mp-on.l-group-roll .tk-group-roll { display: inline-flex; }
+.mp-on .l-feature-roll .tk-feature-roll, .mp-on .l-group-roll .tk-group-roll { display: inline-flex; }
 .mp-gl-tab { overflow: hidden; }
 .mp-gl-tab .mp-name { flex-shrink: 1; min-width: 3ch; }
 .mp-gl.tight .mp-gl-tab { gap: 5px; padding: 0 6px; }
 .mp-on .mp-gl.tight .mp-gl-tab .mp-chip.prop, .mp-on .mp-gl.tight .mp-gl-tab .mp-chip.tp, .mp-on .mp-gl.tight .mp-gl-tab .mp-chip.ng, .mp-on .mp-fl.one.tight .mp-kick { display: none; }
 .mp-gl.tight .mp-gl-tab .mp-tag, .mp-fl.one.tight .mp-fl-head .mp-tag { width: 7px; height: 7px; padding: 0; border-radius: 50%; font-size: 0; line-height: 0; overflow: hidden; }
 .mp-gl-tab .mp-roll, .mp-fl.one .mp-roll { flex-shrink: 1000; min-width: 0; }
-.mp-on.l-feature-roll .mp-fl-meta.tk-feature-roll, .mp-on.l-feature-prov .mp-fl-meta.tk-feature-prov { display: block; }
-.mp-on.l-feature-purpose .tk-feature-purpose, .mp-on.l-group-purpose .tk-group-purpose { display: -webkit-box; }
-.mp-on.l-group-name .mp-gl-tab { display: flex; }
+.mp-on .l-feature-roll .mp-fl-meta.tk-feature-roll, .mp-on .l-feature-prov .mp-fl-meta.tk-feature-prov { display: block; }
+.mp-on .l-feature-purpose .tk-feature-purpose, .mp-on .l-group-purpose .tk-group-purpose { display: -webkit-box; }
+.mp-on .l-group-name .mp-gl-tab { display: flex; }
 .mp-gl { height: 0; }
 .mp-gl-tab { position: absolute; left: 8px; top: -11px; max-width: calc(100% - 16px); box-sizing: border-box; align-items: center; gap: 6px; padding: 0 8px; height: 22px; border-radius: 7px; background: var(--bg-canvas); border: 1px solid var(--border-strong); white-space: nowrap; }
 .mp-gl-tab .mp-name { font-size: 12px; }
 .mp-gl.ol-dashed .mp-gl-tab { border-style: dashed; }
 .mp-gl.ol-dotted .mp-gl-tab { border-style: dotted; }
-.mp-gl.sel .mp-gl-tab, .mp-gl.ghost .mp-gl-tab { border-color: var(--accent); }
+.mp-gl.sel .mp-gl-tab, .mp-gl.peek .mp-gl-tab { border-color: var(--accent); }
 .lens-proposed .mp-gl.lm-proposed .mp-gl-tab { border-color: var(--mp-proposed); }
 .mp-gl-body { position: absolute; left: 0; top: 15px; width: 100%; overflow: hidden; padding: 2px 11px 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 3px; }
 .mp-gl-meta { font-size: 10.5px; color: var(--text-tertiary); white-space: nowrap; }
-.hide-unc .unc { display: none !important; }
+.hide-unc .unc, .hide-unc .lm-proposed { display: none !important; }
 .lens-not-grouped .mp-gl:not(.lm-not-grouped) { opacity: .35; }
 
-.mp-f-rect, .mp-g-rect, .mp-link-line, .mp-link-hit, .mp-w, .mp-halo, .mp-tp-dot, .mp-port-mark, .mp-link-pill rect { vector-effect: non-scaling-stroke; }
-.mp-f, .mp-g, .mp-tp, .mp-port, .mp-link, .mp-w { cursor: pointer; }
+.mp-f-rect, .mp-g-rect, .mp-link-line, .mp-link-hit, .mp-halo, .mp-tp-dot, .mp-port-mark, .mp-link-pill rect, .mp-f-origin, .mp-p-rect, .mp-chain-seg, .mp-chip-b rect { vector-effect: non-scaling-stroke; }
+.mp-f, .mp-g, .mp-tp, .mp-port, .mp-link, .mp-p, .mp-chip-b, .mp-face { cursor: pointer; }
 .mp-f { display: none; }
-.mp-on.d-feature-outline .mp-f.feat, .mp-on.d-feature-tile .mp-f.feat, .mp-on .mp-f.strip { display: block; }
+.mp-on .mp-f.feat.d-feature-outline, .mp-on .mp-f.feat.d-feature-tile, .mp-on .mp-f.strip, .mp-on .mp-f.ocard { display: block; }
 .mp-f-rect { fill: var(--mp-floor); stroke: var(--at-plane-edge); stroke-width: 1.3; }
 .mp-f.sub .mp-f-rect { fill: var(--mp-sub); }
-.mp-on.d-feature-tile .mp-f.feat .mp-f-rect { fill: var(--mp-tile); }
-.mp-on.d-feature-tile .mp-f.feat.k-commons .mp-f-rect { fill: var(--mp-tile-commons); }
-.mp-on.d-feature-tile .mp-f.feat.sub .mp-f-rect { fill: var(--mp-sub); }
+.mp-on .mp-f.feat.d-feature-tile .mp-f-rect { fill: var(--mp-tile); }
+.mp-on .mp-f.feat.k-commons.d-feature-tile .mp-f-rect { fill: var(--mp-tile-commons); }
+.mp-on .mp-f.feat.sub.d-feature-tile .mp-f-rect { fill: var(--mp-sub); }
 .mp-f.strip .mp-f-rect { fill: var(--bg-canvas); stroke: var(--text-tertiary); stroke-dasharray: 2 6; }
 .ol-dashed > rect { stroke-dasharray: 9 5; }
 .ol-dotted > rect { stroke-dasharray: 1.5 5; stroke-linecap: round; stroke-width: 1.8; }
 .mp-g-rect { display: none; fill: transparent; stroke: var(--text-tertiary); stroke-width: 1.2; }
-.mp-on.d-group-block .mp-g-rect, .mp-on.d-group-outline .mp-g-rect { display: block; }
-.mp-on.d-group-block .mp-g-rect { fill: var(--bg-surface-2); }
-.mp-on.d-group-block .mp-g.w-mis .mp-g-rect { fill: var(--danger-soft-bg); }
-.mp-on.d-group-block .mp-g.w-unv .mp-g-rect { fill: var(--warning-soft-bg); }
+.mp-on .d-group-block > .mp-g-rect, .mp-on .d-group-outline > .mp-g-rect { display: block; }
+.mp-on .d-group-block > .mp-g-rect { fill: var(--bg-surface-2); }
+.mp-on .mp-g.w-mis.d-group-block > .mp-g-rect { fill: var(--danger-soft-bg); }
+.mp-on .mp-g.w-unv.d-group-block > .mp-g-rect { fill: var(--warning-soft-bg); }
 .mp-f:hover > rect, .mp-g:hover > rect { stroke: var(--text-secondary); }
 .lens-proposed .lm-proposed > rect { stroke: var(--mp-proposed); }
 .lens-not-grouped .mp-g:not(.lm-not-grouped):not(.bare) { opacity: .3; }
 .lens-not-grouped .lm-not-grouped > rect, .lens-not-grouped .mp-f.k-not-grouped > rect, .lens-not-grouped .mp-f.k-unassigned > rect { stroke: var(--mp-ng); stroke-width: 2.2; }
 .mp-f.core > rect, .mp-g.core > rect { stroke: var(--accent); }
 .mp-f.on > rect, .mp-g.on > rect { stroke: var(--accent); stroke-width: 2.2; }
-.mp-f.sel > rect, .mp-g.sel > rect, .ghost > rect { stroke: var(--accent-strong); stroke-width: 2.8; }
+.mp-f.sel > rect, .mp-g.sel > rect, .mp-p.sel > rect, .peek > rect { stroke: var(--accent-strong); stroke-width: 2.8; }
 .mp-f.mark > rect, .mp-g.mark > rect { stroke: var(--info); stroke-width: 3.4; }
 
 .mp-link { display: none; }
-.mp-on.d-feature-link .mp-link { display: block; }
+.mp-on .mp-link.d-feature-link { display: block; }
 .mp-link-hit { fill: none; stroke: transparent; stroke-width: 14; }
 .mp-link-line { fill: none; stroke: var(--at-net); stroke-opacity: .6; stroke-linecap: round; }
 .mp-link.k-rail .mp-link-line { stroke: var(--mp-rail); }
@@ -2841,20 +2843,20 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .mp-link:hover .mp-link-line, .mp-link.on .mp-link-line, .mp-link.sel .mp-link-line { stroke-opacity: 1; }
 .mp-sel .mp-link:not(.on):not(.sel) .mp-link-line { stroke-opacity: .2; }
 .mp-link-pill { display: none; pointer-events: none; }
-.mp-on.d-feature-link .mp-link-pill.on { display: block; }
+.mp-on .mp-link-pill.on.d-feature-link { display: block; }
 .mp-link-pill rect { fill: var(--bg-surface); stroke: var(--border-strong); stroke-width: 1; }
 .mp-link-pill.k-rail rect { stroke: var(--mp-rail); }
 .mp-link-pill.k-bus rect { stroke: var(--accent); }
 #atlas-map .mp-link-pill text { font-size: 10.5px; font-family: var(--font-mono); }
 
-.mp-ports, .mp-tps, .mp-parts, .mp-wires { display: none; }
-.mp-on.d-group-port .mp-ports, .mp-on.d-test-point-dot .mp-tps, .mp-on.d-part-symbol .mp-parts, .mp-on.d-wire .mp-wires { display: block; }
+.mp-ports, .mp-tps, .mp-parts { display: none; }
+.mp-on .d-group-port > .mp-ports, .mp-on .d-test-point-dot > .mp-tps, .mp-on .d-part-symbol > .mp-parts { display: block; }
 .mp-port-mark { fill: var(--bg-canvas); stroke: var(--text-secondary); stroke-width: 1.3; }
 .mp-port.dir-out .mp-port-mark { fill: var(--text-secondary); }
 .mp-port.dir-power .mp-port-mark { stroke: var(--mp-rail); }
 #atlas-map .mp-port-lbl { display: none; font-family: var(--font-mono); font-size: 10.5px; fill: var(--text-secondary); }
-.mp-on.l-port-net #atlas-map .mp-port-lbl { display: block; paint-order: stroke; stroke: var(--bg-canvas); stroke-width: 3px; stroke-linejoin: round; }
-.mp-on.l-port-net.d-part-symbol #atlas-map .mp-port:not(.on):not(.net-on):not(:hover) .mp-port-lbl { display: none; }
+.mp-on #atlas-map .l-port-net .mp-port-lbl { display: block; paint-order: stroke; stroke: var(--bg-canvas); stroke-width: 3px; stroke-linejoin: round; }
+.mp-on #atlas-map .l-port-net.d-part-symbol .mp-port:not(.on):not(.net-on):not(:hover) .mp-port-lbl { display: none; }
 .mp-port.net-on .mp-port-mark, .mp-port.on .mp-port-mark { stroke: var(--accent-strong); fill: var(--accent); }
 #atlas-map .mp-port.net-on .mp-port-lbl, #atlas-map .mp-port.on .mp-port-lbl { fill: var(--accent-strong); font-weight: 700; }
 .mp-tp-dot { fill: var(--text-tertiary); stroke: transparent; stroke-width: 8; }
@@ -2862,19 +2864,17 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 #atlas-map .mp-tp-lbl .net { fill: var(--text-secondary); font-weight: 400; }
 .lens-test-points .mp-tp-dot { fill: var(--accent-strong); stroke: var(--accent); stroke-opacity: .28; }
 .lens-test-points #atlas-map .mp-tp-lbl { display: block; }
-.lens-test-points .mp-parts, .lens-test-points .mp-wires { opacity: .32; }
+.lens-test-points .mp-parts { opacity: .32; }
 .mp-tp.on .mp-tp-dot, .mp-tp.sel .mp-tp-dot { fill: var(--accent-strong); stroke: var(--accent-strong); stroke-opacity: .5; }
 .mp-tp.mark .mp-tp-dot { fill: var(--info); stroke: var(--info); stroke-opacity: .5; }
-.mp-w { fill: none; stroke: var(--at-sym); stroke-width: 1; stroke-opacity: .5; }
-.mp-w.fw { stroke: var(--accent); stroke-opacity: .85; }
-.mp-w.on, .mp-w.net-on { stroke: var(--accent-strong); stroke-opacity: 1; stroke-width: 2.2; }
 .mp-on .at-near, .mp-on .at-far { display: none; }
 .mp-on.lod-read .at-near { display: block; }
 .mp-on .at-ref, .mp-on .at-ref2, .mp-on .at-pn, .mp-on .at-nl, .mp-on .mp-role, .mp-on .at-nl .at-fw { display: none; }
-.mp-on.l-refdes .at-ref, .mp-on.l-value .at-ref2, .mp-on.l-pin-name .at-pn, .mp-on.l-role .mp-role { display: block; }
-.mp-on.l-net-name .at-nl.nl-key, .mp-on.l-pin-net .at-nl { display: block; }
-.mp-on.l-pin-fw .at-nl .at-fw { display: inline; }
-.mp-on.l-refdes:not(.lod-read) .at-far { display: block; }
+.mp-on .l-refdes .at-ref, .mp-on .l-value .at-ref2, .mp-on .l-pin-name .at-pn, .mp-on .l-role .mp-role { display: block; }
+.mp-on .l-net-name .at-nl.nl-key, .mp-on .l-pin-net .at-nl { display: block; }
+.mp-on .l-pin-fw .at-nl .at-fw { display: inline; }
+.mp-on:not(.lod-read) .l-refdes .at-far { display: block; }
+
 #atlas-map .mp-role { font-size: 5.6px; font-style: italic; fill: var(--mp-role); }
 .mp-halo { fill: none; stroke: var(--mp-proposed); stroke-width: 1.3; }
 .mp-halo.ol-dashed { stroke-dasharray: 5 3; }
@@ -2933,3 +2933,97 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .mp-draft .mp-confirm-row { align-self: stretch; }
 .mp-warn { border: 1px solid var(--warning); border-radius: 8px; padding: 6px 9px; font-size: 12px; margin-bottom: 6px; }
 .mp-member.missing .mono { color: var(--text-tertiary); text-decoration: line-through; }
+
+.mp-on .tk-tier-tag { display: none; }
+.mp-on .l-tier-tag .tk-tier-tag, .mp-ov-feat .mp-tier, .mp-tier-sec .mp-tier { display: inline-block; }
+.mp-tier { font: 650 9.5px/15px var(--font-ui); letter-spacing: .06em; text-transform: uppercase; padding: 0 6px; border-radius: 4px; border: 1px solid var(--text-tertiary); color: var(--text-secondary); flex-shrink: 0; }
+.mp-tier.ol-dashed { border-style: dashed; border-color: var(--mp-proposed); color: var(--mp-proposed); }
+.mp-tier.ol-dotted { border-style: dotted; }
+.mp-fl.tier-core .mp-tier { border-color: var(--accent); color: var(--accent-strong); }
+.mp-fl.tier-core .mp-tier.ol-dashed { border-color: var(--mp-proposed); color: var(--mp-proposed); }
+.mp-ov-name .mp-tier { margin-left: auto; }
+.mp-tier-test { font-size: 11.5px; color: var(--text-secondary); }
+.mp-on .mp-f.emph-2 > .mp-f-rect { stroke: var(--accent); stroke-width: 3.2; }
+.mp-on .mp-f.emph-1 > .mp-f-rect { stroke-width: 2.2; }
+.mp-on .mp-f.emph-2.ol-dashed > .mp-f-rect { stroke: color-mix(in oklch, var(--accent) 70%, var(--mp-proposed)); }
+.mp-f.origin > .mp-f-rect { stroke: var(--text-secondary); stroke-width: 2.4; }
+.mp-f-origin { fill: none; stroke: var(--text-tertiary); stroke-width: 1; stroke-opacity: .7; pointer-events: none; }
+.mp-origin-mark { pointer-events: auto; }
+.mp-origin-mark path { stroke: var(--accent-strong); stroke-width: 1.6; fill: none; }
+.mp-origin-mark circle { fill: var(--bg-canvas); stroke: var(--accent-strong); stroke-width: 1.6; }
+.mp-f.card > .mp-f-rect { fill: color-mix(in oklch, var(--mp-tile) 70%, var(--mp-proposed) 6%); stroke-dasharray: 4 4; }
+.mp-fl-card { color: var(--warning); }
+.mp-f.ocard > .mp-f-rect { fill: var(--mp-tile); stroke: var(--text-secondary); stroke-width: 2; stroke-dasharray: 6 3; }
+.mp-fl.ocard .mp-name { font-size: 13px; }
+.mp-fl-reason { white-space: normal; }
+.mp-f.strip.chip > .mp-f-rect { stroke-dasharray: none; stroke: var(--border-strong); fill: var(--bg-surface); }
+.mp-fl.strip.chip { justify-content: center; padding-top: 0; padding-bottom: 0; }
+.mp-f.gone > .mp-f-rect, .mp-g.gone > .mp-g-rect, .mp-p.gone > .mp-p-rect { stroke-dasharray: 3 4; fill: none !important; stroke: var(--text-tertiary); }
+.mp-g.empty > .mp-g-rect { stroke-dasharray: 2 5; fill: none !important; }
+
+.mp-zl { position: absolute; transform: translateY(calc(-100% - 6px)); display: flex; align-items: baseline; gap: 8px; white-space: nowrap; overflow: hidden; font: 650 10.5px var(--font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--text-tertiary); pointer-events: none; }
+.mp-zl.tier-core .mp-zl-name { color: var(--accent-strong); }
+.mp-zl-drafted { font-weight: 500; letter-spacing: .04em; text-transform: none; color: var(--mp-proposed); }
+
+.mp-p { display: none; }
+.mp-on .mp-p.d-periph-block, .mp-on .mp-p.d-group-block, .mp-on .mp-p.d-group-outline { display: block; }
+.mp-p-rect { fill: var(--bg-surface); stroke: var(--accent); stroke-width: 1.4; }
+.mp-p.ref > .mp-p-rect { stroke-dasharray: 5 3; fill: none; }
+.mp-p.ol-dashed > .mp-p-rect { stroke: var(--mp-proposed); }
+.mp-p:hover > .mp-p-rect { stroke-width: 2.2; }
+.mp-pl { position: absolute; box-sizing: border-box; display: none; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1px; padding: 0 7px; overflow: hidden; pointer-events: none; font-family: var(--font-ui); }
+.mp-on .mp-pl.d-periph-block, .mp-on .mp-pl.d-group-block, .mp-on .mp-pl.d-group-outline { display: flex; }
+
+.mp-pl-name { font: 650 11.5px var(--font-mono); color: var(--accent-strong); white-space: nowrap; }
+.mp-pl-scope { font-size: 10px; color: var(--text-tertiary); white-space: nowrap; }
+.mp-pl .mp-tag { margin-left: 0; font-size: 8.5px; line-height: 12px; }
+.mp-pl.sm .mp-pl-scope, .mp-pl.sm .mp-tag { display: none; }
+.mp-pl.sel .mp-pl-name { text-decoration: underline; }
+
+.mp-chain { display: none; }
+.mp-on .mp-chain.d-chain-ribbon { display: block; }
+.mp-chain-seg { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-opacity: .85; }
+.mp-chain.ol-dashed .mp-chain-seg { stroke-dasharray: 8 5; }
+.mp-chain.ol-dotted .mp-chain-seg { stroke-dasharray: 1.5 5; stroke-linecap: round; }
+.mp-chain-seg.break { stroke: var(--danger); stroke-opacity: .5; stroke-dasharray: 2 7; }
+.mp-chain-break rect { fill: var(--bg-canvas); stroke: var(--danger); stroke-width: 1.4; }
+.mp-chain-break path { stroke: var(--danger); stroke-width: 1.6; fill: none; }
+.mp-chip-b rect { fill: var(--bg-surface); stroke: var(--accent); stroke-width: 1.4; }
+.mp-chain.ol-dashed .mp-chip-b rect { stroke-dasharray: 5 3; }
+.mp-chip-b.ext rect { stroke: var(--text-tertiary); fill: var(--bg-canvas); }
+.mp-chip-b.after-break rect { stroke: var(--danger); }
+.mp-chip-b.loose { cursor: default; }
+.mp-chip-b:hover rect { stroke-width: 2.4; }
+.mp-cl { position: absolute; box-sizing: border-box; display: none; align-items: center; justify-content: center; padding: 0 5px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 600 10.5px var(--font-ui); color: var(--text-primary); pointer-events: none; }
+.mp-on .mp-cl.l-chip-label { display: flex; }
+.mp-cl.ext { color: var(--text-secondary); font-style: italic; }
+
+.mp-face { display: none; }
+.mp-on .mp-face.d-feature-tile, .mp-on .mp-face.d-feature-outline { display: block; }
+.mp-face-mark { fill: var(--accent); stroke: var(--bg-canvas); stroke-width: 1; }
+#atlas-map .mp-face-lbl { font: 650 10px var(--font-mono); fill: var(--accent-strong); paint-order: stroke; stroke: var(--bg-canvas); stroke-width: 3px; stroke-linejoin: round; }
+.mp-face:hover .mp-face-mark { fill: var(--accent-strong); }
+
+.atlas-moved { bottom: 12px; left: 12px; display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 11px; max-width: 60%; border-color: var(--warning); z-index: 12; }
+.atlas-moved[hidden] { display: none; }
+.mp-story .mp-row { margin-bottom: 6px; }
+.mp-story .mp-confirm-h { margin: 6px 0 4px; }
+.mp-slab-story { grid-column: 1 / -1; font-size: 10px; color: var(--mp-proposed); }
+.mp-ov-tier h4 { display: flex; align-items: center; gap: 6px; }
+.mp-ov-tier.tier-core h4 { color: var(--accent-strong); }
+.mp-req.historic .mp-req-text, .mp-req.historic .at-link { text-decoration: line-through; color: var(--text-tertiary); }
+.mp-stage-chip { font: 600 11px var(--font-ui); padding: 0 8px; border-radius: 9px; border: 1px solid var(--accent); color: var(--accent-strong); }
+.mp-enable { flex-wrap: wrap; }
+.mp-cl.xs, .mp-pl.xs { display: none !important; }
+.mp-fl.tab { height: 22px; padding: 0 8px; justify-content: center; border-radius: 7px; background: var(--bg-canvas); border: 1px solid var(--border-strong); overflow: hidden; }
+.mp-fl.tab.ol-dashed { border-style: dashed; }
+.mp-fl.tab.ol-dotted { border-style: dotted; }
+.mp-fl.tab.emph-2 { border-color: var(--accent); }
+.mp-fl.tab .mp-name { font-size: 12.5px; }
+.mp-fl.tab .mp-fl-purpose, .mp-fl.tab .mp-fl-meta { display: none !important; }
+.mp-zl.lift { transform: translateY(calc(-100% - 13px)); }
+.mp-fl.tab { height: 18px; }
+.mp-fl.tab .mp-fl-head { gap: 6px; }
+.mp-fl.tab .mp-name { min-width: 5ch; }
+.mp-fl.tab.tight .mp-tier { max-width: 3.2em; overflow: hidden; text-overflow: clip; padding: 0 3px; }
+.mp-fl.tab .mp-tier, .mp-fl.tab .mp-tag { line-height: 13px; }
