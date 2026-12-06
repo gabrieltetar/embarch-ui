@@ -2760,7 +2760,8 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .mp-fl.one .mp-fl-head { flex-wrap: nowrap; }
 .mp-on .mp-fl.one .mp-roll { display: none; }
 .mp-fl-head { display: flex; align-items: center; gap: 3px 7px; min-width: 0; white-space: nowrap; flex-shrink: 0; flex-wrap: wrap; }
-.mp-fl-head .mp-name { max-width: 100%; }
+.mp-fl-head .mp-name { max-width: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1.22; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.mp-fl.one .mp-fl-head .mp-name { white-space: nowrap; display: block; }
 .mp-name { font-weight: 650; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .mp-fl.sub .mp-name, .mp-fl.sm .mp-name { font-size: 12.5px; }
 .mp-fl.strip .mp-name { font-size: 12px; color: var(--text-tertiary); font-weight: 600; }
@@ -2786,6 +2787,9 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .mp-on.l-feature-roll .tk-feature-roll, .mp-on.l-group-roll .tk-group-roll { display: inline-flex; }
 .mp-gl-tab { overflow: hidden; }
 .mp-gl-tab .mp-name { flex-shrink: 1; min-width: 3ch; }
+.mp-gl.tight .mp-gl-tab { gap: 5px; padding: 0 6px; }
+.mp-on .mp-gl.tight .mp-gl-tab .mp-chip.prop, .mp-on .mp-gl.tight .mp-gl-tab .mp-chip.tp, .mp-on .mp-gl.tight .mp-gl-tab .mp-chip.ng, .mp-on .mp-fl.one.tight .mp-kick { display: none; }
+.mp-gl.tight .mp-gl-tab .mp-tag, .mp-fl.one.tight .mp-fl-head .mp-tag { width: 7px; height: 7px; padding: 0; border-radius: 50%; font-size: 0; line-height: 0; overflow: hidden; }
 .mp-gl-tab .mp-roll, .mp-fl.one .mp-roll { flex-shrink: 1000; min-width: 0; }
 .mp-on.l-feature-roll .mp-fl-meta.tk-feature-roll, .mp-on.l-feature-prov .mp-fl-meta.tk-feature-prov { display: block; }
 .mp-on.l-feature-purpose .tk-feature-purpose, .mp-on.l-group-purpose .tk-group-purpose { display: -webkit-box; }

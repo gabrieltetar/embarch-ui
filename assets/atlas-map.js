@@ -7,6 +7,8 @@
   var TP_LABEL_CHAR_PX = 6.3, TP_LABEL_H_PX = 14;
   var PORT_CHAR_PX = 6.4, GROUP_PURPOSE_MIN_PX = 170;
   var HEAD_NAME_CHAR_PX = 8.2, HEAD_CHIP_PX = 76, HEAD_LINE_PX = 21;
+  var ONE_LINE_PX = 46, ONE_LINE_UNDER_TABS_PX = 58;
+  var TAB_NAME_CHAR_PX = 6.9, TAB_TAG_PX = 72, TAB_PAD_PX = 34, TAB_CHIP_PX = 84, TAB_KICK_PX = 70;
   var FILL_GAIN = 1.38;
   var FILL_MAX = 0.9;
   var HUB_NET_PINS = 12;
@@ -88,11 +90,11 @@
 
     var level = 0, focus = { f: null, g: null, p: null }, tok = {};
     var sel = null, selR = null, selNet = null, selPin = null, selLink = null, focusProb = null;
-    var marks = [], trail = null, hideUnc = false, keysOpen = false, lastZ = -1, lastSig = "", layoutDirty = true;
+    var marks = [], trail = null, hideUnc = false, uncNote = false, keysOpen = false, lastZ = -1, lastSig = "", layoutDirty = true;
     var zMin = 0.02, zMax = 40;
 
     function pv(p) { return (VOC.prov || {})[p] || { name: p || "", outline: "solid", tag: null, proposed: false }; }
-    function tagHTML(p) { var t = pv(p).tag; return t ? '<span class="mp-tag">' + esc(t) + "</span>" : ""; }
+    function tagHTML(p) { var t = pv(p).tag; return t ? '<span class="mp-tag" title="' + esc(t) + '">' + esc(t) + "</span>" : ""; }
     function olClass(p) { return " ol-" + pv(p).outline + (pv(p).proposed ? " unc" : ""); }
     function isTP(n) { return !!tpSet[n.id] || n.sym_kind === "testpoint"; }
     function lens(id) { return MAP.lenses.filter(function (l) { return l.id === id; })[0]; }
@@ -508,6 +510,22 @@
       layoutDirty = true;
     }
 
+    (function () {
+      var rows = {};
+      ports.forEach(function (p) {
+        if (p.p.side !== "t" && p.p.side !== "b") return;
+        var k = p.f.id + "|" + p.p.side;
+        (rows[k] = rows[k] || []).push(p);
+      });
+      Object.keys(rows).forEach(function (k) {
+        var row = rows[k].sort(function (a, b) { return a.p.x - b.p.x; });
+        row.forEach(function (p, i) {
+          var left = i ? p.p.x - row[i - 1].p.x : Infinity, right = i < row.length - 1 ? row[i + 1].p.x - p.p.x : Infinity;
+          p.gap = row.length > 1 ? Math.min(left, right) : null;
+        });
+      });
+    })();
+
     function layoutLabels() {
       var z = cam.z, groupsDrawn = tok["d-group-block"] || tok["d-group-outline"], portsDrawn = tok["d-group-port"];
       drawFps.forEach(function (f) {
@@ -516,10 +534,13 @@
         l.style.width = fx(w) + "px"; l.style.height = fx(hh) + "px";
         l.classList.toggle("xs", w < 60 || hh < 16);
         l.classList.toggle("sm", w < 150 || hh < 30);
-        l.classList.toggle("one", hh < 46);
+        var oneLine = hh < (groupsDrawn ? ONE_LINE_UNDER_TABS_PX : ONE_LINE_PX);
+        l.classList.toggle("one", oneLine);
+        var fo = feats[f.id];
+        l.classList.toggle("tight", !!fo && oneLine && !!pv(fo.prov).tag && HEAD_NAME_CHAR_PX * fo.name.length + TAB_TAG_PX + (fo.kind !== "product" ? TAB_KICK_PX : 0) > w - 22);
         var pur = l.querySelector(".mp-fl-purpose");
         if (pur && tok["l-feature-name"] && w >= 60 && hh >= 16) {
-          var chips = tok["l-feature-roll"] && hh >= 46 ? headChips(feats[f.id]) : 0;
+          var chips = tok["l-feature-roll"] && !oneLine ? headChips(feats[f.id]) : 0;
           var headPx = chips && HEAD_NAME_CHAR_PX * feats[f.id].name.length + HEAD_CHIP_PX * (chips + (pv(feats[f.id].prov).tag ? 1 : 0)) > w - 22 ? HEAD_LINE_PX * 2 : HEAD_LINE_PX;
           var avail = hh - 16 - headPx, metas = l.querySelectorAll(".mp-fl-meta"), wide = w >= 150;
           var wantPur = wide && tok["l-feature-purpose"] && avail >= 21, i;
@@ -541,6 +562,8 @@
         var hpx = bodyH * z - (portsDrawn && bodyH < f.h ? 20 : 12);
         l.style.left = fx(f.x * z) + "px"; l.style.top = fx(f.y * z) + "px"; l.style.width = fx(w) + "px";
         l.classList.toggle("xs", w < 50);
+        var softChips = tok["l-group-roll"] ? headChips(o) - (o.roll && o.roll.mis ? 1 : 0) - (o.roll && o.roll.unv ? 1 : 0) : 0;
+        l.classList.toggle("tight", TAB_NAME_CHAR_PX * o.name.length + (pv(o.prov).tag ? TAB_TAG_PX : 0) + TAB_CHIP_PX * softChips + TAB_PAD_PX > w);
         var body = l.querySelector(".mp-gl-body");
         body.style.height = fx(Math.max(0, hpx)) + "px";
         var lines = Math.floor((hpx - 14 - (tok["l-group-roll"] ? 18 : 0)) / 16);
@@ -554,6 +577,7 @@
         ports.forEach(function (p) {
           p.inner.setAttribute("transform", inv);
           var room = Math.floor((p.f.w * z * 0.46 - 12) / PORT_CHAR_PX);
+          if (p.gap != null) room = Math.min(room, Math.floor((p.gap * z - 6) / PORT_CHAR_PX));
           var txt = room >= p.name.length ? p.name : room >= 3 ? p.name.slice(0, room - 1) + "…" : "";
           if (txt !== p.shown) { p.shown = txt; p.t.textContent = txt; }
         });
@@ -929,6 +953,17 @@
       hideUnc = on == null ? !hideUnc : !!on;
       uncBtn.classList.toggle("on", hideUnc);
       uncBtn.setAttribute("aria-pressed", hideUnc ? "true" : "false");
+      var drafts = function (o) { return pv(o.prov).proposed; };
+      if (hideUnc && G.features.every(drafts) && G.groups.every(drafts)) {
+        noteEl.textContent = "Nothing on this map is confirmed yet: its " + G.features.length + " features and " + G.groups.length +
+          " groups are drafts. Select one for the command that confirms it.";
+        noteEl.hidden = false;
+        uncNote = true;
+      } else if (uncNote) {
+        noteEl.textContent = "";
+        noteEl.hidden = true;
+        uncNote = false;
+      }
       syncClasses();
       H.schedule();
     }

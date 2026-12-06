@@ -307,6 +307,19 @@ def main() -> int:
         settle()
         check("a parameter never becomes markup", js("return window.__pwned === undefined"))
         check("nothing threw", js("return document.getElementById('atlas-empty').style.display") == "none")
+        rq("POST", b + "/url", {"url": UI + "/no-such-page"})
+        rq("POST", b + "/url", {"url": UI + "/#atlas?focus=grp:main:u4"})
+        wait("return window.__atlas && window.__atlas.map() ? 1 : 0")
+        time.sleep(3.0)
+        st = js("return window.__atlas.map()")
+        check("a link that opens the page keeps its selection once the tab has finished loading",
+              st["sel"] == "grp:main:charge-sense" and st["plane"] == "sch", st)
+        js("window.__atlas.key('[')")
+        js("window.__atlas.key('u')")
+        note = js("var n=document.getElementById('atlas-note'); return n.hidden ? '' : n.textContent")
+        hidden_all = js("return window.__atlas.map().hideUnc")
+        check("hiding the unconfirmed never leaves a blank map without a word when all of it is a draft",
+              hidden_all and (bool(note) == js("return !document.querySelector('#atlas-map .mp-g:not(.unc):not(.bare)')")), note)
     finally:
         if sid:
             try:

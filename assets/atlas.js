@@ -34,7 +34,7 @@
   var sel = null, selNet = null, selPin = null, hidden = {}, problemIx = -1, problems = [];
   var problemOf = {}, lastZ = -1, rafPending = false, pageDpi = 110, hubParts = {};
   var root, layerEls = [], clusterEls = [], bandEls = [], wireG, pulse, codeNodes = [], billboards = [];
-  var M = null, pendingRoute = null;
+  var M = null, pendingRoute = null, heldRoute = null;
 
   function el(tag, attrs, parent) {
     var e = document.createElementNS(NS, tag);
@@ -261,9 +261,10 @@
   }
 
   function followPending() {
-    var p = pendingRoute;
+    var p = pendingRoute || heldRoute;
     pendingRoute = null;
     if (!p || !G) return;
+    heldRoute = p;
     if (M) { M.route(p); return; }
     if (!p.focus) return;
     if (/^net:/.test(p.focus) && nets[p.focus.slice(4)]) {
@@ -282,7 +283,7 @@
     pendingRoute = d.params;
     if (G) followPending();
   });
-  document.addEventListener("embarch:route-done", function () { if (M) M.routeDone(); });
+  document.addEventListener("embarch:route-done", function () { heldRoute = null; if (M) M.routeDone(); });
 
   // A code-layer node, an external system, a peripheral, an MCU pin: a box (a dot for a pin)
   // that stays readable at every zoom (a billboard, counter-scaled).
