@@ -204,10 +204,13 @@ def main() -> int:
         js("window.__atlas.key('Escape')")
         settle()
         check("down to the feature, then the whole product", state()["level"] == "Z0", state())
-        js("window.__atlas.key('ArrowRight'); window.__atlas.key('Enter')")
+        js("window.__atlas.key('ArrowRight')")
+        arrow = js("var h=document.querySelector('.atlas-hint'); return h && !h.hidden ? h.textContent : ''")
+        js("window.__atlas.key('Enter')")
         settle()
         st = state()
-        check("arrows pick a sibling and Enter descends into it", st["level"] == "Z1" and (st["sel"] or "").startswith("feat:"), st)
+        check("without a neighbour table the arrows say so, and Enter goes into the first tile", "no neighbour table" in arrow and st["level"] == "Z1" and (st["sel"] or "").startswith("feat:"), (arrow, st))
+
 
         draft = next(x for x in g["groups"] if x["confirm_cmd"])
         js("window.__atlas.go(arguments[0])", [draft["id"]])

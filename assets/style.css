@@ -3027,3 +3027,6 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .mp-fl.tab .mp-name { min-width: 5ch; }
 .mp-fl.tab.tight .mp-tier { max-width: 3.2em; overflow: hidden; text-overflow: clip; padding: 0 3px; }
 .mp-fl.tab .mp-tier, .mp-fl.tab .mp-tag { line-height: 13px; }
+.atlas-hint { bottom: 12px; right: 12px; padding: 6px 11px; max-width: 50%; z-index: 12; color: var(--text-secondary); }
+.atlas-hint[hidden] { display: none; }
+.mp-crumb.loose { cursor: default; color: var(--text-secondary); font-weight: 500; }

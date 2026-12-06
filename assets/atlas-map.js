@@ -20,10 +20,14 @@
   var CHIP_LABEL_MIN_PX = 34, BLOCK_LABEL_MIN_PX = 30, ZONE_HEAD_MIN_PX = 130;
   var TAB_UNDER_CHILDREN_PX = 32, TAB_HALF_PX = 9;
   var KEYS = [
-    ["click · Enter", "descend"], ["Esc · Backspace", "ascend"], ["[ ]", "plane down, up"], ["arrows", "next sibling"],
-    ["w", "why panel"], ["n p", "next, previous problem"], ["/", "search"], ["f", "fit"], ["u", "hide unconfirmed"],
-    ["1 2 3", "lenses"], ["shift click", "select, stay"]
+    ["click · Enter", "in: the first member"], ["Esc · Backspace", "out: the container"], ["[ ]", "the same thing a plane down, up"], ["arrows", "west, east, north, south on the map"],
+    [". ,", "next, previous along the flow"], ["b", "beside: a peer"], ["w", "why panel"], ["n p", "next, previous problem"], ["/", "search"], ["f", "fit"],
+    ["u", "hide unconfirmed"], ["1 2 3", "lenses"], ["shift click", "select, stay"]
   ];
+  var MOVE_KEY = { Enter: "down", Escape: "up", Backspace: "up", "[": "below", "]": "above", ".": "next", ",": "prev", b: "beside", ArrowLeft: "w", ArrowRight: "e", ArrowUp: "n", ArrowDown: "s" };
+  var SPATIAL_MOVE = { w: 1, e: 1, n: 1, s: 1 };
+  var MOVE_WORD = { down: "member", up: "container", below: "plane below", above: "plane above", next: "next stage", prev: "previous stage", beside: "peer", w: "west", e: "east", n: "north", s: "south" };
+  var ROOT_ROW = "product", ORIGIN_ROW = "origin", UP_CHAIN_MAX = 12, PLANE_CHAIN_MAX = 8, HINT_MS = 2200;
   var KEYS_ORGANIZED = [["f", "home, then the core"]];
 
   function open(H, G) {
@@ -111,6 +115,7 @@
     var sel = null, selR = null, selNet = null, selPin = null, selLink = null, focusProb = null;
     var marks = [], trail = null, hideUnc = false, uncNote = false, keysOpen = false, lastZ = -1, lastSig = "", layoutDirty = true;
     var zMin = 0.02, zMax = 40, stopIx = 0;
+    var NEAR = G.near || null, coreLabel = {}, hintEl = null, hintTimer = null;
 
     function tokensOf(tier) {
       var key = tier || "";
@@ -1004,88 +1009,107 @@
       flyTo(n.getAttribute("data-id"));
     }
 
-    function nearest(ids, x, y) {
-      var best = null, bd = Infinity;
-      ids.forEach(function (id) {
-        var c = centre(id), d = Math.hypot(c.x - x, c.y - y);
-        if (d < bd) { bd = d; best = id; }
-      });
-      return best;
+    function rowOf(key) { return NEAR && key ? NEAR[key] || null : null; }
+    function selKey() {
+      if (selNet) return "net:" + selNet;
+      return selR ? (selR.kind === "pad" ? selR.part : selR.id) : null;
     }
-    function centre(id) {
-      if (ap[id]) return ap[id];
-      var f = fp[id];
-      return { x: f.x + f.w / 2, y: f.y + f.h / 2 };
+    function pointers(row, m) {
+      var v = row ? row[m] : null;
+      if (!v || !v.length) return [];
+      return typeof v[0] === "string" ? [v] : v;
     }
-    function descend() {
-      var r = selR && (selR.kind === "feature" || selR.kind === "group" || selR.kind === "part" || selR.kind === "strip") ? selR : null;
-      var id = r ? r.id : level === 0 ? (focus.f && featChain(focus.f)[0]) : level < levelIx.group ? focus.g || focus.f : focus.p || focus.g;
-      if (!id) return;
-      r = resolve(id);
-      if (r.kind === "part") { select(id); flyTo(id); return; }
-      if (r.kind === "group" || (r.kind === "strip" && r.o.kind === "not-grouped")) {
-        if (level >= levelIx.group && focus.g === id) {
-          if (!tok(id)["d-part-symbol"]) { planeStep(-1); return; }
-          var o = groups[id], first = (o && o.anchors && o.anchors[0]) || nearest(partsIn[id] || [], cam.x, cam.y);
-          if (first) { select(first); flyTo(first); }
-          return;
+    function landOn(addr) {
+      if (addr === ROOT_ROW) { select(null); fit(); return true; }
+      if (!resolve(addr)) return false;
+      go(addr);
+      return true;
+    }
+    function follow(row, m) {
+      var ps = pointers(row, m), i, seen = {}, at, up, hops = 0;
+      for (i = 0; i < ps.length; i++) {
+        if (!landOn(ps[i][0])) continue;
+        var pl = (m === "below" || m === "above") ? planeOf(ps[i][0]) : null;
+        if (pl && planeById[pl] && planeById[pl].drawn) setPlane(pl);
+        return true;
+      }
+
+      if (m !== "up" || !ps.length) return false;
+      at = ps[0][0];
+      while (at && !seen[at] && hops++ < UP_CHAIN_MAX) {
+        seen[at] = 1;
+        up = pointers(rowOf(at), "up")[0];
+        if (!up) return false;
+        if (landOn(up[0])) return true;
+        at = up[0];
+      }
+      return false;
+    }
+    function contain(m) {
+      if (m === "up") {
+        if (!selR) return false;
+        var path = pathOf(selR), parent = path.length > 1 ? path[path.length - 2] : null;
+        if (parent) go(parent); else { select(null); fit(); }
+        return true;
+      }
+      var id = selR ? selR.id : null, next = null;
+      if (!id) next = (drawFps.filter(function (f) { return !f.parent && f.kind === "feature"; })[0] || {}).id;
+      else if (groups[id]) next = (groups[id].anchors || [])[0] || (partsIn[id] || [])[0];
+      else if (fp[id]) next = ((kids[id] || [])[0] || {}).id || (partsIn[id] || [])[0];
+      if (!next || !resolve(next)) return false;
+      go(next);
+      return true;
+    }
+    function hint(text) {
+      if (!hintEl) {
+        hintEl = document.createElement("div");
+        hintEl.className = "atlas-overlay atlas-hint";
+        wrap.appendChild(hintEl);
+      }
+      hintEl.textContent = text;
+      hintEl.hidden = false;
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(function () { hintEl.hidden = true; }, HINT_MS);
+    }
+    function move(m) {
+      if (m === "up" && (selNet || selLink != null)) { select(sel); return; }
+      var key = selKey(), row = key ? rowOf(key) : rowOf(SPATIAL_MOVE[m] ? ORIGIN_ROW : ROOT_ROW) || rowOf(ROOT_ROW);
+      if (row && follow(row, m)) return;
+      if ((m === "below" || m === "above") && !pointers(row, m).length) { planeStep(m === "below" ? -1 : 1); return; }
+      if ((m === "up" || m === "down") && !row && contain(m)) return;
+      hint(NEAR ? "no " + MOVE_WORD[m] + (key ? " from " + nameOf(key) : "") + " in the neighbour table"
+        : "this atlas has no neighbour table (graph.json schema " + G.schema + "): rebuild it with embarch-atlas graph");
+    }
+    function upChain(key) {
+      var out = [], seen = {}, at = key, row, up;
+      while (at && out.length < UP_CHAIN_MAX) {
+        row = rowOf(at);
+        if (!row) {
+          var r = resolve(at), path = r ? pathOf(r) : [];
+          if (path[path.length - 1] === at) path = path.slice(0, -1);
+          path.reverse().forEach(function (id) { if (!seen[id]) out.push([id, nameOf(id), ""]); });
+          break;
         }
-        select(id); flyTo(id);
-        return;
+        up = pointers(row, "up")[0];
+        if (!up || up[0] === ROOT_ROW || seen[up[0]]) break;
+        seen[up[0]] = 1;
+        out.push(up);
+        at = up[0];
       }
-      if (level >= levelIx.feature && featChain(focus.f || "").indexOf(id) >= 0) {
-        var inside = (kids[id] || []).map(function (f) { return f.id; });
-        var pick = nearest(inside, cam.x, cam.y);
-        if (pick) { select(pick); flyTo(pick); }
-        return;
-      }
-      select(id); flyTo(id);
+      return out.reverse();
     }
-    function ascend() {
-      if (selNet || selLink != null) { select(sel); return; }
-      if (level >= levelIx.part && focus.g) { select(focus.g); flyTo(focus.g); return; }
-      if (level >= levelIx.group && focus.g) {
-        var up = fp[focus.g].parent || (fp[focus.g].kind === "not-grouped" ? null : focus.f);
-        if (up) { select(up); flyTo(up); return; }
-        select(null); fit();
-        return;
+    function planeChain(key, m) {
+      var out = [], seen = {}, at, nxt;
+      pointers(rowOf(key), m).forEach(function (p) { if (!seen[p[0]]) { seen[p[0]] = 1; out.push(p); } });
+      at = out.length ? out[0][0] : null;
+      while (at && out.length < PLANE_CHAIN_MAX) {
+        nxt = pointers(rowOf(at), m)[0];
+        if (!nxt || seen[nxt[0]]) break;
+        seen[nxt[0]] = 1;
+        out.push(nxt);
+        at = nxt[0];
       }
-      if (level >= levelIx.feature && focus.f) {
-        var parent = fp[focus.f].parent;
-        if (parent && ratio(fp[focus.f].w, fp[focus.f].h) >= fillOf("feature")) { select(parent); flyTo(parent); return; }
-        select(null); fit();
-        return;
-      }
-      select(null);
-    }
-    function sibling(dx, dy) {
-      var cur, pool;
-      if (level >= levelIx.part && focus.g) {
-        pool = partsIn[focus.g] || [];
-        cur = selR && selR.kind === "part" && pool.indexOf(sel) >= 0 ? sel : focus.p;
-      } else if (level >= levelIx.group) {
-        pool = contFps.map(function (f) { return f.id; });
-        cur = focus.g;
-      } else {
-        cur = selR && (selR.kind === "feature" || selR.kind === "strip") && fp[sel].kind !== "not-grouped" ? sel : level >= levelIx.feature ? focus.f : null;
-        var par = cur ? fp[cur].parent || "" : "";
-        pool = featFps.filter(function (f) { return (f.parent || "") === par; }).map(function (f) { return f.id; });
-        MAP.footprints.forEach(function (f) { if (f.kind === "not-grouped" && !par) pool.push(f.id); });
-      }
-      if (!pool.length) return;
-      var from = cur ? centre(cur) : { x: cam.x - dx * 1e6, y: cam.y - dy * 1e6 }, best = null, bs = Infinity;
-      pool.forEach(function (id) {
-        if (id === cur) return;
-        if (hideUnc && elOf[id] && elOf[id].classList.contains("unc")) return;
-        var c = centre(id), vx = c.x - from.x, vy = c.y - from.y, along = vx * dx + vy * dy, across = Math.abs(vx * dy) + Math.abs(vy * dx);
-        if (along <= 0) return;
-        var s = along + across * 2.2;
-        if (s < bs) { bs = s; best = id; }
-      });
-      if (!best) return;
-      select(best);
-      if (ap[best]) H.animateCam(ap[best].x, ap[best].y, cam.z, 260);
-      else flyTo(best);
+      return out;
     }
 
     function setLens(id, on) {
@@ -1122,14 +1146,7 @@
 
     function key(e) {
       var k = e.key;
-      if (k === "Enter") descend();
-      else if (k === "Escape" || k === "Backspace") ascend();
-      else if (k === "[") planeStep(-1);
-      else if (k === "]") planeStep(1);
-      else if (k === "ArrowLeft") sibling(-1, 0);
-      else if (k === "ArrowRight") sibling(1, 0);
-      else if (k === "ArrowUp") sibling(0, -1);
-      else if (k === "ArrowDown") sibling(0, 1);
+      if (MOVE_KEY[k]) move(MOVE_KEY[k]);
       else if (k === "w") inspectorPane.classList.toggle("closed");
       else if (k === "u") setHideUnc();
       else if (k === "f") cycle();
@@ -1154,19 +1171,18 @@
       return out;
     }
     function drawCrumbs() {
-      var loc = locationPath(), sp = selR ? pathOf(selR) : [], ext = [];
-      if (sp.length > loc.length && loc.every(function (x, i) { return sp[i] === x; })) ext = sp.slice(loc.length);
-      var sig = plane + "|" + level + "|" + loc.join(",") + "|" + ext.join(",");
+      var loc = locationPath(), key = selR ? (selR.kind === "pad" ? selR.part : selR.id) : null;
+      var items = key ? upChain(key).concat([[key, nameOf(key), ""]]) : loc.map(function (id) { return [id, nameOf(id), ""]; });
+      var sig = plane + "|" + level + "|" + loc.join(",") + "|" + items.map(function (p) { return p[0]; }).join(",");
       if (sig === lastSig) return;
       lastSig = sig;
       var h = '<button type="button" class="mp-crumb root" data-crumb="">' + esc((G.product || {}).name || G.target || "product") + "</button>";
-      function crumb(id, cls) {
-        var o = feats[id] || groups[id], n = H.node(id);
-        h += '<span class="mp-crumb-sep">›</span><button type="button" class="mp-crumb ' + cls + '" data-crumb="' + esc(id) + '">' + esc(nameOf(id)) + "</button>" +
-          (o ? tagHTML(o.prov) : n && n.kind === "part" ? tagHTML(n.member_prov) : "");
-      }
-      loc.forEach(function (id) { crumb(id, "loc"); });
-      ext.forEach(function (id) { crumb(id, "ext"); });
+      items.forEach(function (p) {
+        var id = p[0], o = feats[id] || groups[id], n = H.node(id), cls = loc.indexOf(id) >= 0 ? "loc" : "ext";
+        var tag = o ? tagHTML(o.prov) : n && n.kind === "part" ? tagHTML(n.member_prov) : p[2] === "?" ? '<span class="mp-tag">?</span>' : "";
+        h += '<span class="mp-crumb-sep">›</span>' + (resolve(id) ? '<button type="button" class="mp-crumb ' + cls + '" data-crumb="' + esc(id) + '">' + esc(nameOf(id)) + "</button>"
+          : '<span class="mp-crumb ' + cls + ' loose" title="' + esc(id) + '">' + esc(p[1] || id) + "</span>") + tag;
+      });
       crumbsEl.innerHTML = h + '<span class="atlas-spacer"></span><span class="mp-crumb-plane">' + esc(planeById[plane].name) + " plane</span>";
     }
 
@@ -1176,8 +1192,17 @@
       return String(p.state || "").replace(/-/g, " ");
     }
     function coreIds() {
-      var out = [], seen = {};
+      var out = [], seen = {}, key = selKey();
       function add(id) { if (id && !seen[id] && planeOf(id)) { seen[id] = 1; out.push(id); } }
+      if (key && rowOf(key)) {
+        coreLabel = {};
+        var keep = function (p) { coreLabel[p[0]] = p[1]; add(p[0]); };
+        planeChain(key, "below").reverse().forEach(keep);
+        upChain(key).forEach(keep);
+        add(key);
+        planeChain(key, "above").forEach(keep);
+        return out;
+      }
       if (selNet) {
         var net = H.net(selNet);
         ((net.fw || {}).port || []).forEach(function (p) { add("pin:" + p); });
@@ -1226,6 +1251,7 @@
     function chipLabel(id) {
       var e = ents[id];
       if (e && e.kind === "req") return e.label + (e.text ? " “" + e.text + "”" : "");
+      if (!resolve(id) && coreLabel[id]) return coreLabel[id];
       return nameOf(id);
     }
     function drawCore() {
@@ -1265,7 +1291,7 @@
         if (cutAfter === p.id) h += '<button type="button" class="mp-core-break ' + esc(probsHere[0].sev) + '" data-core="prob:' + esc(probsHere[0].id) + '" title="' + esc(probsHere[0].title) + '">✗ ' + esc(probsHere[0].id) + "</button>";
       });
       if (!cutAfter && probsHere.length) h += '<button type="button" class="mp-core-break ' + esc(probsHere[0].sev) + '" data-core="prob:' + esc(probsHere[0].id) + '" title="' + esc(probsHere[0].title) + '">✗ ' + esc(probsHere[0].id) + "</button>";
-      if (!n) h += '<span class="mp-core-hint">select anything: its cut through every plane shows here. <kbd>Enter</kbd> descends, <kbd>Esc</kbd> ascends, <kbd>[</kbd> <kbd>]</kbd> change plane, <kbd>?</kbd> all keys</span>';
+      if (!n) h += '<span class="mp-core-hint">select anything: its cut through every plane shows here. <kbd>Enter</kbd> goes in, <kbd>Esc</kbd> out, <kbd>[</kbd> <kbd>]</kbd> a plane down or up, arrows move on the map, <kbd>?</kbd> all keys</span>';
       coreEl.innerHTML = h;
     }
     function showTrail(t) {
@@ -1764,6 +1790,9 @@
       [crumbsEl, elevEl, coreEl, lensEl, levelEl, noteEl].forEach(function (e) { e.textContent = ""; });
       while (labels.firstChild) labels.removeChild(labels.firstChild);
       if (movedEl && movedEl.parentNode) movedEl.parentNode.removeChild(movedEl);
+      if (hintEl && hintEl.parentNode) hintEl.parentNode.removeChild(hintEl);
+      clearTimeout(hintTimer);
+
       labels.style.transform = "";
       wrap.className = "atlas-map-wrap";
       inspectorPane.classList.remove("closed");
