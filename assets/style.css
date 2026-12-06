@@ -3063,3 +3063,4 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .show-changed .mp-ghost.k-group:not(.d-group-block):not(.d-group-outline), .show-changed .mp-ghl.k-group:not(.d-group-block):not(.d-group-outline),
 .show-changed .mp-ghost.k-part:not(.d-part-symbol), .show-changed .mp-ghl.k-part:not(.d-part-symbol),
 .show-changed .mp-ghost.k-feature:not(.d-feature-tile):not(.d-feature-outline), .show-changed .mp-ghl.k-feature:not(.d-feature-tile):not(.d-feature-outline) { display: none; }
+#atlas-map .mp-face.with-block .mp-face-lbl { display: none; }

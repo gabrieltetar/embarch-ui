@@ -634,9 +634,18 @@
       return L;
     }
 
+    function blockShown(id) {
+      var t = fp[id] ? tok(id) : null;
+      return !!t && !!(t["d-periph-block"] || t["d-group-block"] || t["d-group-outline"]);
+    }
     function syncClasses() {
       var lv = MAP.levels[level];
       applyTokens();
+      faceEls.forEach(function (fe) {
+        var b = fp[fe.fc.block];
+        fe.g.classList.toggle("with-block", !!b && !!ORIGIN && b.parent === ORIGIN.tile && blockShown(b.id));
+      });
+
       var c = ["atlas-map-wrap", "mp-on", "pl-" + plane, "lv-" + level];
       LENSES.forEach(function (l) { if (lensOn[l.id]) c.push("lens-" + l.id); });
       if (changedOn()) c.push("show-changed");
@@ -1886,7 +1895,8 @@
       var movedNames = (MAP.moved.ids || []).map(nameOf);
       movedEl = document.createElement("div");
       movedEl.className = "atlas-overlay atlas-moved";
-      movedEl.innerHTML = '<span class="mp-moved-t">Moved since the last build' + (MAP.moved.reason ? ": " + esc(MAP.moved.reason) : "") +
+      movedEl.innerHTML = '<span class="mp-moved-t">Map layout: ' + esc(MAP.moved.reason || MAP.moved.mode) +
+
         (movedNames.length ? " · " + esc(movedNames.slice(0, 6).join(", ")) + (movedNames.length > 6 ? " +" + (movedNames.length - 6) : "") : "") +
         '</span><button type="button" class="mp-core-x" data-moved-close="1" title="Dismiss">✕</button>';
       movedEl.onclick = function (ev) { if (ev.target.closest("[data-moved-close]")) movedEl.hidden = true; };

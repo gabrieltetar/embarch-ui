@@ -81,7 +81,7 @@ def project(tmp: Path):
     variant = copy.deepcopy(base)
     variant["map"]["moved"] = {"mode": "floor", "ids": ["feat:debug"], "reason": "answering a tier question moved Debug into its zone"}
     next(f for f in variant["map"]["footprints"] if f["id"] == "feat:debug")["card"] = True
-    next(f for f in variant["features"] if f["id"] == "feat:charging")["requirements"][0]["historic"] = True
+    next(f for f in variant["features"] if f.get("requirements"))["requirements"][0]["historic"] = True
     future = copy.deepcopy(base)
     future["schema"] = 4
     atlases = {
@@ -131,11 +131,15 @@ def with_walk_rows(g):
     ph, mcu, product = ptr("feat:ph-measurement", "pH measurement"), ptr("feat:mcu-core", "MCU core"), ptr("product", "PL-1 pocket pH logger", "?")
     buf, gain, u5 = ptr("grp:main:probe-buffer", "Probe input buffer"), ptr("grp:main:gain-filter", "Gain and filter", "?"), ptr("grp:main:u5", "U5 REF3025", "?")
     adc = ptr("periph:ADC1", "ADC1")
+    g["near"].setdefault("product", row("PL-1", "product", None, None, [], down=[ph, mcu]))
+    g["near"].setdefault("origin", row("MCU core", "origin", "platform", "feat:mcu-core", [mcu], w=ph, e=ptr("feat:log-storage", "Log storage", "?")))
     g["near"].update({
         "feat:ph-measurement": row("pH measurement", "feature", "core", "feat:ph-measurement", [ptr("tier:core", "Core")], down=[buf, gain, u5], e=mcu, s=ptr("feat:charging", "Charging")),
         "tier:core": row("Core", "tier", "core", None, [product], down=[ph, ptr("feat:log-storage", "Log storage", "?")]),
         "grp:main:probe-buffer": row("Probe input buffer", "group", "core", "feat:ph-measurement", [ph], down=[ptr("hw:main:U3", "U3")], e=gain, next=[gain], beside=[u5]),
         "grp:main:gain-filter": row("Gain and filter", "group", "core", "feat:ph-measurement", [ph], w=buf, e=adc, next=[adc], prev=[buf]),
+        "grp:main:u5": row("U5 REF3025", "group", "core", "feat:ph-measurement", [ph], down=[ptr("hw:main:U5", "U5")], beside=[buf], next=[buf, gain]),
+
         "periph:ADC1": row("ADC1", "periph", "platform", "feat:mcu-core", [mcu], below=[ptr("pin:PA0", "PA0")], above=[ptr("code:fw:drivers/adc_afe", "drivers/adc_afe")],
                            prev=[gain], w=gain),
         "feat:mcu-core": row("MCU core", "feature", "platform", "feat:mcu-core", [ptr("tier:platform", "Platform")], down=[ptr("grp:main:mcu-core", "MCU U1")], w=ph,
@@ -168,7 +172,9 @@ def with_changes(g, base_id):
     g = copy.deepcopy(g)
     sense = next(x for x in g["groups"] if x["id"] == "grp:main:charge-sense")
     next(m for m in sense["members"] if m["id"] == "hw:main:R17")["changed"] = [{"field": "value", "was": "20 mΩ", "now": "25 mΩ"}]
-    g["map"]["footprints"].append({"id": GHOST, "kind": "group", "parent": "feat:charging", "board": "main", "x": 600.0, "y": 1000.3, "w": 220.0, "h": 150.0, "ghost": True})
+    charging = next(f for f in g["map"]["footprints"] if f["id"] == "feat:charging")
+    g["map"]["footprints"].append({"id": GHOST, "kind": "group", "parent": "feat:charging", "board": "main",
+                                   "x": charging["x"] + charging["w"] - 240.0, "y": charging["y"] + 60.0, "w": 220.0, "h": 150.0, "ghost": True})
     g["changes"] = {"base": base_id, "warnings": [], "entities": {
         "hw:main:R17": {"kind": "changed", "was": {"value": "20 mΩ"}, "now": {"value": "25 mΩ"}, "why": None},
         "grp:main:j5": {"kind": "moved", "was": "feat:debug", "now": None, "why": "the driver code:fw:drivers/expansion is not in this build"},
@@ -302,13 +308,19 @@ def main() -> int:
         purpose = next(s for s in g["map"]["panel"] if s["kind"] == "purpose")
         check("the panel opens with the purpose, then the tiers in the served order",
               h4 and h4[0] == purpose["title"] and [t for t in h4 if t in want] == want, h4)
+        q = g["story"]["questions"]
+        story_text = js("return document.querySelector('#atlas-inspector .mp-story').textContent")
         check("with the story's state, its open questions and the commands to copy",
-              js("return document.querySelector('#atlas-inspector .mp-story').textContent.indexOf(arguments[0] + ' questions open') >= 0", [str(g["story"]["questions"]["open"])])
-              and js("return [...document.querySelectorAll('#atlas-inspector .mp-story code')].map(e => e.textContent)") == [g["story"]["questions"]["cmd"], g["story"]["confirm_cmd"]])
+              ((str(q["open"]) + " question") in story_text) == bool(q["open"])
+              and js("return [...document.querySelectorAll('#atlas-inspector .mp-story code')].map(e => e.textContent)") == [c for c in [q["cmd"] if q["open"] else None, g["story"]["confirm_cmd"]] if c], story_text)
         check("the feature slab carries the story line", "story" in js("return document.querySelector('.mp-slab[data-plane=\"feat\"] .mp-slab-story').textContent"))
         drawer_chip = next(f for f in g["map"]["footprints"] if f.get("chip"))
         check("an empty drawer strip is a one-line chip", js("return !!document.querySelector('.mp-f.strip.chip[data-id=\"'+arguments[0]+'\"]')", [drawer_chip["id"]]))
-        check("no notice when nothing moved", shown(".atlas-moved") == 0)
+        moved = g["map"]["moved"]
+        check("one notice from map.moved, none when nothing moved",
+              shown(".atlas-moved") == (0 if moved["mode"] == "none" else 1)
+              and (moved["mode"] == "none" or (moved["reason"] or "") in js("return document.querySelector('.atlas-moved').textContent")))
+
 
         js("location.hash = '#atlas?focus=feat:debug&atlas=' + arguments[0]", [ids["variant"]])
         wait("return window.__atlas.state().atlas === %s ? 1 : 0" % json.dumps(ids["variant"]))
@@ -319,9 +331,10 @@ def main() -> int:
               shown(".atlas-moved") == 1 and variant["map"]["moved"]["reason"] in js("return document.querySelector('.atlas-moved').textContent"))
         check("a feature with no hardware is a card, and its panel says so",
               js("return !!document.querySelector('.mp-f.card[data-id=\"feat:debug\"]')") and "No circuit group" in js("return document.getElementById('atlas-inspector').textContent"))
-        js("window.__atlas.go('feat:charging')")
+        js("window.__atlas.go(arguments[0])", [next(f["id"] for f in variant["features"] if f.get("requirements"))])
         settle()
         check("a requirement link from a history section is struck through",
+
               js("var e=document.querySelector('#atlas-inspector .mp-req.historic .mp-req-text'); return e && getComputedStyle(e).textDecorationLine") == "line-through")
         js("location.hash = '#atlas?focus=feat:debug&atlas=pl1@0000000000ff'")
         settle()
@@ -345,7 +358,7 @@ def main() -> int:
         js("window.__atlas.select(null)")
         js("window.__atlas.key('ArrowRight')")
         settle()
-        check("with nothing selected, an arrow leaves the origin by its row", state()["sel"] == g["near"]["origin"]["e"][0], state()["sel"])
+        check("with nothing selected, an arrow leaves the origin by its row", state()["sel"] == walked["near"]["origin"]["e"][0], state()["sel"])
         js("window.__atlas.go(arguments[0])", [WALK_START])
         settle()
         visited = [state()["sel"]]
