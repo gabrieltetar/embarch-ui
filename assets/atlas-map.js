@@ -286,8 +286,8 @@
       var t = tiers[f.tier], s = "";
       if (f.tier) s += " tier-" + f.tier + (t && t.emph ? " emph-" + t.emph : "");
       if (ORIGIN && ORIGIN.tile === f.id) s += " origin";
-      if (f.card) s += " card";
-      if (f.chip) s += " chip";
+      if (f.card) s += " nohw";
+      if (f.chip) s += " oneline";
       if (f.ghost) s += " gone";
       if (o) return "feat k-" + o.kind + (f.parent ? " sub" : "") + olClass(o.prov) + " w-" + o.worst + s;
       return (f.kind === "origin-card" ? "ocard" : "strip") + " k-" + f.kind + s;
@@ -377,7 +377,8 @@
       var pg = el("g", { "class": "mp-ports" }, host);
       (o.ports || []).forEach(function (p) { if (p.x != null && p.y != null) buildPort(pg, f, p); });
       var l = tokEl(document.createElement("div"), tierOf[f.id]);
-      l.className = "mp-gl" + olClass(o.prov) + " w-" + o.worst + (o.empty ? " empty" : "");
+      l.className = "mp-gl" + olClass(o.prov) + " w-" + o.worst + (o.empty ? " empty" : "") + ((o.stage || []).length ? " stage" : "");
+
       l.innerHTML = '<div class="mp-gl-tab tk-group-name"><span class="mp-name">' + esc(o.name) + "</span>" + tagHTML(o.prov) + chgHTML(o.id) +
         '<span class="mp-roll tk-group-roll">' + rollHTML(o.roll || {}) + "</span></div>" +
         '<div class="mp-gl-body"><div class="mp-gl-purpose tk-group-purpose">' + tagHTML(o.prov) + esc(o.purpose || "") + "</div>" +
@@ -745,8 +746,8 @@
         gh.l.classList.toggle("xs", gh.f.w * z < BLOCK_LABEL_MIN_PX || gh.f.h * z < 12);
       });
       chipEls.forEach(function (c) {
-
         placeBox(c.l, c.c, z);
+        c.l.style.lineHeight = fx(c.c.h * z) + "px";
         c.l.classList.toggle("xs", c.c.w * z < CHIP_LABEL_MIN_PX || c.c.h * z < 11);
       });
       zoneEls.forEach(function (zl) {

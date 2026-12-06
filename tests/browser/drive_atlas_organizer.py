@@ -322,7 +322,7 @@ def main() -> int:
               and js("return [...document.querySelectorAll('#atlas-inspector .mp-story code')].map(e => e.textContent)") == [c for c in [q["cmd"] if q["open"] else None, g["story"]["confirm_cmd"]] if c], story_text)
         check("the feature slab carries the story line", "story" in js("return document.querySelector('.mp-slab[data-plane=\"feat\"] .mp-slab-story').textContent"))
         drawer_chip = next(f for f in g["map"]["footprints"] if f.get("chip"))
-        check("an empty drawer strip is a one-line chip", js("return !!document.querySelector('.mp-f.strip.chip[data-id=\"'+arguments[0]+'\"]')", [drawer_chip["id"]]))
+        check("an empty drawer strip is a one-line chip", js("return !!document.querySelector('.mp-f.strip.oneline[data-id=\"'+arguments[0]+'\"]')", [drawer_chip["id"]]))
         moved = g["map"]["moved"]
         check("one notice from map.moved, none when nothing moved",
               shown(".atlas-moved") == (0 if moved["mode"] == "none" else 1)
@@ -337,7 +337,7 @@ def main() -> int:
         check("one notice says what moved since the last build",
               shown(".atlas-moved") == 1 and variant["map"]["moved"]["reason"] in js("return document.querySelector('.atlas-moved').textContent"))
         check("a feature with no hardware is a card, and its panel says so",
-              js("return !!document.querySelector('.mp-f.card[data-id=\"feat:debug\"]')") and "No circuit group" in js("return document.getElementById('atlas-inspector').textContent"))
+              js("return !!document.querySelector('.mp-f.nohw[data-id=\"feat:debug\"]')") and "No circuit group" in js("return document.getElementById('atlas-inspector').textContent"))
         js("window.__atlas.go(arguments[0])", [next(f["id"] for f in variant["features"] if f.get("requirements"))])
         settle()
         check("a requirement link from a history section is struck through",

@@ -2951,13 +2951,13 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .mp-origin-mark { pointer-events: auto; }
 .mp-origin-mark path { stroke: var(--accent-strong); stroke-width: 1.6; fill: none; }
 .mp-origin-mark circle { fill: var(--bg-canvas); stroke: var(--accent-strong); stroke-width: 1.6; }
-.mp-f.card > .mp-f-rect { fill: color-mix(in oklch, var(--mp-tile) 70%, var(--mp-proposed) 6%); stroke-dasharray: 4 4; }
+.mp-f.nohw > .mp-f-rect { fill: color-mix(in oklch, var(--mp-tile) 70%, var(--mp-proposed) 6%); stroke-dasharray: 4 4; }
 .mp-fl-card { color: var(--warning); }
 .mp-f.ocard > .mp-f-rect { fill: var(--mp-tile); stroke: var(--text-secondary); stroke-width: 2; stroke-dasharray: 6 3; }
 .mp-fl.ocard .mp-name { font-size: 13px; }
 .mp-fl-reason { white-space: normal; }
-.mp-f.strip.chip > .mp-f-rect { stroke-dasharray: none; stroke: var(--border-strong); fill: var(--bg-surface); }
-.mp-fl.strip.chip { justify-content: center; padding-top: 0; padding-bottom: 0; }
+.mp-f.strip.oneline > .mp-f-rect { stroke-dasharray: none; stroke: var(--border-strong); fill: var(--bg-surface); }
+.mp-fl.strip.oneline { justify-content: center; padding-top: 0; padding-bottom: 0; }
 .mp-f.gone > .mp-f-rect, .mp-g.gone > .mp-g-rect, .mp-p.gone > .mp-p-rect { stroke-dasharray: 3 4; fill: none !important; stroke: var(--text-tertiary); }
 .mp-g.empty > .mp-g-rect { stroke-dasharray: 2 5; fill: none !important; }
 
@@ -2995,7 +2995,8 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .mp-chip-b.loose { cursor: default; }
 .mp-chip-b:hover rect { stroke-width: 2.4; }
 .mp-cl { position: absolute; box-sizing: border-box; display: none; align-items: center; justify-content: center; padding: 0 5px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 600 10.5px var(--font-ui); color: var(--text-primary); pointer-events: none; }
-.mp-on .mp-cl.l-chip-label { display: flex; }
+.mp-on .mp-cl.l-chip-label { display: block; text-align: center; }
+
 .mp-cl.ext { color: var(--text-secondary); font-style: italic; }
 
 .mp-face { display: none; }
@@ -3064,3 +3065,5 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .show-changed .mp-ghost.k-part:not(.d-part-symbol), .show-changed .mp-ghl.k-part:not(.d-part-symbol),
 .show-changed .mp-ghost.k-feature:not(.d-feature-tile):not(.d-feature-outline), .show-changed .mp-ghl.k-feature:not(.d-feature-tile):not(.d-feature-outline) { display: none; }
 #atlas-map .mp-face.with-block .mp-face-lbl { display: none; }
+.mp-on .mp-gl.stage.d-chain-ribbon .mp-gl-tab { top: 9px; }
+.mp-fl.strip.oneline .mp-fl-head .mp-name { white-space: nowrap; display: block; text-overflow: ellipsis; max-width: 100%; }
