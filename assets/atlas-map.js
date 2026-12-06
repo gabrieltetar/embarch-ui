@@ -446,20 +446,23 @@
       zoneEls.push({ z: zn, l: l });
     });
 
+    function periphName(label) {
+      return String(label).replace(/^GLOBAL_/, "").replace(/_(S|NS)$/, "");
+    }
     blockFps.forEach(function (f) {
       var ref = f.kind === "periph-ref", real = ref ? fp[f.of] : f, ent = periphEntry({ of: f.of, parent: real ? real.parent : f.parent });
       var n = H.node(f.of), prov = f.prov || (ent ? ent.prov : null), scope = f.scope || (ent ? ent.scope : null);
-      var name = n ? n.label : String(f.of).replace(/^periph:/, "");
-      var warn = !ref && !!f.warn;
-      var g = tokEl(el("g", { "class": "mp-p" + (ref ? " ref" : "") + (warn ? " warn" : "") + olClass(prov), "data-id": ref ? f.id : f.of }, gGroups), tierOf[f.id]);
+      var name = periphName(n ? n.label : String(f.of).replace(/^periph:/, ""));
+      var warn = !ref && !!f.warn, change = !ref && f.change ? f.change : null;
+      var g = tokEl(el("g", { "class": "mp-p" + (ref ? " ref" : "") + (warn ? " warn" : "") + (change ? " change" : "") + olClass(prov), "data-id": ref ? f.id : f.of }, gGroups), tierOf[f.id]);
       if (ref && (f.pts || []).length > 1) el("path", { "class": "mp-p-line", d: pathD(f.pts) }, g);
       el("rect", { "class": "mp-p-rect", x: fx(f.x), y: fx(f.y), width: fx(f.w), height: fx(f.h), rx: warn ? fx(f.h / 2) : 3 }, g);
-      el("title", {}, g).textContent = name + (warn ? " · enabled in the devicetree, serves no feature: is it needed?" : (scope ? " · " + scope : "")) +
+      el("title", {}, g).textContent = name + (change ? " · decided: " + change.status + " in the devicetree" : (warn ? " · enabled in the devicetree, serves no feature: is it needed?" : (scope ? " · " + scope : ""))) +
         (ent && ent.via ? " · " + ent.via : "") + (ref ? " · stands in for the block on the origin tile" : "");
       if (!ref) elOf[f.of] = g;
       var l = tokEl(document.createElement("div"), tierOf[f.id]);
-      l.className = "mp-pl" + (ref ? " ref" : "") + (warn ? " warn" : "") + olClass(prov);
-      l.innerHTML = warn ? '<span class="mp-pl-name">⚠ ' + esc(name) + '</span><span class="mp-pl-scope">no feature · needed?</span>' :
+      l.className = "mp-pl" + (ref ? " ref" : "") + (warn ? " warn" : "") + (change ? " change" : "") + olClass(prov);
+      l.innerHTML = change ? '<span class="mp-pl-name">⊘ ' + esc(name) + '</span><span class="mp-pl-scope">decided: ' + esc(change.status) + "</span>" : warn ? '<span class="mp-pl-name">⚠ ' + esc(name) + '</span><span class="mp-pl-scope">no feature · needed?</span>' :
         '<span class="mp-pl-name">' + esc(name) + "</span>" + tagHTML(prov) + (scope ? '<span class="mp-pl-scope">' + esc(scope) + "</span>" : "");
       labels.appendChild(l);
       if (!ref) lblOf[f.of] = l;
@@ -531,7 +534,7 @@
     var FACE_PATH = { w: "M-7,0L0,-5L0,5Z", e: "M7,0L0,-5L0,5Z", n: "M0,-7L-5,0L5,0Z", s: "M0,7L-5,0L5,0Z" };
     var FACE_TEXT = { w: { x: 6, y: 3.5, a: "start" }, e: { x: -6, y: 3.5, a: "end" }, n: { x: 0, y: 14, a: "middle" }, s: { x: 0, y: -8, a: "middle" } };
     if (ORIGIN) (ORIGIN.faces || []).forEach(function (fc) {
-      var n = H.node(fc.periph), name = n ? n.label : String(fc.periph).replace(/^periph:/, ""), side = FACE_PATH[fc.side] ? fc.side : "e";
+      var n = H.node(fc.periph), name = periphName(n ? n.label : String(fc.periph).replace(/^periph:/, "")), side = FACE_PATH[fc.side] ? fc.side : "e";
       var g = tokEl(el("g", { "class": "mp-face side-" + side, "data-face": fc.block || fc.periph, transform: "translate(" + fx(fc.x) + "," + fx(fc.y) + ")" }, gOver), tierOf[ORIGIN.tile]);
       var inner = el("g", {}, g), at = FACE_TEXT[side];
       el("path", { "class": "mp-face-mark", d: FACE_PATH[side] }, inner);
@@ -1627,7 +1630,8 @@
     }
 
     function nodePanel(r, focus) {
-      var n = r.o, h = H.nodeHead(n), warnFp = fp[n.id] && fp[n.id].warn;
+      var n = r.o, h = H.nodeHead(n), warnFp = fp[n.id] && fp[n.id].warn, changeFp = fp[n.id] && fp[n.id].change;
+      if (changeFp) h += '<div class="mp-warn mp-p-change"><b>Decided change</b> · the engineer decided status ' + esc(changeFp.status) + ' for this peripheral; this build still enables it. The change to make in the firmware\'s devicetree:<div class="mp-cmd"><span class="mono">' + esc(changeFp.overlay || "") + '</span><button type="button" class="btn" data-copy="' + esc(changeFp.overlay || "") + '">Copy</button></div></div>' + probsOf([n.id]);
       if (warnFp) h += '<div class="mp-warn mp-p-warn"><b>Warning</b> · enabled in the devicetree and serves no feature the atlas can trace (devicetree references, drivers, pins, register access, interrupts, activities). Is it needed? The question round asks: <span class="mono">embarch-atlas story ask</span></div>' + probsOf([n.id]);
       if (periphUse[n.id]) {
         h += '<div class="at-sec mp-serves"><h4>Features it serves · ' + periphUse[n.id].length + '</h4><div class="mp-members">' + periphUse[n.id].map(function (u) {
@@ -1888,8 +1892,9 @@
     function changedOn() { return !!changedBase && !!CHANGES && changedBase === CHANGES.base; }
     function changedMsg() {
       if (!changedBase) return "";
-      if (changedBase === G.atlas) return "no change: this is the atlas on the map";
-      if (changedOn()) return changedLens && changedLens.count ? changedLens.count + " changed since " + changedBase : "no change since " + changedBase;
+      if (changedBase === G.atlas && !changedOn()) return "no change: this is the atlas on the map";
+      var since = changedBase === G.atlas ? "an earlier build of this atlas" : changedBase;
+      if (changedOn()) return changedLens && changedLens.count ? changedLens.count + " changed since " + since : "no change since " + since;
       return "this atlas holds what changed since " + (CHANGES && CHANGES.base ? CHANGES.base : "no base") + " only. To compare with " + changedBase + ": embarch-atlas join " + G.atlas + " --base " + changedBase;
 
     }

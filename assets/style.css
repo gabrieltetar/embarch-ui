@@ -2975,6 +2975,11 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .mp-p.warn > .mp-p-rect { fill: var(--warning-soft-bg); stroke: var(--warning); stroke-dasharray: 6 3; stroke-width: 1.8; }
 .mp-pl.warn .mp-pl-name { color: var(--warning); }
 .mp-pl.warn .mp-pl-scope { color: var(--warning); opacity: .85; }
+.mp-p.change > .mp-p-rect { fill: none; stroke: var(--text-tertiary); stroke-dasharray: 2 3; stroke-width: 1.6; }
+.mp-pl.change .mp-pl-name { color: var(--text-secondary); text-decoration: line-through; }
+.mp-pl.change .mp-pl-scope { color: var(--text-tertiary); }
+.mp-p-change { border-color: var(--text-tertiary); }
+.mp-p-change .mp-cmd { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
 .mp-pl { position: absolute; box-sizing: border-box; display: none; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1px; padding: 0 7px; overflow: hidden; pointer-events: none; font-family: var(--font-ui); }
 .mp-on .mp-pl.d-periph-block { display: flex; }
 .mp-p-line { fill: none; stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 4 4; stroke-opacity: .7; vector-effect: non-scaling-stroke; }
