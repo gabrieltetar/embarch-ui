@@ -224,7 +224,9 @@ def main() -> int:
         before = shown("#atlas-map .mp-g-rect")
         js("window.__atlas.key('u')")
         proposed_groups = sum(1 for x in g["groups"] if g["vocab"]["prov"][x["prov"]]["proposed"])
-        check("the toggle hides what is not confirmed", shown("#atlas-map .mp-g-rect") == before - proposed_groups and state()["hideUnc"], (before, shown("#atlas-map .mp-g-rect")))
+        dimmed = js("return [...document.querySelectorAll('#atlas-map .mp-g')].filter(e => e.querySelector('.mp-g-rect') && getComputedStyle(e).display !== 'none' && +getComputedStyle(e).opacity < 0.5).length")
+        check("the toggle dims what is not confirmed and keeps the map's shape", shown("#atlas-map .mp-g-rect") == before and dimmed == proposed_groups and state()["hideUnc"],
+              (before, shown("#atlas-map .mp-g-rect"), dimmed, proposed_groups))
         js("window.__atlas.key('u')")
 
         chips = js("return [...document.querySelectorAll('#atlas-lens-chips .mp-lens')].map(e => [e.dataset.lens, e.classList.contains('on')])")

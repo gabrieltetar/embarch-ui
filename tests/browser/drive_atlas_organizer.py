@@ -238,7 +238,8 @@ def main() -> int:
               and all((str(z["drafted"]) + " drafted" in dict(heads)[z["id"]]) == (z["drafted"] > 0) for z in zones), heads)
         core_tiles = [f["id"] for f in tops if f.get("tier") == "core"]
         tags = js("return [...document.querySelectorAll('.mp-fl.tier-core:not(.sub) .mp-tier')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.textContent)")
-        check("each core tile's head carries its tier tag, drafted ones marked", len(tags) == len(core_tiles) and all(t.endswith("?") for t in tags), tags)
+        core_head = next((h[1] for h in heads if h[0] == "west-core"), "")
+        check("a core tile's head drops the tier tag its zone heading already says", not tags and core_head.startswith("Core"), (tags, core_head))
         sw = lambda fid: js("return parseFloat(getComputedStyle(document.querySelector('.mp-f[data-id=\"'+arguments[0]+'\"] > .mp-f-rect')).strokeWidth)", [fid])
         power = next(f["id"] for f in tops if f.get("tier") == "power")
         check("the core tiles have the heavy outline", all(sw(c) > sw(power) for c in core_tiles), [sw(c) for c in core_tiles] + [sw(power)])
@@ -250,8 +251,9 @@ def main() -> int:
         core_groups = [x["id"] for x in g["groups"] if fpm.get(x["id"]) and fpm[x["id"]]["parent"] in core_tiles]
         drawn = js("return [...document.querySelectorAll('.mp-gl')].filter(e => !e.classList.contains('xs') && getComputedStyle(e.querySelector('.mp-gl-tab')).display !== 'none').length")
         heights = js("return [...document.querySelectorAll('.mp-gl .mp-gl-tab .mp-name')].filter(e => getComputedStyle(e).display !== 'none' && e.getClientRects().length).map(e => e.getBoundingClientRect().height)")
-        check("at home the core's group names are drawn, none overlapping, each at least 11 px high",
-              drawn >= len(core_groups) and not overlaps(names) and heights and min(heights) >= 11, (drawn, len(core_groups), overlaps(names), heights and min(heights)))
+        hidden_fit = js("return [...document.querySelectorAll('.mp-gl.xs')].every(e => e.getBoundingClientRect().width - 34 < 6.9 * e.querySelector('.mp-name').textContent.length * 2 / 3)")
+        check("at home a core group name is drawn when two-thirds of it fits, none overlapping, each at least 11 px high",
+              drawn >= 1 and hidden_fit and not overlaps(names) and heights and min(heights) >= 11, (drawn, len(core_groups), hidden_fit, overlaps(names), heights and min(heights)))
         power_groups = [x["id"] for x in g["groups"] if fpm.get(x["id"]) and fpm[x["id"]]["parent"] in [f["id"] for f in tops if f.get("tier") == "power"]]
         visible_power = js("return arguments[0].filter(id => { var e=document.querySelector('.mp-g[data-id=\"'+id+'\"] > .mp-g-rect'); return e && getComputedStyle(e).display !== 'none'; })", [power_groups])
         check("a power tile's groups are not drawn at the first screen", power_groups and not visible_power, visible_power)
@@ -326,8 +328,8 @@ def main() -> int:
         link_id = variant["map"]["links"][0]["id"]
         js("window.__atlas.select(null); window.__atlas.key('u')")
         settle()
-        check("Hide unconfirmed hides a link the proposed lens marks by its id",
-              js("var e=document.querySelector('.mp-link[data-link=\"0\"]'); return e && getComputedStyle(e).display") == "none", link_id)
+        check("Hide unconfirmed dims a link the proposed lens marks by its id",
+              js("var e=document.querySelector('.mp-link[data-link=\"0\"]'); return e && getComputedStyle(e).display !== 'none' && +getComputedStyle(e).opacity < 0.5"), link_id)
         js("window.__atlas.key('u')")
         js("location.hash = '#atlas?focus=feat:debug&atlas=pl1@0000000000ff'")
 

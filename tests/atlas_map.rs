@@ -11,7 +11,7 @@ const STYLE_CSS: &str = include_str!("../assets/style.css");
 
 const DRAWN_AT_EVERY_LEVEL: [&str; 3] = ["strip", "pin-stub", "cite"];
 const NO_GEOMETRY_IN_THE_CONTRACT: [&str; 1] = ["wire"];
-const FOOTPRINT_KINDS: [&str; 8] = ["feature", "group", "unassigned", "not-grouped", "no-home", "origin-card", "periph", "periph-ref"];
+const FOOTPRINT_KINDS: [&str; 9] = ["feature", "group", "unassigned", "not-grouped", "no-home", "origin-card", "periph", "periph-ref", "periph-fold"];
 
 fn graph() -> Value {
     serde_json::from_str(FIXTURE).expect("the PL-1 fixture parses")
