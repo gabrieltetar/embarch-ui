@@ -180,6 +180,35 @@ def main() -> int:
         rq("POST", b + "/url", {"url": UI + "/#atlas?cfg=" + "main@A%2Bchg-100ma%2Bled-dim"})
         got = wait("var h = window.__atlas && window.__atlas.hardware(); return h && h.expr === 'main@A+chg-100ma+led-dim' ? h.expr : null")
         check("an expression holding + round-trips when the link encodes it", got == plus["expr"], got)
+
+        rq("POST", b + "/url", {"url": UI + "/#atlas"})
+        rq("POST", b + "/refresh", {})
+        wait("var h = window.__atlas && window.__atlas.hardware(); return h && h.primary")
+        time.sleep(0.6)
+        marks = g["map"]["marks"]
+        on = [m for m in marks if m["state"] == "on" and m["pts"]]
+        vis = lambda sel: js("return [...document.querySelectorAll(arguments[0])].filter(e => getComputedStyle(e).display !== 'none').length", [sel])
+        check("every operation of a rework that is on is drawn where it acts", vis("#atlas-map .mp-rw.st-on") == len(on), (vis("#atlas-map .mp-rw.st-on"), len(on)))
+        draft = js("var e = document.querySelector('#atlas-map .mp-rw[data-rw=\"rw:main:temp-adc\"]'); return e ? [e.classList.contains('unc'), getComputedStyle(e).display, +getComputedStyle(e).opacity] : null")
+        check("a proposed rework that is off is drawn dashed and ghosted under the reworks lens", draft and draft[0] and draft[1] != "none" and draft[2] < 1, draft)
+        js("document.querySelector('#atlas-lens-chips [data-lens=\"reworks\"]').click()")
+        time.sleep(0.2)
+        check("turning the reworks lens off hides what is off and keeps what is on",
+              vis("#atlas-map .mp-rw.st-off") == 0 and vis("#atlas-map .mp-rw.st-on") == len(on))
+        js("document.querySelector('#atlas-map .mp-rw[data-rw=\"rw:main:chg-100ma\"] *').dispatchEvent(new MouseEvent('click', {bubbles: true}))")
+        time.sleep(0.5)
+        st = state()
+        txt = js("return document.getElementById('atlas-inspector').textContent")
+        check("a click on a rework's mark opens the rework: its operations, what it fixes", st["rework"] == "rw:main:chg-100ma" and
+              "value R8 2k -> 10k" in txt and "Fixes" in txt, (st["rework"], txt[:120]))
+        rq("POST", b + "/url", {"url": UI + "/#atlas?focus=rw:main:pads"})
+        got = wait("var s = window.__atlas && window.__atlas.map(); return s && s.rework === 'rw:main:pads' ? s.rework : null")
+        txt = js("return document.getElementById('atlas-inspector').textContent")
+        check("a rework is an address a link can focus", got == "rw:main:pads" and "do not fit J9" in txt and "Fixes · 1" in txt, txt[:160])
+        shot = os.environ.get("EMBARCH_SHOT_DIR")
+        if shot:
+            import base64
+            Path(shot, "rulecheck-rework.png").write_bytes(base64.b64decode(rq("GET", b + "/screenshot")))
     finally:
         if sid:
             try:

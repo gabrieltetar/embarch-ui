@@ -287,6 +287,27 @@
     var gChains = el("g", { "class": "mp-chains" }, root);
     var gOver = el("g", { "class": "mp-over" }, root);
     var pulse = el("circle", { "class": "at-pulse", r: 10 }, gOver);
+    var gRw = el("g", { "class": "mp-rws" }, gOver), HWD = G.hardware || null, RW = {}, selRw = null;
+    if (HWD) (HWD.reworks || []).forEach(function (r) { RW[r.id] = r; });
+    (MAP.marks || []).forEach(function (m) {
+      var pts = m.pts || [];
+      if (!pts.length) return;
+      var r = RW[m.rw] || {}, draft = r.status === "proposed";
+      var g = el("g", { "class": "mp-rw k-" + m.kind + " st-" + m.state + (draft ? " unc" : ""), "data-rw": m.rw }, gRw);
+      el("title", {}, g).textContent = m.rw.split(":")[2] + (draft ? " (proposed)" : "") + " · " + m.state + " · " + m.text;
+      var x = pts[0][0], y = pts[0][1];
+      if (m.kind === "wire" && pts.length > 1) el("path", { "class": "mp-rw-wire", d: pathD(pts) }, g);
+      else if (m.kind === "cut") {
+        el("path", { "class": "mp-rw-cut", d: "M" + fx(x - 7) + "," + fx(y - 12) + "L" + fx(x - 1) + "," + fx(y + 12) + "M" + fx(x + 1) + "," + fx(y - 12) + "L" + fx(x + 7) + "," + fx(y + 12) }, g);
+      } else if (m.kind === "dnp") el("path", { "class": "mp-rw-dnp", d: "M" + fx(x - 9) + "," + fx(y - 9) + "L" + fx(x + 9) + "," + fx(y + 9) + "M" + fx(x - 9) + "," + fx(y + 9) + "L" + fx(x + 9) + "," + fx(y - 9) }, g);
+      else if (m.kind === "fit") el("circle", { "class": "mp-rw-fit", cx: fx(x), cy: fx(y), r: 14 }, g);
+      else if (m.kind === "note") el("path", { "class": "mp-rw-note", d: "M" + fx(x + 10) + "," + fx(y - 22) + "l8,0l-4,8z" }, g);
+      else {
+        el("circle", { "class": "mp-rw-tag", cx: fx(x + 12), cy: fx(y - 12), r: 7 }, g);
+        var t = el("text", { "class": "mp-rw-tag-t", x: fx(x + 12), y: fx(y - 9), "text-anchor": "middle" }, g);
+        t.textContent = m.kind === "swap" ? "S" : "R";
+      }
+    });
     var elOf = {}, lblOf = {}, partsG = {}, shown = {}, ports = [], linkEls = [], billboards = {}, tpEls = [];
     var zoneEls = [], blockEls = [], chipEls = [], faceEls = [], ghostEls = [], originEl = null;
 
@@ -1268,17 +1289,17 @@
       var r = resolve(addr);
       if (r && r.kind === "pad") { selectNet(r.o.sym.pins[r.k].net, r.part, r.k); return; }
       if (r && r.kind === "net") { selectNet(r.key); return; }
-      sel = r ? r.id : null; selR = r; selNet = null; selPin = null; selLink = null; focusProb = null;
+      sel = r ? r.id : null; selR = r; selNet = null; selPin = null; selLink = null; focusProb = null; selRw = null;
       afterSelect();
     }
     function selectNet(key, partId, pinIx) {
       if (!H.net(key)) return;
-      selNet = key; selPin = pinIx == null ? null : pinIx; selLink = null; focusProb = null;
+      selNet = key; selPin = pinIx == null ? null : pinIx; selLink = null; focusProb = null; selRw = null;
       selR = partId ? resolve(partId) : null; sel = selR ? selR.id : null;
       afterSelect();
     }
     function selectLink(i) {
-      sel = null; selR = null; selNet = null; selLink = i; focusProb = null;
+      sel = null; selR = null; selNet = null; selLink = i; focusProb = null; selRw = null;
       afterSelect();
     }
 
@@ -1294,6 +1315,8 @@
 
     function go(addr, opts) {
       opts = opts || {};
+      if (/^rw:/.test(String(addr))) return showRework(addr);
+      selRw = null;
       var r = resolve(addr);
       if (!r) return false;
       if (opts.keep && r.kind !== "problem" && r.kind !== "trail" && r.kind !== "net" && r.kind !== "pad") {
@@ -1363,8 +1386,35 @@
       select(target);
       if (!here) flyTo(target);
     }
+    function reworkPanel(id) {
+      var r = RW[id];
+      if (!r) return '<div class="at-sec">' + esc(id) + " is not a rework of this revision</div>";
+      var slug = id.split(":")[2], st = r.state === "absorbed" ? "absorbed in a later revision" : r.on ? "on in this configuration" : "off in this configuration";
+      var h = '<div class="at-kicker">Rework</div><div class="at-title">' + esc(r.name) + '</div><div class="at-path">' + esc(id) + "</div>" +
+        '<div class="at-badges"><span class="badge badge-neutral">' + esc(r.status) + "</span>" + tagHTML(r.prov) + '<span class="badge badge-neutral">' + esc(st) + "</span></div>";
+      if (r.status === "proposed") h += '<div class="mp-vnote">A draft: switched on it previews, and fixes nothing until the engineer confirms it.</div>';
+      h += '<div class="at-sec"><h4>Operations</h4>' + (r.ops || []).map(function (o) { return '<div class="mp-vev">' + esc(o.text) + "</div>"; }).join("") + "</div>";
+      if ((r.touched || []).length) h += '<div class="at-sec"><h4>Touches</h4><div class="mp-row">' + r.touched.map(function (a) { return goBtn(a); }).join(" ") + "</div></div>";
+      h += '<div class="at-sec"><h4>Fixes · ' + (r.fixes || []).length + "</h4>" + (r.fixes || []).map(function (k) { return '<div class="mp-vev mono">' + esc(k) + "</div>"; }).join("") + "</div>";
+      if ((r.introduces || []).length) h += '<div class="at-sec"><h4>Introduces · ' + r.introduces.length + "</h4>" + r.introduces.map(function (k) { return '<div class="mp-vev mono">' + esc(k) + "</div>"; }).join("") + "</div>";
+      var units = (HWD.units || []).filter(function (u) { return String(u.config).split("+").indexOf(slug) > 0; });
+      if (units.length) h += '<div class="at-sec"><h4>Units that carry it</h4>' + units.map(function (u) { return '<div class="mp-vev">' + esc(u.name || u.id) + " (declared)</div>"; }).join("") + "</div>";
+      if (r.confirm_cmd) h += '<div class="at-sec"><h4>Confirm</h4>' + copyRow(r.confirm_cmd) + "</div>";
+      return h;
+    }
+    function showRework(id) {
+      if (!RW[id]) return false;
+      sel = null; selR = null; selNet = null; selLink = null; selRw = id; showViol = false;
+      var hit = (RW[id].touched || []).map(resolve).filter(Boolean).map(rectOf).filter(Boolean);
+      if (hit.length) flyRect(bbox(hit), flyFill("group"));
+      inspect();
+      H.schedule();
+      return true;
+    }
     function click(ev) {
-      var t = ev.target, nl = t.closest("[data-net]");
+      var t = ev.target, rwEl = t.closest("[data-rw]");
+      if (rwEl && t.closest(".mp-rws")) { showRework(rwEl.getAttribute("data-rw")); return; }
+      var nl = t.closest("[data-net]");
       if (nl) {
         var pg = t.closest(".at-part");
         selectNet(nl.getAttribute("data-net"), pg ? pg.getAttribute("data-id") : null, nl.hasAttribute("data-pin") ? +nl.getAttribute("data-pin") : null);
@@ -2073,6 +2123,7 @@
       focusProb = focus || null;
       var h = focus ? '<div class="at-sec">' + H.problemHTML(focus) + "</div>" : "";
       if (showViol && VIOL) h += violationsPanel();
+      else if (selRw && !selR && !selNet) h += reworkPanel(selRw);
       else if (selNet) h += netPanel(selNet);
       else if (selLink != null) h += linkPanel(selLink);
       else if (!selR) h += overviewPanel();
@@ -2360,7 +2411,7 @@
       return { plane: plane, level: MAP.levels[level].id, sel: sel, net: selNet, link: selLink, z: cam.z, focus: focus, lenses: lensOn, hideUnc: hideUnc, built: built,
         crumbs: Array.prototype.map.call(crumbsEl.querySelectorAll(".mp-crumb"), function (b) { return b.textContent; }), trail: trail ? trail.id : null, marks: marks.slice(),
         stop: stops().length ? ["home", "core"][stopIx] : null, view: viewBox(), schema: G.schema, changed: changedBase, changedOn: changedOn(),
-        violations: showViol };
+        violations: showViol, rework: selRw };
     }
 
     drawLensChips();

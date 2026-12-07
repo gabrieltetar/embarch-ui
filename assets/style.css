@@ -3208,3 +3208,15 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .at-cfg-state { color: var(--text-secondary); font-family: var(--font-mono); }
 .at-cfg-state.primary { color: var(--text-primary); }
 .at-cfg-note code { font-size: 11.5px; }
+
+.mp-rw { cursor: pointer; }
+.mp-rw path, .mp-rw circle { fill: none; stroke: var(--accent-strong); stroke-width: 2.4; vector-effect: non-scaling-stroke; }
+.mp-rw .mp-rw-tag { fill: var(--accent-strong); stroke: none; }
+.mp-rw .mp-rw-tag-t { fill: var(--bg-canvas); font: 700 9px var(--font-mono); pointer-events: none; }
+.mp-rw .mp-rw-wire { stroke-dasharray: 6 4; }
+.mp-rw .mp-rw-note { fill: var(--accent-strong); }
+.mp-rw.unc path, .mp-rw.unc circle { stroke-dasharray: 3 3; stroke: var(--mp-proposed, var(--warning)); }
+.mp-rw.unc .mp-rw-tag, .mp-rw.unc .mp-rw-note { fill: var(--mp-proposed, var(--warning)); }
+.mp-rw.st-off, .mp-rw.st-absorbed { display: none; }
+.lens-reworks .mp-rw.st-off { display: inline; opacity: 0.45; }
+.at-cfg-rw[aria-pressed="true"] { border-color: var(--accent); color: var(--text-primary); background: var(--accent-soft-bg, rgba(127,127,255,0.14)); }
