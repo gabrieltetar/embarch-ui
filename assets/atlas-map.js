@@ -2326,6 +2326,7 @@
       drawCore();
       noteEl.textContent = p.note || "";
       noteEl.hidden = !p.note;
+      if (p.panel === "violations") openViolations();
       if (missing.length) H.note("this atlas has no " + missing.join(", "));
     }
     function routeDone() {

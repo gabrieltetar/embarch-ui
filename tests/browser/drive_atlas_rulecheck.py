@@ -205,6 +205,9 @@ def main() -> int:
         got = wait("var s = window.__atlas && window.__atlas.map(); return s && s.rework === 'rw:main:pads' ? s.rework : null")
         txt = js("return document.getElementById('atlas-inspector').textContent")
         check("a rework is an address a link can focus", got == "rw:main:pads" and "do not fit J9" in txt and "Fixes · 1" in txt, txt[:160])
+        rq("POST", b + "/url", {"url": UI + "/#atlas?focus=hw:main:J9&panel=violations"})
+        got = wait("var s = window.__atlas && window.__atlas.map(); return s && s.violations && s.sel === 'hw:main:J9' ? s.sel : null")
+        check("a link opens the violations panel with its focus", got == "hw:main:J9", got)
         shot = os.environ.get("EMBARCH_SHOT_DIR")
         if shot:
             import base64
