@@ -169,6 +169,32 @@ pub async fn api_graph(State(state): State<AppState>, Path(id): Path<String>) ->
     }
 }
 
+fn valid_key12(key: &str) -> bool {
+    key.len() == 12 && key.bytes().all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c))
+}
+
+/// `GET /api/atlas/{id}/config/{key12}` — one computed hardware configuration's `overlay.json`, a patch of the
+/// atlas's `graph.json`, byte for byte; the folder name is the first 12 hex digits of the configuration's content key.
+pub async fn api_config(State(state): State<AppState>, Path((id, key)): Path<(String, String)>) -> Response {
+    let Some((_repo, dir)) = atlas_dir(&state) else {
+        return refuse(StatusCode::NOT_FOUND, NO_PROJECT);
+    };
+    if !valid_atlas_id(&id) {
+        return refuse(StatusCode::BAD_REQUEST, "not an atlas id");
+    }
+    if !valid_key12(&key) {
+        return refuse(StatusCode::BAD_REQUEST, "not a configuration key (12 hex digits)");
+    }
+    let path = dir.join("atlases").join(&id).join("config").join(&key).join("overlay.json");
+    match tokio::fs::read(&path).await {
+        Ok(bytes) => ([(header::CONTENT_TYPE, "application/json")], bytes).into_response(),
+        Err(_) => refuse(
+            StatusCode::NOT_FOUND,
+            format!("{id} has no configuration {key} — run `embarch-atlas config build` for it"),
+        ),
+    }
+}
+
 /// `GET /api/atlas/{id}/flight` — the atlas's `flight.json` (work in flight), byte for byte; 404 when the atlas has none.
 pub async fn api_flight(State(state): State<AppState>, Path(id): Path<String>) -> Response {
     let Some((_repo, dir)) = atlas_dir(&state) else {
@@ -411,6 +437,15 @@ mod tests {
         assert!(!valid_atlas_id("../x@abcdef"));
         assert!(!valid_atlas_id("core@xyz123"));
         assert!(!valid_atlas_id("core@abc"));
+    }
+
+    #[test]
+    fn configuration_keys_are_twelve_hex_digits_and_nothing_else() {
+        assert!(valid_key12("0123456789ab"));
+        assert!(!valid_key12("0123456789AB"));
+        assert!(!valid_key12("0123456789a"));
+        assert!(!valid_key12("../../../etc"));
+        assert!(!valid_key12("main@A+chg-1"));
     }
 
     #[test]

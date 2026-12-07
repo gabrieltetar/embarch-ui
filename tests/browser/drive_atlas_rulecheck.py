@@ -82,7 +82,7 @@ def main() -> int:
         rq("POST", b + "/url", {"url": UI + "/#atlas"})
         wait("return window.__atlas && window.__atlas.map() ? window.__atlas.map() : null")
         time.sleep(0.75)
-        js("window.__writes = []; var f = window.fetch; window.fetch = function (u, o) { if (o && o.method && o.method !== 'GET') window.__writes.push(o.method + ' ' + u); return f.apply(this, arguments); };"
+        js("window.__writes = []; var f = window.fetch; window.fetch = function (u, o) { if (o && o.method && o.method !== 'GET') window.__writes.push(o.method + ' ' + u); return f.apply(window, arguments); };"
            "var x = XMLHttpRequest.prototype.open; XMLHttpRequest.prototype.open = function (m, u) { if (m !== 'GET') window.__writes.push(m + ' ' + u); return x.apply(this, arguments); };")
         c = g["violations"]["counts"]
         chip = js("return document.getElementById('atlas-viol').textContent")
@@ -117,7 +117,69 @@ def main() -> int:
         badges = js("return document.querySelectorAll('.mp-fl .mp-chip.viol, .mp-fl .mp-chip.viol-fixed').length")
         check("a tile carries its violations and fixed findings as a badge",
               badges >= 1 and badges <= sum(1 for f in g["map"]["footprints"] if f.get("viol")), badges)
-        check("the network log holds only reads", js("return window.__writes.length") == 0, js("return window.__writes"))
+        js("document.querySelector('#atlas-inspector [data-vclose]').click()")
+        hwg = g["hardware"]
+        hw = js("return window.__atlas.hardware()")
+        chips = js("return [...document.querySelectorAll('#atlas-config .at-cfg-rw')].map(b => [b.getAttribute('data-rw'), b.getAttribute('aria-pressed'), b.classList.contains('draft')])")
+        check("the bar names the primary and shows each rework of the revision as a switch, a draft tagged",
+              hw and hw["primary"] and hw["expr"] == hwg["current"]["expr"] and
+              sorted(chips) == sorted([[r["id"], "true" if r["on"] else "false", r["status"] == "proposed"] for r in hwg["reworks"]]), chips)
+
+        def boxes():
+            return js("var o = {}; document.querySelectorAll('#atlas-map .mp-f[data-id] > rect.mp-f-rect, #atlas-map .mp-g[data-id] > rect').forEach(function (r) {"
+                      " o[r.parentNode.getAttribute('data-id')] = [r.getAttribute('x'), r.getAttribute('y'), r.getAttribute('width'), r.getAttribute('height')]; }); return o;")
+        before, view = boxes(), state()["view"]
+        js("document.querySelector('#atlas-config .at-cfg-rw[data-slug=\"pads\"]').click()")
+        wait("var h = window.__atlas.hardware(); return h && h.expr === 'main@A+chg-100ma+led-dim'")
+        time.sleep(0.6)
+        after = boxes()
+        same = all(after.get(k) == v for k, v in before.items() if k in after)
+        check("switching a rework off loads its configuration and nothing moves",
+              js("return window.__atlas.hardware().expr") == "main@A+chg-100ma+led-dim" and same and len(set(before) & set(after)) > 10
+              and state()["view"] == view, (len(before), len(after)))
+        js("document.getElementById('atlas-viol').click()")
+        time.sleep(0.3)
+        txt = js("return document.getElementById('atlas-inspector').textContent")
+        check("the finding it fixed is open again, and says the rework fixes it", "rework rw:main:pads fixes this" in txt and
+              js("return document.getElementById('atlas-viol').textContent").find("fixed") < 0, txt[:120])
+        js("document.querySelector('#atlas-inspector [data-vclose]').click()")
+        js("document.querySelector('#atlas-config .at-cfg-rw[data-slug=\"temp-adc\"]').click()")
+        time.sleep(0.4)
+        note = js("return window.__atlas.hardware().note")
+        check("a combination nobody computed prints the command, and the map stays", "embarch-atlas config build" in note and
+              js("return window.__atlas.hardware().expr") == "main@A+chg-100ma+led-dim", note)
+        js("var s = document.querySelector('#atlas-config .at-cfg-rev'); s.value = 'B'; s.dispatchEvent(new Event('change', {bubbles: true}))")
+        wait("var h = window.__atlas.hardware(); return h && h.expr === 'main@B'")
+        time.sleep(0.5)
+        struck = js("return [...document.querySelectorAll('#atlas-config .at-cfg-rw.absorbed')].map(b => b.getAttribute('data-slug'))")
+        check("revision B shows the reworks it absorbed struck, and is not the firmware's configuration",
+              js("return window.__atlas.hardware().expr") == "main@B" and "chg-100ma" in struck and "built for" in js("return document.querySelector('#atlas-config .at-cfg-state').textContent"), struck)
+        js("var s = document.querySelector('#atlas-config .at-cfg-rev'); s.value = 'A'; s.dispatchEvent(new Event('change', {bubbles: true}))")
+        wait("var h = window.__atlas.hardware(); return h && h.expr === 'main@A'")
+        js("window.__atlas.go('hw:main:R8')")
+        time.sleep(0.4)
+        r8_bare = js("return document.getElementById('atlas-inspector').textContent")
+        js("document.querySelector('#atlas-config .at-cfg-rw[data-slug=\"chg-100ma\"]').click()")
+        wait("var h = window.__atlas.hardware(); return h && h.expr === 'main@A+chg-100ma'")
+        js("window.__atlas.go('hw:main:R8')")
+        time.sleep(0.4)
+        r8_on = js("return document.getElementById('atlas-inspector').textContent")
+        check("switching the rework on changes R8's value in the panel", "2k" in r8_bare and "10k" not in r8_bare and "10k" in r8_on,
+              (r8_bare[:80], r8_on[:80]))
+        link = js("return document.querySelector('#atlas-config .at-cfg-link').getAttribute('data-copy')")
+        writes = js("return window.__writes")
+        check("the network log holds only reads", writes == [], writes)
+        target = next(c for c in hwg["configs"] if c["expr"] == "main@A+chg-100ma")
+        check("a link carries the configuration's key, never the expression", link.endswith("cfg=" + target["key12"]) and "+" not in link.split("#", 1)[1], link)
+        rq("POST", b + "/url", {"url": UI + "/#atlas"})
+        wait("var h = window.__atlas && window.__atlas.hardware(); return h && h.primary")
+        rq("POST", b + "/url", {"url": link})
+        got = wait("var h = window.__atlas && window.__atlas.hardware(); return h && h.expr === 'main@A+chg-100ma' ? h.expr : null")
+        check("the link opens the tab on that configuration", got == "main@A+chg-100ma", got)
+        plus = next(c for c in hwg["configs"] if c["expr"] == "main@A+chg-100ma+led-dim")
+        rq("POST", b + "/url", {"url": UI + "/#atlas?cfg=" + "main@A%2Bchg-100ma%2Bled-dim"})
+        got = wait("var h = window.__atlas && window.__atlas.hardware(); return h && h.expr === 'main@A+chg-100ma+led-dim' ? h.expr : null")
+        check("an expression holding + round-trips when the link encodes it", got == plus["expr"], got)
     finally:
         if sid:
             try:

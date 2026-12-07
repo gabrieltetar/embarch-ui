@@ -4437,10 +4437,12 @@
     ],
     "variants": [
       {
+        "default": true,
         "id": "var:standard",
         "name": "Standard"
       },
       {
+        "default": false,
         "id": "var:lite",
         "name": "Lite, no log flash"
       }

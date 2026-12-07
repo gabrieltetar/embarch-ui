@@ -35,6 +35,7 @@
   var problemOf = {}, lastZ = -1, rafPending = false, pageDpi = 110, hubParts = {};
   var root, layerEls = [], clusterEls = [], bandEls = [], wireG, pulse, codeNodes = [], billboards = [];
   var M = null, pendingRoute = null, heldRoute = null, flight = null;
+  var primaryG = null, keepCam = null, cfgBar = document.getElementById("atlas-config"), cfgNote = "";
   var KNOWN_SCHEMAS = [1, 2, 3, 4];
 
   function el(tag, attrs, parent) {
@@ -110,6 +111,8 @@
       return flightOf.then(function (fl) { flight = fl; return g; });
     }).then(function (g) {
       atlasId = id;
+      primaryG = g;
+      cfgNote = "";
       var a = index.atlases.filter(function (x) { return x.id === id; })[0] || {};
       stateEl.textContent = a.head ? "at HEAD" : (index.head ? "HEAD " + index.head.slice(0, 7) + (a.behind != null ? " · " + a.behind + " commits past" : " · not an ancestor") : "");
       build(g);
@@ -271,10 +274,169 @@
     measure();
     M = window.EmbarchAtlasMap.open(mapHost(), g);
     buildSearch();
-    M.fit(true);
+    buildConfigBar(g);
+    if (keepCam) {
+      var k = keepCam;
+      keepCam = null;
+      cam.x = k.x; cam.y = k.y; cam.z = k.z;
+      M.render();
+      if (k.sel && M.resolves(k.sel)) M.select(k.sel);
+    } else M.fit(true);
     M.inspect();
     followPending();
   }
+
+  function patchSection(base, p) {
+    if (p.kind === "replace") return p.value;
+    var out = {}, i;
+    if (p.kind === "dict") {
+      var merged = {}, del = {};
+      (p.del || []).forEach(function (k) { del[k] = 1; });
+      Object.keys(base || {}).forEach(function (k) { if (!del[k]) merged[k] = base[k]; });
+      Object.keys(p.set || {}).forEach(function (k) { merged[k] = p.set[k]; });
+      p.order.forEach(function (k) { out[k] = merged[k]; });
+      return out;
+    }
+    var put = {}, old = {};
+    (p.put || []).forEach(function (x) { put[x.id] = x; });
+    (base || []).forEach(function (x) { old[x.id] = x; });
+    var list = [];
+    for (i = 0; i < p.order.length; i++) list.push(put[p.order[i]] || old[p.order[i]]);
+    return list;
+  }
+  function applyPatch(base, d) {
+    var out = {};
+    d.order.forEach(function (k) { out[k] = d.patch[k] ? patchSection(base[k], d.patch[k]) : base[k]; });
+    return out;
+  }
+
+  function parseExpr(text) {
+    var body = String(text || ""), slash = body.indexOf("/"), variant = null;
+    if (slash >= 0) { variant = body.slice(slash + 1); body = body.slice(0, slash); }
+    var boards = {};
+    body.split(",").forEach(function (part) {
+      var bits = part.split("+"), head = bits.shift(), at = head.indexOf("@");
+      if (at < 0) return;
+      boards[head.slice(0, at)] = { rev: head.slice(at + 1), rw: bits.filter(Boolean).sort() };
+    });
+    return { boards: boards, variant: variant };
+  }
+  function canonExpr(e) {
+    return Object.keys(e.boards).sort().map(function (b) {
+      return b + "@" + e.boards[b].rev + e.boards[b].rw.slice().sort().map(function (r) { return "+" + r; }).join("");
+    }).join(",") + (e.variant ? "/" + e.variant : "");
+  }
+  function cfgByExpr(hwd, expr) { return (hwd.configs || []).filter(function (c) { return c.expr === expr; })[0] || null; }
+  function cfgByRef(hwd, ref) {
+    var r = String(ref || ""), sp = r.replace(/ /g, "+");
+    return (hwd.configs || []).filter(function (c) { return c.id === r || c.key12 === r || c.expr === r || c.expr === sp || c.id === sp; })[0] || null;
+  }
+  function cfgLink(c) {
+    return location.origin + location.pathname + "#atlas?atlas=" + encodeURIComponent(atlasId) + "&cfg=" + encodeURIComponent(c.key12 || c.id);
+  }
+
+  function switchConfig(c) {
+    if (!c || !primaryG || !primaryG.hardware) return Promise.resolve(false);
+    if (!c.file) {
+      cfgNote = "not computed: " + (c.build_cmd || "embarch-atlas config build \"" + c.expr + "\"");
+      buildConfigBar(G);
+      return Promise.resolve(false);
+    }
+    var keep = M ? { x: cam.x, y: cam.y, z: cam.z, sel: M.selected() } : null;
+    if (primaryG.hardware.current.key && c.key12 === primaryG.hardware.current.key.slice(0, 12)) {
+      cfgNote = "";
+      keepCam = keep;
+      build(primaryG);
+      return Promise.resolve(true);
+    }
+    return api("/api/atlas/" + encodeURIComponent(atlasId) + "/config/" + encodeURIComponent(c.key12)).then(function (r) { return r.json(); }).then(function (ov) {
+      cfgNote = "";
+      keepCam = keep;
+      build(applyPatch(primaryG, ov));
+      return true;
+    }).catch(function (e) { cfgNote = e.message; buildConfigBar(G); return false; });
+  }
+
+  function wantExpr(hwd, mutate) {
+    heldRoute = null;
+    var e = parseExpr(hwd.current.expr);
+    mutate(e);
+    var expr = canonExpr(e), c = cfgByExpr(hwd, expr);
+    if (!c) {
+      cfgNote = "not computed: embarch-atlas config build \"" + expr + "\"";
+      buildConfigBar(G);
+      return;
+    }
+    switchConfig(c);
+  }
+
+  function buildConfigBar(g) {
+    var hwd = g && g.hardware;
+    cfgBar.hidden = !hwd;
+    if (!hwd) { cfgBar.innerHTML = ""; return; }
+    var cur = hwd.current, e = parseExpr(cur.expr), h = '<span class="lbl">Hardware</span>';
+    hwd.boards.forEach(function (b) {
+      var at = e.boards[b.label] || {};
+      h += '<span class="at-cfg-board">' + esc(b.label) + ' <select class="at-cfg-rev" data-board="' + esc(b.label) + '" title="Revision">' +
+        b.revs.map(function (r) { return '<option value="' + esc(r) + '"' + (r === at.rev ? " selected" : "") + ">rev " + esc(r) + "</option>"; }).join("") + "</select></span>";
+    });
+    (hwd.reworks || []).forEach(function (r) {
+      var slug = r.id.split(":")[2], board = r.id.split(":")[1], absorbed = r.state === "absorbed";
+      var draft = r.status === "proposed";
+      h += '<button type="button" class="at-chip at-cfg-rw' + (draft ? " draft" : "") + (absorbed ? " absorbed" : "") + '" data-rw="' + esc(r.id) + '" data-board="' + esc(board) + '" data-slug="' + esc(slug) +
+        '" aria-pressed="' + (r.on ? "true" : "false") + '"' + (absorbed ? " disabled" : "") + ' title="' + esc(r.name + (draft ? " · proposed: fixes nothing" : "") + (absorbed ? " · in a later revision" : "")) + '">' +
+        esc(slug) + (draft ? ' <span class="mp-tag">draft</span>' : "") + "</button>";
+    });
+    if ((hwd.variants || []).length > 1) {
+      h += '<select class="at-cfg-var" title="Variant">' + hwd.variants.map(function (v) {
+        var slug = v.id.split(":")[1], on = e.variant ? e.variant === slug : !!v["default"];
+        return '<option value="' + esc(v["default"] ? "" : slug) + '"' + (on ? " selected" : "") + ">" + esc(v.name) + "</option>";
+      }).join("") + "</select>";
+    }
+    var named = (hwd.configs || []).filter(function (c) { return /^cfg:/.test(c.id); });
+    if (named.length || (hwd.units || []).length) {
+      h += '<select class="at-cfg-named" title="A named configuration or a unit"><option value="">as configured</option>' +
+        named.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === cur.id ? " selected" : "") + ">" + esc(c.name || c.id) + "</option>"; }).join("") +
+        (hwd.units || []).map(function (u) { return '<option value="' + esc(u.id) + '"' + (u.id === cur.id ? " selected" : "") + ">" + esc(u.name || u.id) + "</option>"; }).join("") + "</select>";
+    }
+    var what = cur.primary ? "primary" : cur.preview ? "preview: drafts fix nothing" : "not built for this firmware: built for " + (cur.built_for || "the primary");
+    h += '<span class="at-cfg-state' + (cur.primary ? " primary" : "") + '">' + esc(cur.expr) + " · " + esc(what) + "</span>";
+    var mine = cfgByExpr(hwd, cur.expr);
+    if (mine) h += '<button type="button" class="btn at-cfg-link" data-copy="' + esc(cfgLink(mine)) + '" title="Copy a link to this configuration">Link</button>';
+    if (cfgNote) h += '<span class="at-cfg-note"><code>' + esc(cfgNote) + '</code></span>';
+    cfgBar.innerHTML = h;
+  }
+
+  cfgBar.addEventListener("click", function (ev) {
+    var hwd = G && G.hardware;
+    if (!hwd) return;
+    var cp = ev.target.closest("[data-copy]");
+    if (cp) { if (navigator.clipboard) navigator.clipboard.writeText(cp.getAttribute("data-copy")).catch(function () {}); return; }
+    var b = ev.target.closest(".at-cfg-rw");
+    if (!b || b.disabled) return;
+    var board = b.getAttribute("data-board"), slug = b.getAttribute("data-slug");
+    wantExpr(hwd, function (e) {
+      var at = e.boards[board];
+      if (!at) return;
+      var i = at.rw.indexOf(slug);
+      if (i >= 0) at.rw.splice(i, 1); else at.rw.push(slug);
+    });
+  });
+  cfgBar.addEventListener("change", function (ev) {
+    var hwd = G && G.hardware;
+    if (!hwd) return;
+    var t = ev.target;
+    if (t.classList.contains("at-cfg-rev")) wantExpr(hwd, function (e) { var at = e.boards[t.getAttribute("data-board")]; if (at) { at.rev = t.value; at.rw = []; } });
+    else if (t.classList.contains("at-cfg-var")) wantExpr(hwd, function (e) { e.variant = t.value || null; });
+    else if (t.classList.contains("at-cfg-named")) {
+      heldRoute = null;
+      if (!t.value) { switchConfig(cfgByRef(primaryG.hardware, primaryG.hardware.current.key.slice(0, 12))); return; }
+      var unit = (hwd.units || []).filter(function (u) { return u.id === t.value; })[0];
+      var c = unit ? cfgByRef(hwd, unit.id) || cfgByRef(hwd, unit.config) : cfgByRef(hwd, t.value);
+      if (c) switchConfig(c);
+      else { cfgNote = "not computed: embarch-atlas config build \"" + (unit ? unit.config : t.value) + "\""; buildConfigBar(G); }
+    }
+  });
 
   function routeNote(text) {
     document.dispatchEvent(new CustomEvent("embarch:route-note", { detail: { text: text } }));
@@ -299,6 +461,15 @@
         return;
       }
       routeNote("the link names atlas " + p.atlas + ", which " + (named ? "has no graph.json" : "this project does not hold") + "; it opened on " + atlasId);
+    }
+    if (p.cfg && primaryG && primaryG.hardware && (!G.hardware || !cfgByRef(G.hardware, p.cfg) || cfgByRef(G.hardware, p.cfg).expr !== G.hardware.current.expr)) {
+      var want = cfgByRef(primaryG.hardware, p.cfg);
+      if (want) {
+        pendingRoute = Object.assign({}, p, { cfg: null });
+        switchConfig(want).then(function (ok) { if (!ok) routeNote("configuration " + p.cfg + " is not computed for " + atlasId); });
+        return;
+      }
+      routeNote("this atlas has no configuration " + p.cfg + "; it opened on " + ((G.hardware || {}).current || {}).expr);
     }
     if (M) { M.route(p); return; }
     if (!p.focus) return;
@@ -1309,6 +1480,7 @@
     center: function (id, z) { var n = byId[id]; cam.x = n.px; cam.y = n.py; if (z) cam.z = z; render(); },
     state: function () { return { atlas: atlasId, nodes: nodes.length, edges: edges.length, sel: sel, net: selNet, z: cam.z, T: T, problems: problems.length, schema: G ? G.schema : null }; },
     map: function () { return M ? M.state() : null; },
+    hardware: function () { return G && G.hardware ? { expr: G.hardware.current.expr, id: G.hardware.current.id, primary: G.hardware.current.primary, note: cfgNote } : null; },
     go: function (a) { return M ? M.go(a) : false; },
     key: function (k) { return M ? M.key({ key: k }) : false; },
     resolve: function (a) { return M ? M.resolves(a) : false; },

@@ -3199,3 +3199,12 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .mp-chip.vlapsed { border-color: var(--warning); color: var(--warning); }
 .mp-vdet summary { font-size: 11px; color: var(--text-secondary); cursor: pointer; }
 .mp-vev { font-size: 11.5px; margin: 2px 0; }
+
+.atlas-config { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 12px; font-size: 12px; border-bottom: 1px solid var(--border-subtle, rgba(127,127,127,0.15)); }
+.atlas-config[hidden] { display: none; }
+.at-cfg-board { font: 600 12px/20px var(--font-mono); }
+.at-cfg-rw.draft { border-style: dashed; }
+.at-cfg-rw.absorbed { text-decoration: line-through; opacity: 0.6; }
+.at-cfg-state { color: var(--text-secondary); font-family: var(--font-mono); }
+.at-cfg-state.primary { color: var(--text-primary); }
+.at-cfg-note code { font-size: 11.5px; }
