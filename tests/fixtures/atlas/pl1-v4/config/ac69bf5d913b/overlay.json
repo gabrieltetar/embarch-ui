@@ -1,0 +1,3944 @@
+{
+  "atlas": "pl1@a1b2c3d4e5f6",
+  "config": {
+    "expr": "main@A+chg-100ma+led-dim",
+    "id": "cfg:a-lab",
+    "key": "ac69bf5d913bae034dc07cdd152620d0788b79dc09974e1411ed32aabb804460",
+    "name": "Rev A as shipped to the lab",
+    "preview": false,
+    "primary": false
+  },
+  "order": [
+    "app",
+    "atlas",
+    "board",
+    "boards",
+    "build_kind",
+    "changes",
+    "checks",
+    "clusters",
+    "clusters_use",
+    "code_note",
+    "commit",
+    "counts",
+    "created",
+    "docs",
+    "edges",
+    "entities",
+    "features",
+    "fw",
+    "groups",
+    "info",
+    "layout",
+    "map",
+    "near",
+    "nets",
+    "nodes",
+    "planes",
+    "portals",
+    "problems",
+    "product",
+    "rules",
+    "schema",
+    "story",
+    "summary",
+    "target",
+    "trails",
+    "violations",
+    "vocab",
+    "why",
+    "zephyr",
+    "hardware"
+  ],
+  "patch": {
+    "boards": {
+      "kind": "replace",
+      "value": [
+        {
+          "groups_key": "00124cc1d903",
+          "label": "main",
+          "name": "board main schematic",
+          "not_grouped": [
+            "hw:main:C7",
+            "hw:main:R31",
+            "hw:main:TP3"
+          ],
+          "revision": null,
+          "roles_key": "dcadc84ffa6a"
+        }
+      ]
+    },
+    "checks": {
+      "kind": "replace",
+      "value": [
+        {
+          "candidates": 0,
+          "check": "DT node has a driver in the build",
+          "passed": 6,
+          "ran": 6,
+          "sources": "edt, ELF device ordinals, compile_commands"
+        },
+        {
+          "candidates": 0,
+          "check": "MCU pads with a net have a pin name",
+          "passed": 34,
+          "ran": 34,
+          "sources": "netlist (pin names, text-layer recovery)"
+        },
+        {
+          "candidates": 0,
+          "check": "a feature with a requirement has a circuit",
+          "passed": 5,
+          "ran": 5,
+          "sources": "features.json, boards/*/groups.json"
+        },
+        {
+          "candidates": 0,
+          "check": "a logic input has a driver or a pull",
+          "passed": 2,
+          "ran": 2,
+          "sources": "netlist, pin records (dir, pull) or pin names, BOM, mated connectors"
+        },
+        {
+          "candidates": 0,
+          "check": "a power input is not fed only through a resistor",
+          "passed": 1,
+          "ran": 1,
+          "sources": "netlist, BOM values, pin records (flow sink) or pin names"
+        },
+        {
+          "candidates": 0,
+          "check": "a signal net stays inside one product feature",
+          "passed": 27,
+          "ran": 27,
+          "sources": "boards/*/groups.json, features.json, netlist.json"
+        },
+        {
+          "candidates": 0,
+          "check": "a supply pin's net has a source",
+          "passed": 14,
+          "ran": 14,
+          "sources": "netlist, pin records (type supply, dir power), pin names where no document"
+        },
+        {
+          "candidates": 4,
+          "check": "a feature with circuits has a module",
+          "passed": 4,
+          "ran": 8,
+          "sources": "features.json, boards/*/groups.json"
+        },
+        {
+          "candidates": 1,
+          "check": "a fitted part has a part number or a value",
+          "passed": 96,
+          "ran": 97,
+          "sources": "netlist, BOM"
+        },
+        {
+          "candidates": 4,
+          "check": "an MCU peripheral enabled in the devicetree serves a feature",
+          "passed": 2,
+          "ran": 6,
+          "sources": "chain.json, dt.json, flow.json, boards/bindings.json"
+        },
+        {
+          "candidates": 14,
+          "check": "connected pin has a DT use",
+          "passed": 3,
+          "ran": 17,
+          "sources": "netlist, DT"
+        },
+        {
+          "candidates": 3,
+          "check": "every circuit group has a feature",
+          "passed": 16,
+          "ran": 19,
+          "sources": "boards/*/groups.json, features.json"
+        },
+        {
+          "candidates": 3,
+          "check": "every part is in a circuit group",
+          "passed": 104,
+          "ran": 107,
+          "sources": "boards/*/groups.json, netlist.json"
+        },
+        {
+          "candidates": 1,
+          "check": "pull rail vs MCU I/O supply",
+          "passed": 9,
+          "ran": 10,
+          "sources": "netlist + BOM values, MCU supply pins"
+        }
+      ]
+    },
+    "hardware": {
+      "del": [],
+      "kind": "dict",
+      "order": [
+        "current",
+        "boards",
+        "reworks",
+        "variants",
+        "configs",
+        "units",
+        "issues",
+        "matrix"
+      ],
+      "set": {
+        "current": {
+          "built_for": "main@A+chg-100ma+led-dim+pads",
+          "expr": "main@A+chg-100ma+led-dim",
+          "id": "cfg:a-lab",
+          "key": "ac69bf5d913bae034dc07cdd152620d0788b79dc09974e1411ed32aabb804460",
+          "name": "Rev A as shipped to the lab",
+          "preview": false,
+          "primary": false
+        },
+        "reworks": [
+          {
+            "confirm_cmd": null,
+            "fixes": [],
+            "id": "rw:main:chg-100ma",
+            "introduces": [],
+            "name": "Charge current down to 100 mA",
+            "on": true,
+            "ops": [
+              {
+                "text": "value R8 2k -> 10k (RC0402-2k -> RC0402-10k)"
+              }
+            ],
+            "prov": "engineer-confirmed",
+            "state": "applies",
+            "status": "confirmed",
+            "touched": [
+              "hw:main:R8"
+            ]
+          },
+          {
+            "confirm_cmd": "embarch-atlas declare-rework rw:main:temp-adc --confirm --basis \"<who, where>\"",
+            "fixes": [],
+            "id": "rw:main:temp-adc",
+            "introduces": [],
+            "name": "Probe temperature onto an ADC pin",
+            "on": false,
+            "ops": [
+              {
+                "text": "cut U1-11 from PH_TEMP_ADC"
+              },
+              {
+                "text": "wire U1-6 to PH_TEMP_ADC"
+              }
+            ],
+            "prov": "llm-unverified",
+            "state": "applies",
+            "status": "proposed",
+            "touched": [
+              "hw:main:U1",
+              "net:main:PH_TEMP_ADC"
+            ]
+          },
+          {
+            "confirm_cmd": null,
+            "fixes": [],
+            "id": "rw:main:led-dim",
+            "introduces": [],
+            "name": "Status LED dimmer",
+            "on": true,
+            "ops": [
+              {
+                "text": "value R25 1k -> 4.7k (RC0402-1k -> RC0402-4k7)"
+              },
+              {
+                "text": "note: a drop of black paint over the LED's top face"
+              }
+            ],
+            "prov": "engineer-confirmed",
+            "state": "applies",
+            "status": "confirmed",
+            "touched": [
+              "hw:main:R25"
+            ]
+          },
+          {
+            "confirm_cmd": null,
+            "fixes": [
+              "part-without-part-number||hw:main:J9"
+            ],
+            "id": "rw:main:pads",
+            "introduces": [],
+            "name": "pads",
+            "on": false,
+            "ops": [
+              {
+                "text": "do not fit J9"
+              }
+            ],
+            "prov": "engineer-confirmed",
+            "state": "applies",
+            "status": "confirmed",
+            "touched": [
+              "hw:main:J9"
+            ]
+          }
+        ]
+      }
+    },
+    "info": {
+      "del": [],
+      "kind": "dict",
+      "order": [
+        "connected-no-dt",
+        "feature-no-module",
+        "group-unassigned",
+        "part-not-grouped",
+        "part-without-part-number"
+      ],
+      "set": {
+        "part-without-part-number": [
+          {
+            "cls": "part-without-part-number",
+            "key": "main:J9",
+            "nodes": [],
+            "rows": [
+              {
+                "cite": null,
+                "says": "main:J9 p5",
+                "src": "Schematic"
+              }
+            ],
+            "settle": "mark it not fitted, or declare it a mechanical item",
+            "sev": "info",
+            "title": "main:J9 is fitted and has no part number and no value"
+          }
+        ]
+      }
+    },
+    "map": {
+      "del": [],
+      "kind": "dict",
+      "order": [
+        "chains",
+        "core",
+        "drawer",
+        "footprints",
+        "h",
+        "home",
+        "lanes",
+        "lenses",
+        "levels",
+        "links",
+        "moved",
+        "origin",
+        "panel",
+        "pos",
+        "w",
+        "warnings",
+        "zones",
+        "marks"
+      ],
+      "set": {
+        "footprints": [
+          {
+            "board": null,
+            "card": false,
+            "h": 408.0,
+            "head": 79.0,
+            "id": "feat:ble-link",
+            "kind": "feature",
+            "parent": null,
+            "tier": null,
+            "w": 329.0,
+            "x": 46.0,
+            "y": 46.0
+          },
+          {
+            "board": "main",
+            "h": 219.0,
+            "id": "grp:main:ant1",
+            "kind": "group",
+            "parent": "feat:ble-link",
+            "w": 293.0,
+            "x": 64.0,
+            "y": 217.0
+          },
+          {
+            "board": null,
+            "h": 56.0,
+            "id": "periph:RADIO",
+            "kind": "periph",
+            "of": "periph:RADIO",
+            "parent": "feat:ble-link",
+            "prov": "llm-unverified",
+            "scope": "dedicated",
+            "w": 120.0,
+            "x": 64.0,
+            "y": 143.0
+          },
+          {
+            "board": null,
+            "card": false,
+            "h": 851.0,
+            "head": 79.0,
+            "id": "feat:charging",
+            "kind": "feature",
+            "parent": null,
+            "tier": null,
+            "w": 936.0,
+            "x": 1781.0,
+            "y": 46.0
+          },
+          {
+            "board": "main",
+            "h": 311.0,
+            "id": "grp:main:charge-sense",
+            "kind": "group",
+            "parent": "feat:charging",
+            "w": 365.0,
+            "x": 2334.0,
+            "y": 217.0
+          },
+          {
+            "board": "main",
+            "h": 392.0,
+            "id": "grp:main:charger",
+            "kind": "group",
+            "parent": "feat:charging",
+            "w": 517.0,
+            "x": 1799.0,
+            "y": 217.0
+          },
+          {
+            "board": "main",
+            "h": 252.0,
+            "id": "grp:main:usb-input",
+            "kind": "group",
+            "parent": "feat:charging",
+            "w": 348.0,
+            "x": 1799.0,
+            "y": 627.0
+          },
+          {
+            "board": null,
+            "card": false,
+            "h": 417.0,
+            "head": 126.0,
+            "id": "feat:debug",
+            "kind": "feature",
+            "parent": null,
+            "tier": null,
+            "viol": {
+              "error": 0,
+              "fixed": 0,
+              "info": 1,
+              "waived": 0,
+              "warning": 0
+            },
+            "w": 330.0,
+            "x": 46.0,
+            "y": 943.0
+          },
+          {
+            "board": "main",
+            "h": 255.0,
+            "id": "grp:main:swd",
+            "kind": "group",
+            "parent": "feat:debug",
+            "w": 294.0,
+            "x": 64.0,
+            "y": 1087.0
+          },
+          {
+            "board": null,
+            "card": false,
+            "h": 475.0,
+            "head": 79.0,
+            "id": "feat:log-storage",
+            "kind": "feature",
+            "parent": null,
+            "tier": null,
+            "w": 476.0,
+            "x": 421.0,
+            "y": 46.0
+          },
+          {
+            "board": "main",
+            "h": 286.0,
+            "id": "grp:main:log-flash",
+            "kind": "group",
+            "parent": "feat:log-storage",
+            "w": 440.0,
+            "x": 439.0,
+            "y": 217.0
+          },
+          {
+            "board": null,
+            "card": false,
+            "h": 736.0,
+            "head": 79.0,
+            "id": "feat:mcu-core",
+            "kind": "feature",
+            "parent": null,
+            "tier": null,
+            "w": 974.0,
+            "x": 422.0,
+            "y": 943.0
+          },
+          {
+            "board": "main",
+            "h": 227.0,
+            "id": "grp:main:hse-crystal",
+            "kind": "group",
+            "parent": "feat:mcu-core",
+            "w": 239.0,
+            "x": 1139.0,
+            "y": 1040.0
+          },
+          {
+            "board": "main",
+            "h": 216.0,
+            "id": "grp:main:lse-crystal",
+            "kind": "group",
+            "parent": "feat:mcu-core",
+            "w": 173.0,
+            "x": 1139.0,
+            "y": 1285.0
+          },
+          {
+            "board": "main",
+            "h": 547.0,
+            "id": "grp:main:mcu-core",
+            "kind": "group",
+            "parent": "feat:mcu-core",
+            "w": 681.0,
+            "x": 440.0,
+            "y": 1040.0
+          },
+          {
+            "board": null,
+            "h": 56.0,
+            "id": "map:idle",
+            "kind": "periph-fold",
+            "members": [
+              "periph:IWDG"
+            ],
+            "name": "1 with no feature",
+            "parent": "feat:mcu-core",
+            "prov": "deterministic",
+            "scope": "none",
+            "w": 194.0,
+            "x": 854.0,
+            "y": 1605.0
+          },
+          {
+            "board": null,
+            "h": 56.0,
+            "id": "periph:GPIOA",
+            "kind": "periph",
+            "of": "periph:GPIOA",
+            "parent": "feat:mcu-core",
+            "prov": "deterministic",
+            "scope": "none",
+            "w": 120.0,
+            "warn": true,
+            "x": 578.0,
+            "y": 1605.0
+          },
+          {
+            "board": null,
+            "h": 56.0,
+            "id": "periph:GPIOB",
+            "kind": "periph",
+            "of": "periph:GPIOB",
+            "parent": "feat:mcu-core",
+            "prov": "deterministic",
+            "scope": "none",
+            "w": 120.0,
+            "warn": true,
+            "x": 1139.0,
+            "y": 1519.0
+          },
+          {
+            "board": null,
+            "h": 56.0,
+            "id": "periph:RCC",
+            "kind": "periph",
+            "of": "periph:RCC",
+            "parent": "feat:mcu-core",
+            "prov": "deterministic",
+            "scope": "none",
+            "w": 120.0,
+            "warn": true,
+            "x": 440.0,
+            "y": 1605.0
+          },
+          {
+            "board": null,
+            "h": 56.0,
+            "id": "periph:SPI1",
+            "kind": "periph",
+            "of": "periph:SPI1",
+            "parent": "feat:mcu-core",
+            "prov": "deterministic",
+            "scope": "none",
+            "w": 120.0,
+            "warn": true,
+            "x": 1139.0,
+            "y": 1593.0
+          },
+          {
+            "board": null,
+            "card": false,
+            "h": 826.0,
+            "head": 79.0,
+            "id": "feat:ph-measurement",
+            "kind": "feature",
+            "parent": null,
+            "tier": null,
+            "w": 792.0,
+            "x": 943.0,
+            "y": 46.0
+          },
+          {
+            "board": null,
+            "card": false,
+            "h": 360.0,
+            "head": 126.0,
+            "id": "feat:ph-temp-comp",
+            "kind": "feature",
+            "parent": "feat:ph-measurement",
+            "w": 337.0,
+            "x": 961.0,
+            "y": 143.0
+          },
+          {
+            "board": "main",
+            "h": 198.0,
+            "id": "grp:main:rt1",
+            "kind": "group",
+            "parent": "feat:ph-temp-comp",
+            "w": 192.0,
+            "x": 979.0,
+            "y": 287.0
+          },
+          {
+            "board": "main",
+            "h": 334.0,
+            "id": "grp:main:gain-filter",
+            "kind": "group",
+            "parent": "feat:ph-measurement",
+            "w": 401.0,
+            "x": 1316.0,
+            "y": 143.0
+          },
+          {
+            "board": "main",
+            "h": 333.0,
+            "id": "grp:main:probe-buffer",
+            "kind": "group",
+            "parent": "feat:ph-measurement",
+            "w": 383.0,
+            "x": 961.0,
+            "y": 521.0
+          },
+          {
+            "board": "main",
+            "h": 225.0,
+            "id": "grp:main:u5",
+            "kind": "group",
+            "parent": "feat:ph-measurement",
+            "w": 311.0,
+            "x": 1362.0,
+            "y": 521.0
+          },
+          {
+            "board": null,
+            "h": 56.0,
+            "id": "periph:ADC1",
+            "kind": "periph",
+            "of": "periph:ADC1",
+            "parent": "feat:ph-measurement",
+            "prov": "llm-unverified",
+            "scope": "dedicated",
+            "w": 120.0,
+            "x": 1362.0,
+            "y": 764.0
+          },
+          {
+            "board": null,
+            "card": false,
+            "h": 694.0,
+            "head": 79.0,
+            "id": "feat:power-tree",
+            "kind": "feature",
+            "parent": null,
+            "tier": null,
+            "w": 543.0,
+            "x": 1442.0,
+            "y": 943.0
+          },
+          {
+            "board": "main",
+            "h": 285.0,
+            "id": "grp:main:battery",
+            "kind": "group",
+            "parent": "feat:power-tree",
+            "w": 265.0,
+            "x": 1460.0,
+            "y": 1040.0
+          },
+          {
+            "board": "main",
+            "h": 276.0,
+            "id": "grp:main:ldo-3v3",
+            "kind": "group",
+            "parent": "feat:power-tree",
+            "w": 297.0,
+            "x": 1460.0,
+            "y": 1343.0
+          },
+          {
+            "board": "main",
+            "h": 226.0,
+            "id": "grp:main:vbat-divider",
+            "kind": "group",
+            "parent": "feat:power-tree",
+            "w": 192.0,
+            "x": 1775.0,
+            "y": 1343.0
+          },
+          {
+            "board": null,
+            "h": 368.0,
+            "id": "map:unassigned",
+            "kind": "unassigned",
+            "name": "Used by no feature",
+            "parent": null,
+            "viol": {
+              "error": 0,
+              "fixed": 0,
+              "info": 4,
+              "waived": 0,
+              "warning": 0
+            },
+            "w": 600.0,
+            "x": 46.0,
+            "y": 1725.0
+          },
+          {
+            "board": "main",
+            "h": 216.0,
+            "id": "grp:main:d4",
+            "kind": "group",
+            "parent": "map:unassigned",
+            "viol": {
+              "error": 0,
+              "fixed": 0,
+              "info": 1,
+              "waived": 0,
+              "warning": 0
+            },
+            "w": 133.0,
+            "x": 349.0,
+            "y": 1822.0
+          },
+          {
+            "board": "main",
+            "h": 253.0,
+            "id": "grp:main:j5",
+            "kind": "group",
+            "parent": "map:unassigned",
+            "viol": {
+              "error": 0,
+              "fixed": 0,
+              "info": 1,
+              "waived": 0,
+              "warning": 0
+            },
+            "w": 267.0,
+            "x": 64.0,
+            "y": 1822.0
+          },
+          {
+            "board": "main",
+            "h": 112.0,
+            "id": "grp:main:j9",
+            "kind": "group",
+            "parent": "map:unassigned",
+            "viol": {
+              "error": 0,
+              "fixed": 0,
+              "info": 2,
+              "waived": 0,
+              "warning": 0
+            },
+            "w": 128.0,
+            "x": 500.0,
+            "y": 1822.0
+          },
+          {
+            "board": null,
+            "chip": true,
+            "h": 60.0,
+            "id": "map:no-home",
+            "kind": "no-home",
+            "name": "No home, serves features",
+            "parent": null,
+            "w": 220.0,
+            "x": 692.0,
+            "y": 1725.0
+          },
+          {
+            "board": "main",
+            "h": 216.0,
+            "id": "map:not-grouped:main",
+            "kind": "not-grouped",
+            "name": "Not grouped · board main",
+            "parent": null,
+            "viol": {
+              "error": 0,
+              "fixed": 0,
+              "info": 3,
+              "waived": 0,
+              "warning": 0
+            },
+            "w": 220,
+            "x": 958.0,
+            "y": 1725.0
+          }
+        ],
+        "lenses": [
+          {
+            "count": 29,
+            "id": "proposed",
+            "marks": [
+              "feat:ble-link",
+              "feat:charging",
+              "feat:debug",
+              "feat:log-storage",
+              "feat:ph-measurement",
+              "feat:ph-temp-comp",
+              "grp:main:ant1",
+              "grp:main:battery",
+              "grp:main:charge-sense",
+              "grp:main:charger",
+              "grp:main:d4",
+              "grp:main:gain-filter",
+              "grp:main:j5",
+              "grp:main:j9",
+              "grp:main:ldo-3v3",
+              "grp:main:log-flash",
+              "grp:main:lse-crystal",
+              "grp:main:mcu-core",
+              "grp:main:probe-buffer",
+              "grp:main:rt1",
+              "grp:main:swd",
+              "grp:main:u5",
+              "grp:main:usb-input",
+              "grp:main:vbat-divider",
+              "hw:main:C37",
+              "hw:main:R10",
+              "link:ble-link:mcu-core:signal",
+              "link:debug:mcu-core:signal",
+              "link:log-storage:mcu-core:signal"
+            ],
+            "name": "Proposed",
+            "note": "drafts no engineer has confirmed",
+            "on": true
+          },
+          {
+            "count": 6,
+            "id": "not-grouped",
+            "marks": [
+              "hw:main:C7",
+              "hw:main:R31",
+              "hw:main:TP3",
+              "grp:main:d4",
+              "grp:main:j5",
+              "grp:main:j9"
+            ],
+            "name": "Not grouped",
+            "note": "parts in no group, and groups no feature has taken",
+            "on": false
+          },
+          {
+            "count": 10,
+            "id": "test-points",
+            "marks": [
+              "hw:main:TP1",
+              "hw:main:TP10",
+              "hw:main:TP2",
+              "hw:main:TP3",
+              "hw:main:TP4",
+              "hw:main:TP5",
+              "hw:main:TP6",
+              "hw:main:TP7",
+              "hw:main:TP8",
+              "hw:main:TP9"
+            ],
+            "name": "Test points",
+            "note": "hidden by default; turn the lens on to draw each as a labelled dot in its net's group",
+            "on": false
+          },
+          {
+            "count": 10,
+            "id": "violations",
+            "marks": [
+              "feat:debug",
+              "grp:main:d4",
+              "grp:main:j5",
+              "grp:main:j9",
+              "hw:main:C7",
+              "hw:main:J9",
+              "hw:main:R31",
+              "hw:main:TP3",
+              "net:main:VBUS_PROT",
+              "pin:PA3"
+            ],
+            "name": "Violations",
+            "note": "what the rule check raises here; the panel lists them",
+            "on": false
+          },
+          {
+            "count": 1,
+            "id": "firmware-coverage",
+            "marks": [
+              "feat:debug"
+            ],
+            "name": "Firmware coverage",
+            "note": "hardware a feature homes that the firmware does not reach in product",
+            "on": false
+          },
+          {
+            "count": 0,
+            "id": "fixed",
+            "marks": [],
+            "name": "Fixed by rework",
+            "note": "findings a confirmed rework fixes here: the board as fabricated has them",
+            "on": false
+          },
+          {
+            "count": 2,
+            "id": "reworks",
+            "marks": [
+              "hw:main:R25",
+              "hw:main:R8"
+            ],
+            "name": "Reworks",
+            "note": "what the reworks of this revision touch; dashed when proposed, ghosted when off",
+            "on": true
+          }
+        ],
+        "marks": [
+          {
+            "at": "hw:main:R8",
+            "id": "rw:main:chg-100ma#0",
+            "kind": "value",
+            "prov": "engineer-confirmed",
+            "pts": [
+              [
+                1853.0,
+                461.0
+              ]
+            ],
+            "rw": "rw:main:chg-100ma",
+            "state": "on",
+            "status": "confirmed",
+            "text": "value R8 2k -> 10k (RC0402-2k -> RC0402-10k)"
+          },
+          {
+            "at": "hw:main:U1",
+            "id": "rw:main:temp-adc#0",
+            "kind": "cut",
+            "prov": "llm-unverified",
+            "pts": [
+              [
+                641.0,
+                1258.0
+              ]
+            ],
+            "rw": "rw:main:temp-adc",
+            "state": "off",
+            "status": "proposed",
+            "text": "cut U1-11 from PH_TEMP_ADC"
+          },
+          {
+            "at": "hw:main:U1",
+            "id": "rw:main:temp-adc#1",
+            "kind": "wire",
+            "prov": "llm-unverified",
+            "pts": [
+              [
+                641.0,
+                1258.0
+              ],
+              [
+                1033.0,
+                431.0
+              ]
+            ],
+            "rw": "rw:main:temp-adc",
+            "state": "off",
+            "status": "proposed",
+            "text": "wire U1-6 to PH_TEMP_ADC"
+          },
+          {
+            "at": "hw:main:R25",
+            "id": "rw:main:led-dim#0",
+            "kind": "value",
+            "prov": "engineer-confirmed",
+            "pts": [
+              [
+                428.0,
+                1984.0
+              ]
+            ],
+            "rw": "rw:main:led-dim",
+            "state": "on",
+            "status": "confirmed",
+            "text": "value R25 1k -> 4.7k (RC0402-1k -> RC0402-4k7)"
+          },
+          {
+            "at": "rw:main:led-dim",
+            "id": "rw:main:led-dim#1",
+            "kind": "note",
+            "prov": "engineer-confirmed",
+            "pts": [],
+            "rw": "rw:main:led-dim",
+            "state": "on",
+            "status": "confirmed",
+            "text": "note: a drop of black paint over the LED's top face"
+          },
+          {
+            "at": "hw:main:J9",
+            "id": "rw:main:pads#0",
+            "kind": "dnp",
+            "prov": "engineer-confirmed",
+            "pts": [
+              [
+                554.0,
+                1900.0
+              ]
+            ],
+            "rw": "rw:main:pads",
+            "state": "off",
+            "status": "confirmed",
+            "text": "do not fit J9"
+          }
+        ]
+      }
+    },
+    "nodes": {
+      "kind": "list",
+      "order": [
+        "ext:main:J1",
+        "ext:main:J2",
+        "ext:main:J3",
+        "ext:main:J4",
+        "ext:main:J5",
+        "ext:main:J9",
+        "periph:ADC1",
+        "periph:GPIOA",
+        "periph:GPIOB",
+        "periph:IWDG",
+        "periph:RADIO",
+        "periph:RCC",
+        "periph:SPI1",
+        "pin:PA0",
+        "pin:PA1",
+        "pin:PA10",
+        "pin:PA13",
+        "pin:PA14",
+        "pin:PA2",
+        "pin:PA3",
+        "pin:PA4",
+        "pin:PA5",
+        "pin:PA6",
+        "pin:PA7",
+        "pin:PA8",
+        "pin:PA9",
+        "pin:PB0",
+        "pin:PB2",
+        "pin:PB3",
+        "pin:PC14",
+        "pin:PC15",
+        "pin:PH3",
+        "hw:main:ANT1",
+        "hw:main:C1",
+        "hw:main:C10",
+        "hw:main:C11",
+        "hw:main:C12",
+        "hw:main:C13",
+        "hw:main:C14",
+        "hw:main:C15",
+        "hw:main:C16",
+        "hw:main:C17",
+        "hw:main:C18",
+        "hw:main:C19",
+        "hw:main:C2",
+        "hw:main:C20",
+        "hw:main:C21",
+        "hw:main:C22",
+        "hw:main:C23",
+        "hw:main:C24",
+        "hw:main:C25",
+        "hw:main:C26",
+        "hw:main:C28",
+        "hw:main:C29",
+        "hw:main:C3",
+        "hw:main:C30",
+        "hw:main:C31",
+        "hw:main:C32",
+        "hw:main:C33",
+        "hw:main:C34",
+        "hw:main:C35",
+        "hw:main:C36",
+        "hw:main:C37",
+        "hw:main:C4",
+        "hw:main:C5",
+        "hw:main:C6",
+        "hw:main:C7",
+        "hw:main:C8",
+        "hw:main:C9",
+        "hw:main:D1",
+        "hw:main:D2",
+        "hw:main:D3",
+        "hw:main:D4",
+        "hw:main:F1",
+        "hw:main:FB1",
+        "hw:main:FB2",
+        "hw:main:J1",
+        "hw:main:J2",
+        "hw:main:J3",
+        "hw:main:J4",
+        "hw:main:J5",
+        "hw:main:J9",
+        "hw:main:L1",
+        "hw:main:L2",
+        "hw:main:L3",
+        "hw:main:L4",
+        "hw:main:Q1",
+        "hw:main:R1",
+        "hw:main:R10",
+        "hw:main:R11",
+        "hw:main:R12",
+        "hw:main:R13",
+        "hw:main:R14",
+        "hw:main:R15",
+        "hw:main:R16",
+        "hw:main:R17",
+        "hw:main:R18",
+        "hw:main:R19",
+        "hw:main:R2",
+        "hw:main:R20",
+        "hw:main:R21",
+        "hw:main:R22",
+        "hw:main:R23",
+        "hw:main:R24",
+        "hw:main:R25",
+        "hw:main:R26",
+        "hw:main:R27",
+        "hw:main:R28",
+        "hw:main:R29",
+        "hw:main:R3",
+        "hw:main:R30",
+        "hw:main:R31",
+        "hw:main:R4",
+        "hw:main:R5",
+        "hw:main:R6",
+        "hw:main:R7",
+        "hw:main:R8",
+        "hw:main:R9",
+        "hw:main:RT1",
+        "hw:main:TP1",
+        "hw:main:TP10",
+        "hw:main:TP2",
+        "hw:main:TP3",
+        "hw:main:TP4",
+        "hw:main:TP5",
+        "hw:main:TP6",
+        "hw:main:TP7",
+        "hw:main:TP8",
+        "hw:main:TP9",
+        "hw:main:U1",
+        "hw:main:U2",
+        "hw:main:U3",
+        "hw:main:U4",
+        "hw:main:U5",
+        "hw:main:U6",
+        "hw:main:U7",
+        "hw:main:U8",
+        "hw:main:Y1",
+        "hw:main:Y2"
+      ],
+      "put": [
+        {
+          "board": "main",
+          "cluster": "c7",
+          "dni": false,
+          "group": "grp:main:j9",
+          "id": "hw:main:J9",
+          "kind": "part",
+          "label": "main:J9",
+          "layer": "hw",
+          "member_prov": "deterministic",
+          "pages": [
+            5
+          ],
+          "ref": "J9",
+          "role": null,
+          "sheet": "Power",
+          "status": "ok",
+          "sym": {
+            "h": 20.0,
+            "lab": {
+              "a": "middle",
+              "t": "J9",
+              "x": 0.0,
+              "y": -13.0
+            },
+            "pins": [
+              {
+                "n": "1",
+                "net": "main:GND",
+                "nm": null,
+                "s": "r",
+                "x": 28.0,
+                "y": 0.0
+              }
+            ],
+            "w": 40.0
+          },
+          "sym_kind": "connector",
+          "x": 554.0,
+          "y": 1900.0
+        }
+      ]
+    },
+    "summary": {
+      "kind": "replace",
+      "value": "14 checks, 323/353 items passed; 30 candidates in 7 classes; 6 expected items folded"
+    },
+    "violations": {
+      "del": [],
+      "kind": "dict",
+      "order": [
+        "counts",
+        "config",
+        "judged_against",
+        "groups",
+        "folds",
+        "rows"
+      ],
+      "set": {
+        "config": {
+          "expr": "main@A+chg-100ma+led-dim",
+          "id": "cfg:a-lab",
+          "key": "ac69bf5d913bae034dc07cdd152620d0788b79dc09974e1411ed32aabb804460",
+          "name": "Rev A as shipped to the lab",
+          "preview": false,
+          "primary": false
+        },
+        "counts": {
+          "cleared": 0,
+          "error": 0,
+          "excepted": 0,
+          "fixed": 0,
+          "hidden": 0,
+          "info": 9,
+          "lapsed": 0,
+          "new": 0,
+          "not_evaluated": 0,
+          "waived": 0,
+          "waived_error": 0,
+          "warning": 1
+        },
+        "folds": {
+          "built_for": [
+            "V1",
+            "V2",
+            "V3",
+            "V4",
+            "V6",
+            "V7",
+            "V8",
+            "V9",
+            "V10",
+            "V11",
+            "V12",
+            "V13",
+            "V14",
+            "V15",
+            "V16",
+            "V17",
+            "V18",
+            "V19",
+            "V20",
+            "V21",
+            "V22",
+            "V23",
+            "V24",
+            "V25",
+            "V26",
+            "V27",
+            "V28",
+            "V29",
+            "V30",
+            "V31",
+            "V32",
+            "V33",
+            "V34",
+            "V35",
+            "V43"
+          ],
+          "excepted": [],
+          "fixed": [],
+          "not_evaluated": [],
+          "waived": []
+        },
+        "groups": [
+          {
+            "cls": "electrical",
+            "collapsed": false,
+            "measured": "unmeasured",
+            "n": 1,
+            "rows": [
+              "V5"
+            ],
+            "rule": "pull-to-other-rail",
+            "severity": "warning"
+          },
+          {
+            "cls": "map",
+            "collapsed": false,
+            "measured": "unmeasured",
+            "n": 3,
+            "rows": [
+              "V36",
+              "V37",
+              "V38"
+            ],
+            "rule": "group-unassigned",
+            "severity": "info"
+          },
+          {
+            "cls": "map",
+            "collapsed": false,
+            "measured": "unmeasured",
+            "n": 3,
+            "rows": [
+              "V39",
+              "V40",
+              "V41"
+            ],
+            "rule": "part-not-grouped",
+            "severity": "info"
+          },
+          {
+            "cls": "electrical",
+            "collapsed": false,
+            "measured": "unmeasured",
+            "n": 1,
+            "rows": [
+              "V42"
+            ],
+            "rule": "part-without-part-number",
+            "severity": "info"
+          },
+          {
+            "cls": "supply",
+            "collapsed": false,
+            "measured": "unmeasured",
+            "n": 1,
+            "rows": [
+              "V44"
+            ],
+            "rule": "supply-no-source",
+            "severity": "info"
+          },
+          {
+            "cls": "firmware-coverage",
+            "collapsed": false,
+            "measured": "unmeasured",
+            "n": 1,
+            "rows": [
+              "V45"
+            ],
+            "rule": "unused-not-dormant",
+            "severity": "info"
+          }
+        ],
+        "judged_against": {
+          "built_for": "main@A+chg-100ma+led-dim+pads",
+          "expr": "main@A+chg-100ma+led-dim+pads",
+          "newer": "main@B"
+        },
+        "rows": [
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "firmware-coverage",
+            "entity": "periph:GPIOA",
+            "evidence": [
+              {
+                "says": "at an unknown place in the devicetree",
+                "src": "enabled"
+              },
+              {
+                "says": "registers are touched by code",
+                "src": "its"
+              },
+              {
+                "says": "feature devicetree nodes and their references, drivers, pins, register access, interrupts, activities",
+                "src": "searched:"
+              }
+            ],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=periph:GPIOA",
+            "id": "V1",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "periph-no-purpose||periph:GPIOA",
+            "marks": [
+              "periph:GPIOA"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "periph-no-purpose",
+            "settle": "link its devicetree node to the feature that uses it, declare why it stays on (`boards/bindings.json` `dt_intent`), or disable it in the devicetree; `story ask` puts it to the engineer",
+            "settle_cmd": null,
+            "severity": "warning",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "periph:GPIOA"
+            ],
+            "summary": "periph:GPIOA (gpioa) is enabled in the devicetree and serves no feature",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive periph-no-purpose periph:GPIOA --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "firmware-coverage",
+            "entity": "periph:GPIOB",
+            "evidence": [
+              {
+                "says": "at an unknown place in the devicetree",
+                "src": "enabled"
+              },
+              {
+                "says": "registers are touched by code",
+                "src": "its"
+              },
+              {
+                "says": "feature devicetree nodes and their references, drivers, pins, register access, interrupts, activities",
+                "src": "searched:"
+              }
+            ],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=periph:GPIOB",
+            "id": "V2",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "periph-no-purpose||periph:GPIOB",
+            "marks": [
+              "periph:GPIOB"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "periph-no-purpose",
+            "settle": "link its devicetree node to the feature that uses it, declare why it stays on (`boards/bindings.json` `dt_intent`), or disable it in the devicetree; `story ask` puts it to the engineer",
+            "settle_cmd": null,
+            "severity": "warning",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "periph:GPIOB"
+            ],
+            "summary": "periph:GPIOB (gpiob) is enabled in the devicetree and serves no feature",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive periph-no-purpose periph:GPIOB --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "firmware-coverage",
+            "entity": "periph:RCC",
+            "evidence": [
+              {
+                "says": "at an unknown place in the devicetree",
+                "src": "enabled"
+              },
+              {
+                "says": "registers are touched by code",
+                "src": "its"
+              },
+              {
+                "says": "feature devicetree nodes and their references, drivers, pins, register access, interrupts, activities",
+                "src": "searched:"
+              }
+            ],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=periph:RCC",
+            "id": "V3",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "periph-no-purpose||periph:RCC",
+            "marks": [
+              "periph:RCC"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "periph-no-purpose",
+            "settle": "link its devicetree node to the feature that uses it, declare why it stays on (`boards/bindings.json` `dt_intent`), or disable it in the devicetree; `story ask` puts it to the engineer",
+            "settle_cmd": null,
+            "severity": "warning",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "periph:RCC"
+            ],
+            "summary": "periph:RCC (rcc) is enabled in the devicetree and serves no feature",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive periph-no-purpose periph:RCC --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "firmware-coverage",
+            "entity": "periph:SPI1",
+            "evidence": [
+              {
+                "says": "at an unknown place in the devicetree",
+                "src": "enabled"
+              },
+              {
+                "says": "registers are touched by code",
+                "src": "its"
+              },
+              {
+                "says": "feature devicetree nodes and their references, drivers, pins, register access, interrupts, activities",
+                "src": "searched:"
+              }
+            ],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=periph:SPI1",
+            "id": "V4",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "periph-no-purpose||periph:SPI1",
+            "marks": [
+              "periph:SPI1"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "periph-no-purpose",
+            "settle": "link its devicetree node to the feature that uses it, declare why it stays on (`boards/bindings.json` `dt_intent`), or disable it in the devicetree; `story ask` puts it to the engineer",
+            "settle_cmd": null,
+            "severity": "warning",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "periph:SPI1"
+            ],
+            "summary": "periph:SPI1 (spi1) is enabled in the devicetree and serves no feature",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive periph-no-purpose periph:SPI1 --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": null,
+            "cls": "electrical",
+            "entity": "pin:PA3",
+            "evidence": [
+              {
+                "says": "main:R14",
+                "src": "schematic"
+              }
+            ],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=pin:PA3",
+            "id": "V5",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "pull-to-other-rail||pin:PA3",
+            "marks": [
+              "pin:PA3"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "pull-to-other-rail",
+            "settle": "the rail voltage against the pin's I/O structure (datasheet abs max)",
+            "settle_cmd": null,
+            "severity": "warning",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "pin:PA3"
+            ],
+            "summary": "PA3 net main:VBAT_ADC is pulled to main:VBAT via main:R14 1M; MCU I/O supply is ['VDD_3V3', 'VDD_ANA']; pin I/O ?",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive pull-to-other-rail pin:PA3 --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "dt-vs-hardware",
+            "entity": "pin:PA0",
+            "evidence": [
+              {
+                "says": "main:U1-9 main:PH_ADC -> ['main:U8-1 OUT']",
+                "src": "schematic"
+              }
+            ],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=pin:PA0",
+            "id": "V6",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "connected-no-dt||pin:PA0",
+            "marks": [
+              "pin:PA0"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "connected-no-dt",
+            "settle": "not yet in firmware, or a missing DT property",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "pin:PA0"
+            ],
+            "summary": "PA0 net main:PH_ADC reaches 1 part pin(s) but no DT property references it",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive connected-no-dt pin:PA0 --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "dt-vs-hardware",
+            "entity": "pin:PA1",
+            "evidence": [
+              {
+                "says": "main:U1-10 main:ICHG_SENSE -> ['main:U4-1 OUT', 'main:U4-4 IN-']",
+                "src": "schematic"
+              }
+            ],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=pin:PA1",
+            "id": "V7",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "connected-no-dt||pin:PA1",
+            "marks": [
+              "pin:PA1"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "connected-no-dt",
+            "settle": "not yet in firmware, or a missing DT property",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "pin:PA1"
+            ],
+            "summary": "PA1 net main:ICHG_SENSE reaches 2 part pin(s) but no DT property references it",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive connected-no-dt pin:PA1 --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "dt-vs-hardware",
+            "entity": "pin:PA10",
+            "evidence": [
+              {
+                "says": "main:U1-37 main:EXP_I2C_SDA -> ['main:J5-3']",
+                "src": "schematic"
+              }
+            ],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=pin:PA10",
+            "id": "V8",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "connected-no-dt||pin:PA10",
+            "marks": [
+              "pin:PA10"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "connected-no-dt",
+            "settle": "not yet in firmware, or a missing DT property",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "pin:PA10"
+            ],
+            "summary": "PA10 net main:EXP_I2C_SDA reaches 0 part pin(s) and a connector but no DT property references it",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive connected-no-dt pin:PA10 --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "dt-vs-hardware",
+            "entity": "pin:PA2",
+            "evidence": [
+              {
+                "says": "main:U1-11 main:PH_TEMP_ADC -> ['main:RT1-2']",
+                "src": "schematic"
+              }
+            ],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=pin:PA2",
+            "id": "V9",
+            "in_configs": [
+              "cfg:a-lab",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "connected-no-dt||pin:PA2",
+            "marks": [
+              "pin:PA2"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "connected-no-dt",
+            "settle": "not yet in firmware, or a missing DT property",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "pin:PA2"
+            ],
+            "summary": "PA2 net main:PH_TEMP_ADC reaches 1 part pin(s) but no DT property references it",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive connected-no-dt pin:PA2 --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "dt-vs-hardware",
+            "entity": "pin:PA4",
+            "evidence": [
+              {
+                "says": "main:U1-13 main:LOG_FLASH_NCS -> ['main:U6-1 CS']",
+                "src": "schematic"
+              }
+            ],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=pin:PA4",
+            "id": "V10",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "connected-no-dt||pin:PA4",
+            "marks": [
+              "pin:PA4"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "connected-no-dt",
+            "settle": "not yet in firmware, or a missing DT property",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "pin:PA4"
+            ],
+            "summary": "PA4 net main:LOG_FLASH_NCS reaches 1 part pin(s) but no DT property references it",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive connected-no-dt pin:PA4 --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "dt-vs-hardware",
+            "entity": "pin:PA5",
+            "evidence": [
+              {
+                "says": "main:U1-14 main:LOG_SPI_SCK -> ['main:U6-6 CLK']",
+                "src": "schematic"
+              }
+            ],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=pin:PA5",
+            "id": "V11",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "connected-no-dt||pin:PA5",
+            "marks": [
+              "pin:PA5"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "connected-no-dt",
+            "settle": "not yet in firmware, or a missing DT property",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "pin:PA5"
+            ],
+            "summary": "PA5 net main:LOG_SPI_SCK reaches 1 part pin(s) but no DT property references it",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive connected-no-dt pin:PA5 --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "dt-vs-hardware",
+            "entity": "pin:PA6",
+            "evidence": [
+              {
+                "says": "main:U1-15 main:LOG_SPI_MISO -> ['main:U6-2 DO']",
+                "src": "schematic"
+              }
+            ],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=pin:PA6",
+            "id": "V12",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "connected-no-dt||pin:PA6",
+            "marks": [
+              "pin:PA6"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "connected-no-dt",
+            "settle": "not yet in firmware, or a missing DT property",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "pin:PA6"
+            ],
+            "summary": "PA6 net main:LOG_SPI_MISO reaches 1 part pin(s) but no DT property references it",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive connected-no-dt pin:PA6 --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "dt-vs-hardware",
+            "entity": "pin:PA7",
+            "evidence": [
+              {
+                "says": "main:U1-16 main:LOG_SPI_MOSI -> ['main:U6-5 DI']",
+                "src": "schematic"
+              }
+            ],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=pin:PA7",
+            "id": "V13",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "connected-no-dt||pin:PA7",
+            "marks": [
+              "pin:PA7"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "connected-no-dt",
+            "settle": "not yet in firmware, or a missing DT property",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "pin:PA7"
+            ],
+            "summary": "PA7 net main:LOG_SPI_MOSI reaches 1 part pin(s) but no DT property references it",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive connected-no-dt pin:PA7 --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "dt-vs-hardware",
+            "entity": "pin:PA8",
+            "evidence": [
+              {
+                "says": "main:U1-17 main:STAT_LED -> ['main:D4-1 A']",
+                "src": "schematic"
+              }
+            ],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=pin:PA8",
+            "id": "V14",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "connected-no-dt||pin:PA8",
+            "marks": [
+              "pin:PA8"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "connected-no-dt",
+            "settle": "not yet in firmware, or a missing DT property",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "pin:PA8"
+            ],
+            "summary": "PA8 net main:STAT_LED reaches 1 part pin(s) but no DT property references it",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive connected-no-dt pin:PA8 --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "dt-vs-hardware",
+            "entity": "pin:PA9",
+            "evidence": [
+              {
+                "says": "main:U1-18 main:EXP_I2C_SCL -> ['main:J5-2']",
+                "src": "schematic"
+              }
+            ],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=pin:PA9",
+            "id": "V15",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "connected-no-dt||pin:PA9",
+            "marks": [
+              "pin:PA9"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "connected-no-dt",
+            "settle": "not yet in firmware, or a missing DT property",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "pin:PA9"
+            ],
+            "summary": "PA9 net main:EXP_I2C_SCL reaches 0 part pin(s) and a connector but no DT property references it",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive connected-no-dt pin:PA9 --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "dt-vs-hardware",
+            "entity": "pin:PB0",
+            "evidence": [
+              {
+                "says": "main:U1-30 main:EXP_GPIO -> ['main:J5-4']",
+                "src": "schematic"
+              }
+            ],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=pin:PB0",
+            "id": "V16",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "connected-no-dt||pin:PB0",
+            "marks": [
+              "pin:PB0"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "connected-no-dt",
+            "settle": "not yet in firmware, or a missing DT property",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "pin:PB0"
+            ],
+            "summary": "PB0 net main:EXP_GPIO reaches 0 part pin(s) and a connector but no DT property references it",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive connected-no-dt pin:PB0 --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "dt-vs-hardware",
+            "entity": "pin:PB2",
+            "evidence": [
+              {
+                "says": "main:U1-19 main:CHG_STAT_N -> ['main:D3-2 K', 'main:U2-1 STAT']",
+                "src": "schematic"
+              }
+            ],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=pin:PB2",
+            "id": "V17",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "connected-no-dt||pin:PB2",
+            "marks": [
+              "pin:PB2"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "connected-no-dt",
+            "settle": "not yet in firmware, or a missing DT property",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "pin:PB2"
+            ],
+            "summary": "PB2 net main:CHG_STAT_N reaches 2 part pin(s) but no DT property references it",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive connected-no-dt pin:PB2 --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "dt-vs-hardware",
+            "entity": "pin:PC14",
+            "evidence": [
+              {
+                "says": "main:U1-2 main:LSE_IN -> ['main:Y2-1']",
+                "src": "schematic"
+              }
+            ],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=pin:PC14",
+            "id": "V18",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "connected-no-dt||pin:PC14",
+            "marks": [
+              "pin:PC14"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "connected-no-dt",
+            "settle": "not yet in firmware, or a missing DT property",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "pin:PC14"
+            ],
+            "summary": "PC14 net main:LSE_IN reaches 1 part pin(s) but no DT property references it",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive connected-no-dt pin:PC14 --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "dt-vs-hardware",
+            "entity": "pin:PC15",
+            "evidence": [
+              {
+                "says": "main:U1-3 main:LSE_OUT -> ['main:Y2-2']",
+                "src": "schematic"
+              }
+            ],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=pin:PC15",
+            "id": "V19",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "connected-no-dt||pin:PC15",
+            "marks": [
+              "pin:PC15"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "connected-no-dt",
+            "settle": "not yet in firmware, or a missing DT property",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "pin:PC15"
+            ],
+            "summary": "PC15 net main:LSE_OUT reaches 1 part pin(s) but no DT property references it",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive connected-no-dt pin:PC15 --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "firmware-coverage",
+            "entity": "feat:debug",
+            "evidence": [
+              {
+                "says": "grp:main:swd",
+                "src": "groups"
+              }
+            ],
+            "exception": null,
+            "feature": "feat:debug",
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=feat:debug",
+            "id": "V20",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "feature-no-module||feat:debug",
+            "marks": [
+              "feat:debug"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "feature-no-module",
+            "settle": "`declare-feature <feature> --link modules=<code id>`; or the firmware does not touch it yet",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "feat:debug"
+            ],
+            "summary": "feat:debug (Storage and debug) has circuits and no module",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive feature-no-module feat:debug --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "firmware-coverage",
+            "entity": "feat:mcu-core",
+            "evidence": [
+              {
+                "says": "grp:main:hse-crystal, grp:main:lse-crystal, grp:main:mcu-core",
+                "src": "groups"
+              }
+            ],
+            "exception": null,
+            "feature": "feat:mcu-core",
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=feat:mcu-core",
+            "id": "V21",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "feature-no-module||feat:mcu-core",
+            "marks": [
+              "feat:mcu-core"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "feature-no-module",
+            "settle": "`declare-feature <feature> --link modules=<code id>`; or the firmware does not touch it yet",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "feat:mcu-core"
+            ],
+            "summary": "feat:mcu-core (MCU core) has circuits and no module",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive feature-no-module feat:mcu-core --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "firmware-coverage",
+            "entity": "feat:ph-temp-comp",
+            "evidence": [
+              {
+                "says": "grp:main:rt1",
+                "src": "groups"
+              }
+            ],
+            "exception": null,
+            "feature": "feat:ph-temp-comp",
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=feat:ph-temp-comp",
+            "id": "V22",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "feature-no-module||feat:ph-temp-comp",
+            "marks": [
+              "feat:ph-temp-comp"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "feature-no-module",
+            "settle": "`declare-feature <feature> --link modules=<code id>`; or the firmware does not touch it yet",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "feat:ph-temp-comp"
+            ],
+            "summary": "feat:ph-temp-comp (Temperature compensation) has circuits and no module",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive feature-no-module feat:ph-temp-comp --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "firmware-coverage",
+            "entity": "feat:power-tree",
+            "evidence": [
+              {
+                "says": "grp:main:battery, grp:main:ldo-3v3, grp:main:vbat-divider",
+                "src": "groups"
+              }
+            ],
+            "exception": null,
+            "feature": "feat:power-tree",
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=feat:power-tree",
+            "id": "V23",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "feature-no-module||feat:power-tree",
+            "marks": [
+              "feat:power-tree"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "feature-no-module",
+            "settle": "`declare-feature <feature> --link modules=<code id>`; or the firmware does not touch it yet",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "feat:power-tree"
+            ],
+            "summary": "feat:power-tree (Power tree) has circuits and no module",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive feature-no-module feat:power-tree --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "firmware-coverage",
+            "entity": "grp:main:battery",
+            "evidence": [],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=grp:main:battery",
+            "id": "V24",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "group-no-driver||grp:main:battery",
+            "marks": [
+              "grp:main:battery"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "group-no-driver",
+            "settle": "the cited sources: one of them is wrong, or the design is",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "grp:main:battery"
+            ],
+            "summary": "grp:main:battery reaches MCU pins and no driver binds what it reaches",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive group-no-driver grp:main:battery --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "firmware-coverage",
+            "entity": "grp:main:charge-sense",
+            "evidence": [],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=grp:main:charge-sense",
+            "id": "V25",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "group-no-driver||grp:main:charge-sense",
+            "marks": [
+              "grp:main:charge-sense"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "group-no-driver",
+            "settle": "the cited sources: one of them is wrong, or the design is",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "grp:main:charge-sense"
+            ],
+            "summary": "grp:main:charge-sense reaches MCU pins and no driver binds what it reaches",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive group-no-driver grp:main:charge-sense --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "firmware-coverage",
+            "entity": "grp:main:charger",
+            "evidence": [],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=grp:main:charger",
+            "id": "V26",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "group-no-driver||grp:main:charger",
+            "marks": [
+              "grp:main:charger"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "group-no-driver",
+            "settle": "the cited sources: one of them is wrong, or the design is",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "grp:main:charger"
+            ],
+            "summary": "grp:main:charger reaches MCU pins and no driver binds what it reaches",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive group-no-driver grp:main:charger --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "firmware-coverage",
+            "entity": "grp:main:d4",
+            "evidence": [],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=grp:main:d4",
+            "id": "V27",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "group-no-driver||grp:main:d4",
+            "marks": [
+              "grp:main:d4"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "group-no-driver",
+            "settle": "the cited sources: one of them is wrong, or the design is",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "grp:main:d4"
+            ],
+            "summary": "grp:main:d4 reaches MCU pins and no driver binds what it reaches",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive group-no-driver grp:main:d4 --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "firmware-coverage",
+            "entity": "grp:main:gain-filter",
+            "evidence": [],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=grp:main:gain-filter",
+            "id": "V28",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "group-no-driver||grp:main:gain-filter",
+            "marks": [
+              "grp:main:gain-filter"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "group-no-driver",
+            "settle": "the cited sources: one of them is wrong, or the design is",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "grp:main:gain-filter"
+            ],
+            "summary": "grp:main:gain-filter reaches MCU pins and no driver binds what it reaches",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive group-no-driver grp:main:gain-filter --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "firmware-coverage",
+            "entity": "grp:main:j5",
+            "evidence": [],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=grp:main:j5",
+            "id": "V29",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "group-no-driver||grp:main:j5",
+            "marks": [
+              "grp:main:j5"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "group-no-driver",
+            "settle": "the cited sources: one of them is wrong, or the design is",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "grp:main:j5"
+            ],
+            "summary": "grp:main:j5 reaches MCU pins and no driver binds what it reaches",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive group-no-driver grp:main:j5 --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "firmware-coverage",
+            "entity": "grp:main:log-flash",
+            "evidence": [],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=grp:main:log-flash",
+            "id": "V30",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "group-no-driver||grp:main:log-flash",
+            "marks": [
+              "grp:main:log-flash"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "group-no-driver",
+            "settle": "the cited sources: one of them is wrong, or the design is",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "grp:main:log-flash"
+            ],
+            "summary": "grp:main:log-flash reaches MCU pins and no driver binds what it reaches",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive group-no-driver grp:main:log-flash --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "firmware-coverage",
+            "entity": "grp:main:lse-crystal",
+            "evidence": [],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=grp:main:lse-crystal",
+            "id": "V31",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "group-no-driver||grp:main:lse-crystal",
+            "marks": [
+              "grp:main:lse-crystal"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "group-no-driver",
+            "settle": "the cited sources: one of them is wrong, or the design is",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "grp:main:lse-crystal"
+            ],
+            "summary": "grp:main:lse-crystal reaches MCU pins and no driver binds what it reaches",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive group-no-driver grp:main:lse-crystal --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "firmware-coverage",
+            "entity": "grp:main:probe-buffer",
+            "evidence": [],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=grp:main:probe-buffer",
+            "id": "V32",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "group-no-driver||grp:main:probe-buffer",
+            "marks": [
+              "grp:main:probe-buffer"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "group-no-driver",
+            "settle": "the cited sources: one of them is wrong, or the design is",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "grp:main:probe-buffer"
+            ],
+            "summary": "grp:main:probe-buffer reaches MCU pins and no driver binds what it reaches",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive group-no-driver grp:main:probe-buffer --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "firmware-coverage",
+            "entity": "grp:main:rt1",
+            "evidence": [],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=grp:main:rt1",
+            "id": "V33",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "group-no-driver||grp:main:rt1",
+            "marks": [
+              "grp:main:rt1"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "group-no-driver",
+            "settle": "the cited sources: one of them is wrong, or the design is",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "grp:main:rt1"
+            ],
+            "summary": "grp:main:rt1 reaches MCU pins and no driver binds what it reaches",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive group-no-driver grp:main:rt1 --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "firmware-coverage",
+            "entity": "grp:main:swd",
+            "evidence": [],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=grp:main:swd",
+            "id": "V34",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "group-no-driver||grp:main:swd",
+            "marks": [
+              "grp:main:swd"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "group-no-driver",
+            "settle": "the cited sources: one of them is wrong, or the design is",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "grp:main:swd"
+            ],
+            "summary": "grp:main:swd reaches MCU pins and no driver binds what it reaches",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive group-no-driver grp:main:swd --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "firmware-coverage",
+            "entity": "grp:main:vbat-divider",
+            "evidence": [],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=grp:main:vbat-divider",
+            "id": "V35",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "group-no-driver||grp:main:vbat-divider",
+            "marks": [
+              "grp:main:vbat-divider"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "group-no-driver",
+            "settle": "the cited sources: one of them is wrong, or the design is",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "grp:main:vbat-divider"
+            ],
+            "summary": "grp:main:vbat-divider reaches MCU pins and no driver binds what it reaches",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive group-no-driver grp:main:vbat-divider --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": null,
+            "cls": "map",
+            "entity": "grp:main:d4",
+            "evidence": [
+              {
+                "says": "grp:main:d4",
+                "src": "boards/main/groups.json"
+              }
+            ],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=grp:main:d4",
+            "id": "V36",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "group-unassigned||grp:main:d4",
+            "marks": [
+              "grp:main:d4"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "group-unassigned",
+            "settle": "`declare-group <board> <group> --home <feature>`, or the feature draft in a session",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "grp:main:d4"
+            ],
+            "summary": "grp:main:d4 (MCU · LED-0402-GRN (D4)) has no home feature and serves none",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive group-unassigned grp:main:d4 --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": null,
+            "cls": "map",
+            "entity": "grp:main:j5",
+            "evidence": [
+              {
+                "says": "grp:main:j5",
+                "src": "boards/main/groups.json"
+              }
+            ],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=grp:main:j5",
+            "id": "V37",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "group-unassigned||grp:main:j5",
+            "marks": [
+              "grp:main:j5"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "group-unassigned",
+            "settle": "`declare-group <board> <group> --home <feature>`, or the feature draft in a session",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "grp:main:j5"
+            ],
+            "summary": "grp:main:j5 (Storage and debug · HDR-1X5-2MM (J5)) has no home feature and serves none",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive group-unassigned grp:main:j5 --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": null,
+            "cls": "map",
+            "entity": "grp:main:j9",
+            "evidence": [
+              {
+                "says": "grp:main:j9",
+                "src": "boards/main/groups.json"
+              }
+            ],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=grp:main:j9",
+            "id": "V38",
+            "in_configs": [
+              "cfg:a-lab",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "group-unassigned||grp:main:j9",
+            "marks": [
+              "grp:main:j9"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "group-unassigned",
+            "settle": "`declare-group <board> <group> --home <feature>`, or the feature draft in a session",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "grp:main:j9"
+            ],
+            "summary": "grp:main:j9 (Power · connector (J9)) has no home feature and serves none",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive group-unassigned grp:main:j9 --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": null,
+            "cls": "map",
+            "entity": "hw:main:C7",
+            "evidence": [
+              {
+                "says": "main:C7 on AGND, VREF_2V5",
+                "src": "schematic"
+              }
+            ],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=hw:main:C7",
+            "id": "V39",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "part-not-grouped||hw:main:C7",
+            "marks": [
+              "hw:main:C7"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "part-not-grouped",
+            "settle": "`declare-group <board> <group> --move <ref>`, or leave it: a part no rule placed is not placed by guessing",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "hw:main:C7"
+            ],
+            "summary": "main:C7 (CC0402-10u) is in no circuit group",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive part-not-grouped hw:main:C7 --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": null,
+            "cls": "map",
+            "entity": "hw:main:R31",
+            "evidence": [
+              {
+                "says": "main:R31 on AGND, GND",
+                "src": "schematic"
+              }
+            ],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=hw:main:R31",
+            "id": "V40",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "part-not-grouped||hw:main:R31",
+            "marks": [
+              "hw:main:R31"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "part-not-grouped",
+            "settle": "`declare-group <board> <group> --move <ref>`, or leave it: a part no rule placed is not placed by guessing",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "hw:main:R31"
+            ],
+            "summary": "main:R31 (RC0402-0R) is in no circuit group",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive part-not-grouped hw:main:R31 --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": null,
+            "cls": "map",
+            "entity": "hw:main:TP3",
+            "evidence": [
+              {
+                "says": "main:TP3 on VREF_2V5",
+                "src": "schematic"
+              }
+            ],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=hw:main:TP3",
+            "id": "V41",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "part-not-grouped||hw:main:TP3",
+            "marks": [
+              "hw:main:TP3"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "part-not-grouped",
+            "settle": "`declare-group <board> <group> --move <ref>`, or leave it: a part no rule placed is not placed by guessing",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "hw:main:TP3"
+            ],
+            "summary": "main:TP3 (TP-1MM) is in no circuit group",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive part-not-grouped hw:main:TP3 --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": "bom-line",
+            "built_for": null,
+            "cls": "electrical",
+            "entity": "hw:main:J9",
+            "evidence": [
+              {
+                "says": "main:J9 p5",
+                "src": "schematic"
+              }
+            ],
+            "exception": null,
+            "feature": null,
+            "fix": [
+              "rw:main:pads"
+            ],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=hw:main:J9",
+            "id": "V42",
+            "in_configs": [
+              "cfg:a-lab",
+              "main@A",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "part-without-part-number||hw:main:J9",
+            "marks": [
+              "hw:main:J9"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "part-without-part-number",
+            "settle": "mark it not fitted, or declare it a mechanical item",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "hw:main:J9"
+            ],
+            "summary": "main:J9 is fitted and has no part number and no value",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive part-without-part-number hw:main:J9 --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": "main@A+chg-100ma+led-dim+pads",
+            "cls": "firmware-coverage",
+            "entity": "periph:IWDG",
+            "evidence": [],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=periph:IWDG",
+            "id": "V43",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "periph-no-feature||periph:IWDG",
+            "marks": [
+              "periph:IWDG"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "periph-no-feature",
+            "settle": "the cited sources: one of them is wrong, or the design is",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "periph:IWDG"
+            ],
+            "summary": "periph:IWDG is in use and no feature reaches it",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive periph-no-feature periph:IWDG --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": null,
+            "cls": "supply",
+            "entity": "net:main:VBUS_PROT",
+            "evidence": [],
+            "exception": null,
+            "feature": null,
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=net:main:VBUS_PROT",
+            "id": "V44",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "supply-no-source||net:main:VBUS_PROT",
+            "marks": [
+              "net:main:VBUS_PROT"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "supply-no-source",
+            "settle": "the cited sources: one of them is wrong, or the design is",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "net:main:VBUS_PROT"
+            ],
+            "summary": "main:VBUS_PROT: no part is proven to drive this supply",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive supply-no-source net:main:VBUS_PROT --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          },
+          {
+            "basis": null,
+            "built_for": null,
+            "cls": "firmware-coverage",
+            "entity": "feat:debug",
+            "evidence": [],
+            "exception": null,
+            "feature": "feat:debug",
+            "fix": [],
+            "fixed_by": [],
+            "fixed_kind": null,
+            "focus": "#atlas?focus=feat:debug",
+            "id": "V45",
+            "in_configs": [
+              "cfg:a-lab",
+              "cfg:b",
+              "main@A",
+              "main@A+chg-100ma+led-dim+pads",
+              "main@A+chg-100ma+led-dim+pads/lite",
+              "main@A+chg-100ma+pads",
+              "main@A+led-dim+pads",
+              "main@A/lite",
+              "unit:bench-1"
+            ],
+            "introduced_by": [],
+            "issue": null,
+            "key": "unused-not-dormant||feat:debug",
+            "marks": [
+              "feat:debug"
+            ],
+            "new": false,
+            "not_evaluated": null,
+            "planes": [],
+            "question": null,
+            "reads": [],
+            "reads_declared": false,
+            "rule": "unused-not-dormant",
+            "settle": "the cited sources: one of them is wrong, or the design is",
+            "settle_cmd": null,
+            "severity": "info",
+            "severity_reason": null,
+            "state": "open",
+            "subject": [
+              "feat:debug"
+            ],
+            "summary": "no devicetree use reaches feat:debug in this build, and the story does not call it dormant",
+            "tier": null,
+            "values": {},
+            "variant": null,
+            "waive_cmd": "embarch-atlas waive unused-not-dormant feat:debug --reason \"<why>\" --basis \"<who, where>\"",
+            "waiver": null,
+            "would_fix_by": []
+          }
+        ]
+      }
+    }
+  },
+  "schema": 1,
+  "vs": "main@A+chg-100ma+led-dim+pads"
+}

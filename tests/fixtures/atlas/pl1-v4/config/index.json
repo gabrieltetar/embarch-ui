@@ -1,0 +1,89 @@
+{
+  "atlas": "pl1@a1b2c3d4e5f6",
+  "configs": [
+    {
+      "base": "main@A",
+      "dir": "config/5e3df03626aa",
+      "expr": "main@A+chg-100ma+led-dim+pads",
+      "id": "main@A+chg-100ma+led-dim+pads",
+      "key": "5e3df03626aac1eb6ede2cdcfadc3b346df8f1f092c13785ad6315570fb45a8f",
+      "name": null,
+      "why": "primary"
+    },
+    {
+      "base": null,
+      "dir": "config/1f6abb75dd8a",
+      "expr": "main@A",
+      "id": "main@A",
+      "key": "1f6abb75dd8aea577b160e3884845782b2f027115a681eca566e4c9601383fd5",
+      "name": null,
+      "why": "base"
+    },
+    {
+      "base": "main@A",
+      "dir": "config/ac69bf5d913b",
+      "expr": "main@A+chg-100ma+led-dim",
+      "id": "cfg:a-lab",
+      "key": "ac69bf5d913bae034dc07cdd152620d0788b79dc09974e1411ed32aabb804460",
+      "name": "Rev A as shipped to the lab",
+      "why": "named"
+    },
+    {
+      "base": null,
+      "dir": "config/e215d7b79681",
+      "expr": "main@B",
+      "id": "cfg:b",
+      "key": "e215d7b79681bb049ca8e30feb841d658eb902a3b45e7bf9f03b641b53a43a97",
+      "name": "Rev B",
+      "why": "named"
+    },
+    {
+      "base": "main@A",
+      "dir": "config/de18755dff9a",
+      "expr": "main@A+chg-100ma",
+      "id": "unit:bench-1",
+      "key": "de18755dff9a055addcc768e13bd732e5cc82b156470f2680192cd3e2aa0d2ef",
+      "name": "Bench unit 1",
+      "why": "unit"
+    },
+    {
+      "base": "main@A",
+      "dir": "config/d97f3a377e07",
+      "expr": "main@A+led-dim+pads",
+      "id": "main@A+led-dim+pads",
+      "key": "d97f3a377e0722501cc71419785dc2549fcbef5495da78ae3e69104193aae9bf",
+      "name": null,
+      "why": "switch"
+    },
+    {
+      "base": "main@A",
+      "dir": "config/2f1177556119",
+      "expr": "main@A+chg-100ma+pads",
+      "id": "main@A+chg-100ma+pads",
+      "key": "2f1177556119aeed973e5c815a564b94ba0d64c4ae5ba787e7a86f2160bdf906",
+      "name": null,
+      "why": "switch"
+    },
+    {
+      "base": null,
+      "dir": "config/1a82f1f9d9ba",
+      "expr": "main@A/lite",
+      "id": "main@A/lite",
+      "key": "1a82f1f9d9ba3a8ea0959850b415eb98902cc11d2288bd6191c0161c5a2ea32d",
+      "name": null,
+      "why": "base"
+    },
+    {
+      "base": "main@A/lite",
+      "dir": "config/bb223cef630d",
+      "expr": "main@A+chg-100ma+led-dim+pads/lite",
+      "id": "main@A+chg-100ma+led-dim+pads/lite",
+      "key": "bb223cef630d5f13ca28c724b3487d27437241c5cf8bd6fe6282133328ef3c16",
+      "name": null,
+      "why": "variant"
+    }
+  ],
+  "primary": "main@A+chg-100ma+led-dim+pads",
+  "schema": 1,
+  "skipped": []
+}

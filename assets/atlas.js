@@ -35,7 +35,7 @@
   var problemOf = {}, lastZ = -1, rafPending = false, pageDpi = 110, hubParts = {};
   var root, layerEls = [], clusterEls = [], bandEls = [], wireG, pulse, codeNodes = [], billboards = [];
   var M = null, pendingRoute = null, heldRoute = null, flight = null;
-  var KNOWN_SCHEMAS = [1, 2, 3];
+  var KNOWN_SCHEMAS = [1, 2, 3, 4];
 
   function el(tag, attrs, parent) {
     var e = document.createElementNS(NS, tag);
@@ -128,6 +128,7 @@
     document.getElementById("atlas-n-mis").textContent = "";
     document.getElementById("atlas-n-unv").textContent = "";
     document.getElementById("atlas-p-count").textContent = "";
+    document.getElementById("atlas-viol").hidden = true;
   }
 
   // ---------------------------------------------------------------- build
@@ -233,7 +234,11 @@
     document.getElementById("atlas-n-mis").textContent = g.counts.mismatches + " " + VOC.status.mis;
     document.getElementById("atlas-n-unv").textContent = g.counts.unverified + " " + VOC.status.unv;
     document.getElementById("atlas-p-count").textContent = "–/" + problems.length;
+    var vb = document.getElementById("atlas-viol"), c = g.violations ? g.violations.counts : null;
+    vb.hidden = !c;
+    vb.textContent = c ? c.error + " ▲ " + c.warning + " ● " + c.info + " ○" + (c.fixed ? " · " + c.fixed + " fixed" : "") : "";
   }
+  document.getElementById("atlas-viol").addEventListener("click", function () { if (M) M.violations(); });
 
   function mapHost() {
     return {

@@ -142,6 +142,8 @@
     var marks = [], trail = null, hideUnc = false, uncNote = false, keysOpen = false, lastZ = -1, lastSig = "", layoutDirty = true;
     var zMin = 0.02, zMax = 40, stopIx = 0;
     var NEAR = G.near || null, coreLabel = {}, hintEl = null, hintTimer = null, planeStack = [], keysEl = null;
+    var VIOL = G.violations || null, showViol = false, violHide = { map: true }, violOpen = {}, VROW = {};
+    if (VIOL) VIOL.rows.forEach(function (v) { VROW[v.id] = v; });
 
     function tokensOf(tier) {
       var key = tier || "";
@@ -297,6 +299,71 @@
       if (r.test_points && lt) h += '<span class="mp-chip tp">◉ ' + r.test_points + "</span>";
       return h;
     }
+    function violBadge(id) {
+      var v = (fp[id] || {}).viol;
+      if (!v) return "";
+      var live = (v.error || 0) + (v.warning || 0) + (v.info || 0), worst = v.error ? "error" : v.warning ? "warning" : "info";
+      return (live ? '<span class="mp-chip viol sev-' + worst + '" title="' + esc(v.error + " errors, " + v.warning + " warnings, " + v.info + " info") + '">▲ ' + live + "</span>" : "") +
+        (v.fixed ? '<span class="mp-chip viol-fixed" title="fixed by a confirmed rework: the board as fabricated has it">✓ ' + v.fixed + " fixed</span>" : "");
+    }
+    function vFocus(v) { return String(v.focus || "").replace(/^#atlas\?focus=/, ""); }
+    function vRowHTML(v, fold) {
+      var to = vFocus(v), ok = to && resolve(to), lapsed = v.state === "lapsed";
+      var head = '<div class="mp-vrow' + (fold ? " fold-" + fold : "") + '" data-vid="' + esc(v.id) + '">' +
+        (ok ? '<button type="button" class="at-link" data-vgo="' + esc(to) + '">' + esc(nameOf(to)) + "</button>" : '<span class="mp-vent">' + esc(v.entity) + "</span>") +
+        '<span class="mp-vsum">' + esc(v.summary) + "</span>" + (v.tier ? '<span class="mp-vtier">' + esc(v.tier) + "</span>" : "") +
+        (v["new"] ? '<span class="mp-chip vnew">new</span>' : "") + (lapsed ? '<span class="mp-chip vlapsed">waiver lapsed</span>' : "");
+      if (fold === "fixed") head += '<span class="mp-vfix">fixed by ' + esc((v.fixed_by || []).join(", ")) + (v.fixed_kind === "build-dependency" ? " · this build needs it" : "") + "</span>";
+      if (fold === "waived") head += '<span class="mp-vwhy">' + esc((v.waiver || {}).reason || "") + " · " + esc((v.waiver || {}).date || "") + "</span>";
+      if (fold === "excepted") head += '<span class="mp-vwhy">' + esc((v.exception || {}).says || "") + "</span>";
+      if (fold === "not_evaluated") head += '<span class="mp-vwhy">' + esc(v.not_evaluated || "") + "</span>";
+      if ((v.fix || []).length) head += '<span class="mp-vwhy">' + esc((v.fix.length > 1 ? "reworks " : "rework ") + v.fix.join(", ") + " fixes this") + "</span>";
+      if ((v.would_fix_by || []).length) head += '<span class="mp-vwhy">would be fixed by proposed ' + esc(v.would_fix_by.join(", ")) + "</span>";
+      var body = (v.evidence || []).map(function (e) { return '<div class="mp-vev"><b>' + esc(e.src) + "</b> " + esc(e.says) + "</div>"; }).join("") +
+        '<div class="mp-vev">settle: ' + esc(v.settle || "") + "</div>" +
+        (v.settle_cmd ? copyRow(v.settle_cmd) : "") + (v.waive_cmd && !fold ? copyRow(v.waive_cmd) : "");
+      return head + '<details class="mp-vdet"><summary>evidence</summary>' + body + "</details></div>";
+    }
+    function violationsPanel() {
+      var c = VIOL.counts, ja = VIOL.judged_against || {}, cfg = VIOL.config || {};
+      var h = '<div class="at-kicker">Rule check</div><div class="at-title">' + esc(G.atlas) + " on " + esc(cfg.expr || "default") + "</div>" +
+        '<div class="at-path">' + esc((G.build_kind || "bring-up") + " build") + (ja.built_for ? " · this firmware was built for " + esc(ja.built_for) : "") +
+        (ja.newer ? " · a newer revision " + esc(ja.newer) + " exists" : "") + "</div>" +
+        '<div class="mp-vcounts">' + c.error + " errors · " + c.warning + " warnings · " + c.info + " info · " + c.fixed + " fixed by rework · " +
+        c.waived + " waived · " + (c.not_evaluated || 0) + " not evaluated</div>" +
+        '<div class="mp-vnote">Two cited sources that disagree, never a measurement of the board. The tab writes nothing: copy a command to act.</div>' +
+        '<button type="button" class="btn" data-vclose="1">Close</button>';
+      var classes = {};
+      VIOL.groups.forEach(function (gr) { classes[gr.cls] = 1; });
+      h += '<div class="mp-vcls">' + Object.keys(classes).sort().map(function (k) {
+        return '<button type="button" class="at-chip" data-vcls="' + esc(k) + '" aria-pressed="' + (violHide[k] ? "false" : "true") + '">' + esc(k) + "</button>";
+      }).join("") + "</div>";
+      ["error", "warning", "info"].forEach(function (sev) {
+        var gs = VIOL.groups.filter(function (gr) { return gr.severity === sev && !violHide[gr.cls]; });
+        if (!gs.length) return;
+        h += '<div class="at-sec mp-vsev sev-' + sev + '"><h4>' + esc(sev) + " · " + gs.reduce(function (n, gr) { return n + gr.n; }, 0) + "</h4>";
+        gs.forEach(function (gr) {
+          h += '<div class="mp-vgroup" data-vrule="' + esc(gr.rule) + '"><div class="mp-vrule">' + esc(gr.rule) + " · " + gr.n +
+            (gr.measured === "unmeasured" ? ' <span class="mp-chip vunm" title="fewer than five judged findings on real atlases: its severity is the designed one">unmeasured</span>' : "") + "</div>";
+          if (gr.collapsed && !violOpen[gr.rule]) {
+            h += '<button type="button" class="at-link mp-vcollapsed" data-vexp="' + esc(gr.rule) + '">rule ' + esc(gr.rule) + ": " + gr.n + " findings, likely one cause</button>";
+          } else gr.rows.forEach(function (id) { if (VROW[id]) h += vRowHTML(VROW[id]); });
+          h += "</div>";
+        });
+        h += "</div>";
+      });
+      [["fixed", "Fixed by rework", "the board as fabricated has these; the next layout must take the fix in"], ["waived", "Waived", null],
+       ["excepted", "Excepted", null], ["not_evaluated", "Not evaluated", "counted: the rule could not check them here"],
+       ["built_for", "Firmware built for another configuration", "outside this view's counts"]].forEach(function (fd) {
+        var ids = (VIOL.folds || {})[fd[0]] || [];
+        if (!ids.length) return;
+        h += '<div class="at-sec mp-vfold fold-' + fd[0] + '"><h4>' + esc(fd[1]) + " · " + ids.length + "</h4>" + (fd[2] ? '<div class="mp-vnote">' + esc(fd[2]) + "</div>" : "");
+        ids.forEach(function (id) { if (VROW[id]) h += vRowHTML(VROW[id], fd[0]); });
+        h += "</div>";
+      });
+      return h;
+    }
+    function openViolations() { if (!VIOL) return; showViol = true; inspect(); }
     function headChips(o) {
       var r = o.roll || {};
       return (r.mis ? 1 : 0) + (r.unv ? 1 : 0) + (r.proposed && lensOn.proposed ? 1 : 0) + (r.not_grouped && lensOn["not-grouped"] ? 1 : 0) + (r.test_points && lensOn["test-points"] ? 1 : 0);
@@ -337,7 +404,7 @@
       if (o) {
         var tierTag = f.parent || (o.tier && zoneTier[f.id] === o.tier.id) ? "" : tierTagHTML(o.tier);
         l.innerHTML = '<div class="mp-fl-head tk-feature-name">' + (o.kind !== "product" && !tierTag ? '<span class="mp-kick">' + esc(o.kind) + "</span>" : "") +
-          '<span class="mp-name">' + esc(o.name) + "</span>" + tagHTML(o.prov) + tierTag + variantHTML(o) + chgHTML(f.id) + '<span class="mp-roll tk-feature-roll">' + rollHTML(o.roll || {}) + "</span></div>" +
+          '<span class="mp-name">' + esc(o.name) + "</span>" + tagHTML(o.prov) + tierTag + variantHTML(o) + chgHTML(f.id) + '<span class="mp-roll tk-feature-roll">' + rollHTML(o.roll || {}) + violBadge(f.id) + "</span></div>" +
           '<div class="mp-fl-purpose tk-feature-purpose">' + tagHTML(o.prov) + esc(o.purpose || "") + "</div>" +
           (f.card ? '<div class="mp-fl-meta mp-fl-card">no circuit group and no peripheral found for it</div>' : "") +
           ((o.elsewhere || []).length ? '<div class="mp-fl-meta mp-fl-gap">' + esc(gapText(o.elsewhere[0])) + "</div>" : "") +
@@ -2005,7 +2072,8 @@
       H.resetCites();
       focusProb = focus || null;
       var h = focus ? '<div class="at-sec">' + H.problemHTML(focus) + "</div>" : "";
-      if (selNet) h += netPanel(selNet);
+      if (showViol && VIOL) h += violationsPanel();
+      else if (selNet) h += netPanel(selNet);
       else if (selLink != null) h += linkPanel(selLink);
       else if (!selR) h += overviewPanel();
       else if (selR.kind === "feature") h += featurePanel(selR);
@@ -2055,7 +2123,14 @@
     }
     function insClick(ev) {
       var c = ev.target.closest("[data-copy]");
-      if (c) { ev.stopPropagation(); copy(c.getAttribute("data-copy"), c); }
+      if (c) { ev.stopPropagation(); copy(c.getAttribute("data-copy"), c); return; }
+      var vg = ev.target.closest("[data-vgo]");
+      if (vg) { ev.stopPropagation(); go(vg.getAttribute("data-vgo")); return; }
+      var vc = ev.target.closest("[data-vcls]");
+      if (vc) { ev.stopPropagation(); violHide[vc.getAttribute("data-vcls")] = !violHide[vc.getAttribute("data-vcls")]; inspect(); return; }
+      var ve = ev.target.closest("[data-vexp]");
+      if (ve) { ev.stopPropagation(); violOpen[ve.getAttribute("data-vexp")] = true; inspect(); return; }
+      if (ev.target.closest("[data-vclose]")) { ev.stopPropagation(); showViol = false; inspect(); }
     }
     ins.addEventListener("click", insClick, true);
     var peeked = null;
@@ -2284,7 +2359,8 @@
       Object.keys(partsG).forEach(function (k) { if (partsG[k].built) built++; });
       return { plane: plane, level: MAP.levels[level].id, sel: sel, net: selNet, link: selLink, z: cam.z, focus: focus, lenses: lensOn, hideUnc: hideUnc, built: built,
         crumbs: Array.prototype.map.call(crumbsEl.querySelectorAll(".mp-crumb"), function (b) { return b.textContent; }), trail: trail ? trail.id : null, marks: marks.slice(),
-        stop: stops().length ? ["home", "core"][stopIx] : null, view: viewBox(), schema: G.schema, changed: changedBase, changedOn: changedOn() };
+        stop: stops().length ? ["home", "core"][stopIx] : null, view: viewBox(), schema: G.schema, changed: changedBase, changedOn: changedOn(),
+        violations: showViol };
     }
 
     drawLensChips();
@@ -2297,6 +2373,7 @@
     return {
       render: render, fit: fit, select: select, selectNet: selectNet, go: go, click: click, dblclick: dblclick, key: key, inspect: inspect,
       problem: problem, searchIndex: searchIndex, pick: pick, route: route, routeDone: routeDone, close: close, state: state,
+      violations: openViolations,
       selected: function () { return sel; },
       resolves: function (a) { return !!resolve(a); }
     };

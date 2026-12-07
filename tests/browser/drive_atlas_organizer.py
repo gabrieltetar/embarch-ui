@@ -91,7 +91,7 @@ def project(tmp: Path):
     proposed = next(l for l in variant["map"]["lenses"] if l["id"] == "proposed")
     proposed["marks"].append(variant["map"]["links"][0]["id"])
     future = copy.deepcopy(base)
-    future["schema"] = 4
+    future["schema"] = 5
     atlases = {
         "head": (head[:12], base),
         "variant": ("0000000000a2", variant),
@@ -454,7 +454,7 @@ def main() -> int:
 
         js("var p=document.getElementById('atlas-pick'); p.value=arguments[0]; p.dispatchEvent(new Event('change'))", [ids["future"]])
         refusal = wait("var e=document.getElementById('atlas-empty'); return e.style.display !== 'none' && e.textContent ? e.textContent : null")
-        check("a schema-4 file is refused with one sentence", bool(refusal) and "schema 4" in refusal and refusal.count(".") <= 2 and not js("return window.__atlas.map()"), refusal)
+        check("a schema-5 file is refused with one sentence", bool(refusal) and "schema 5" in refusal and refusal.count(".") <= 2 and not js("return window.__atlas.map()"), refusal)
         check("nothing threw", js("return window.__pwned === undefined"))
     finally:
         if sid:
