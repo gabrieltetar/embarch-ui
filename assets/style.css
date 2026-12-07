@@ -3147,3 +3147,12 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 }
 .mp-out-name { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 16px; }
 .mp-out-l.sm .mp-out-note, .mp-out-l.sm .mp-out-combines { display: none; }
+.mp-variant { display: inline-block; font-size: 9.5px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; line-height: 15px; padding: 0 5px; border-radius: 4px; border: 1px solid var(--accent, #6b8afd); color: var(--accent, #6b8afd); margin-left: 6px; vertical-align: middle; flex-shrink: 0; }
+.mp-variant-line { margin: 4px 0; font-size: 12px; }
+.mp-fl-gap { color: var(--warning); font-style: italic; }
+.mp-gap { white-space: normal; }
+.mp-f.k-portal > .mp-f-rect { fill: var(--bg-surface); stroke: var(--accent, #6b8afd); stroke-width: 2; stroke-dasharray: none; }
+.mp-f.k-portal.unc > .mp-f-rect { stroke-dasharray: 7 4; }
+.mp-f.k-portal.portal-module > .mp-f-rect { fill: color-mix(in srgb, var(--accent, #6b8afd) 8%, var(--bg-surface)); }
+.mp-f.mp-mate > .mp-f-rect { stroke: var(--warning); stroke-width: 4; stroke-dasharray: none; }
+.atlas-map-wrap:not(.lens-test-points) .mp-tp { display: none; }

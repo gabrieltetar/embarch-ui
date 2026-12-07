@@ -2,7 +2,7 @@
   "use strict";
 
   var STRIP_NAME = { "unassigned": "No feature yet", "not-grouped": "Not grouped", "no-home": "No home, serves a feature" };
-  var TILE_KINDS = { "feature": 1, "unassigned": 1, "not-grouped": 1, "no-home": 1, "origin-card": 1 };
+  var TILE_KINDS = { "feature": 1, "unassigned": 1, "not-grouped": 1, "no-home": 1, "origin-card": 1, "portal": 1 };
   var BLOCK_KINDS = { "periph": 1, "periph-ref": 1, "periph-fold": 1 };
   var CHAIN_TIER = "core", CHANGED_LENS = "changed";
 
@@ -25,13 +25,13 @@
   var TAB_UNDER_CHILDREN_PX = 32, TAB_HALF_PX = 9;
   var KEYS = [
     ["click · Enter", "in: the first member"], ["Esc · Backspace", "out: the container"], ["[ ]", "the same thing a plane down, up"], ["arrows", "west, east, north, south on the map"],
-    [". ,", "next, previous along the flow"], ["b", "beside: a peer"], ["w", "why panel"], ["n p", "next, previous problem"], ["/", "search"], ["f", "fit"],
+    [". ,", "next, previous along the flow"], ["b", "beside: a peer"], ["a", "across: a portal's far side"], ["w", "why panel"], ["n p", "next, previous problem"], ["/", "search"], ["f", "fit"],
     ["u", "hide unconfirmed"], ["1 2 3", "lenses"], ["shift click", "select, stay"]
   ];
-  var MOVE_KEY = { Enter: "down", Escape: "up", Backspace: "up", "[": "below", "]": "above", ".": "next", ",": "prev", b: "beside", ArrowLeft: "w", ArrowRight: "e", ArrowUp: "n", ArrowDown: "s" };
+  var MOVE_KEY = { Enter: "down", Escape: "up", Backspace: "up", "[": "below", "]": "above", ".": "next", ",": "prev", b: "beside", a: "across", ArrowLeft: "w", ArrowRight: "e", ArrowUp: "n", ArrowDown: "s" };
   var SPATIAL_MOVE = { w: 1, e: 1, n: 1, s: 1 };
-  var KEEP_ZOOM_MOVE = { w: 1, e: 1, n: 1, s: 1, next: 1, prev: 1, beside: 1 };
-  var MOVE_WORD = { down: "member", up: "container", below: "plane below", above: "plane above", next: "next stage", prev: "previous stage", beside: "peer", w: "west", e: "east", n: "north", s: "south" };
+  var KEEP_ZOOM_MOVE = { w: 1, e: 1, n: 1, s: 1, next: 1, prev: 1, beside: 1, across: 1 };
+  var MOVE_WORD = { down: "member", up: "container", below: "plane below", above: "plane above", next: "next stage", prev: "previous stage", beside: "peer", across: "far side", w: "west", e: "east", n: "north", s: "south" };
   var ROOT_ROW = "product", ORIGIN_ROW = "origin", UP_CHAIN_MAX = 12, PLANE_CHAIN_MAX = 8, HINT_MS = 2200;
   var KEYS_ORGANIZED = [["f", "home, then the core"]];
 
@@ -63,6 +63,8 @@
     G.features.forEach(function (f) { feats[f.id] = f; (f.aliases || []).forEach(function (a) { alias[a] = f.id; }); });
     G.groups.forEach(function (g) { groups[g.id] = g; (g.aliases || []).forEach(function (a) { alias[a] = g.id; }); });
     (G.entities || []).forEach(function (e) { ents[e.id] = e; });
+    var PORTALS = {};
+    (G.portals || []).forEach(function (p) { PORTALS[p.id] = p; });
     (G.trails || []).forEach(function (t) { trails[t.id] = t; });
     (G.problems || []).forEach(function (p) { probs["prob:" + p.id] = p; });
 
@@ -171,6 +173,12 @@
       return (STRIP_NAME[f.kind] || f.kind) + (f.board ? " · " + f.board : "");
     }
     function tierName(id) { return id && tiers[id] ? tiers[id].name : id || ""; }
+    function gapText(e) { return "driven by " + e.target + (e.board ? " (" + e.board + ")" : "") + (e.commit ? " at " + e.commit : "") + ", not this build"; }
+    function gapHTML(o) {
+      if ((o.elsewhere || []).length) return o.elsewhere.map(function (e) { return '<span class="badge badge-neutral mp-gap" title="' + esc(e.what || "") + '">' + esc(gapText(e)) + "</span>" + tagHTML(e.prov); }).join(" ");
+      return o.unused ? '<span class="badge badge-neutral" title="no devicetree use reaches it in this build">unused by this build</span>' : "";
+    }
+    function variantHTML(o) { return o.variant ? '<span class="badge mp-variant" title="' + esc(o.variant.text) + '">variant</span>' : ""; }
     function tierTagHTML(t) {
       if (!t || !t.id) return "";
       var v = pv(t.prov), title = "tier " + tierName(t.id) + " · " + v.name + (t.basis ? " · " + t.basis : "");
@@ -200,6 +208,7 @@
       if (addr === "map:origin" && fp[addr]) return { kind: "origin", id: addr, o: fp[addr] };
       if (/^ref:/.test(addr)) return fp[addr] && fp[addr].of && fp[addr].of !== addr ? resolve(fp[addr].of) : null;
       if (/^map:/.test(addr)) return fp[addr] ? { kind: "strip", id: addr, o: fp[addr] } : null;
+      if (/^portal:/.test(addr)) return fp[addr] && PORTALS[addr] ? { kind: "strip", id: addr, o: fp[addr], portal: PORTALS[addr] } : null;
       if (/^feat:/.test(addr)) { n = feats[addr] || feats[alias[addr]]; return n ? { kind: "feature", id: n.id, o: n } : null; }
       if (/^grp:/.test(addr)) { n = groups[addr] || groups[alias[addr]]; return n ? { kind: "group", id: n.id, o: n } : null; }
       if (/^hw:/.test(addr)) { n = H.node(addr); return n && n.kind === "part" ? { kind: "part", id: n.id, o: n } : null; }
@@ -305,6 +314,7 @@
       if (f.card) s += " nohw";
       if (f.chip) s += " oneline";
       if (o) return "feat k-" + o.kind + (f.parent ? " sub" : "") + olClass(o.prov) + " w-" + o.worst + s;
+      if (f.kind === "portal" && PORTALS[f.id]) s += " portal-" + PORTALS[f.id].kind + (PORTALS[f.id].status === "proposed" ? " unc" : "");
       return (f.kind === "origin-card" ? "ocard" : "strip") + " k-" + f.kind + s;
     }
     function stripCount(f) { return (kids[f.id] || []).length + (partsIn[f.id] || []).length; }
@@ -324,9 +334,10 @@
       if (o) {
         var tierTag = f.parent || (o.tier && zoneTier[f.id] === o.tier.id) ? "" : tierTagHTML(o.tier);
         l.innerHTML = '<div class="mp-fl-head tk-feature-name">' + (o.kind !== "product" && !tierTag ? '<span class="mp-kick">' + esc(o.kind) + "</span>" : "") +
-          '<span class="mp-name">' + esc(o.name) + "</span>" + tagHTML(o.prov) + tierTag + chgHTML(f.id) + '<span class="mp-roll tk-feature-roll">' + rollHTML(o.roll || {}) + "</span></div>" +
+          '<span class="mp-name">' + esc(o.name) + "</span>" + tagHTML(o.prov) + tierTag + variantHTML(o) + chgHTML(f.id) + '<span class="mp-roll tk-feature-roll">' + rollHTML(o.roll || {}) + "</span></div>" +
           '<div class="mp-fl-purpose tk-feature-purpose">' + tagHTML(o.prov) + esc(o.purpose || "") + "</div>" +
           (f.card ? '<div class="mp-fl-meta mp-fl-card">no circuit group and no peripheral found for it</div>' : "") +
+          ((o.elsewhere || []).length ? '<div class="mp-fl-meta mp-fl-gap">' + esc(gapText(o.elsewhere[0])) + "</div>" : "") +
           '<div class="mp-fl-meta tk-feature-roll">' + esc(countsText(o)) + '</div><div class="mp-fl-meta tk-feature-prov"><i class="mp-pv ol-' + pv(o.prov).outline + '"></i>' + esc(provLine(o.prov, o)) + "</div>";
       } else if (f.kind === "origin-card") {
         l.innerHTML = '<div class="mp-fl-head"><span class="mp-kick">origin</span><span class="mp-name">' + esc(stripName(f)) + "</span></div>" +
@@ -745,6 +756,7 @@
       if (sel || selNet || selLink != null) c.push("mp-sel");
       if (FONT * cam.z >= READABLE_PX) c.push("lod-read");
       wrap.className = c.join(" ");
+      Object.keys(PORTALS).forEach(function (id) { if (elOf[id]) elOf[id].classList.toggle("mp-mate", !!(selR && selR.portal && selR.portal.mate === id)); });
       levelEl.textContent = lv.id + " · " + lv.name;
       layoutDirty = true;
     }
@@ -1697,7 +1709,8 @@
 
     function featurePanel(r) {
       var o = r.o, h = '<div class="at-kicker">Feature · ' + esc(o.kind) + '</div><div class="at-title">' + esc(o.name) + tagHTML(o.prov) + "</div>" + badgesHTML(o) + purposeHTML(o) + confirmHTML(o);
-      h += '<div class="mp-count-line">' + esc(countsText(o)) + (o.unused ? ' · <span class="badge badge-neutral" title="no devicetree use reaches it in this build">unused by this build</span>' : "") + "</div>";
+      h += '<div class="mp-count-line">' + esc(countsText(o)) + (gapHTML(o) ? " · " + gapHTML(o) : "") + "</div>";
+      if (o.variant) h += '<div class="mp-variant-line">' + variantHTML(o) + " " + esc(o.variant.text) + tagHTML(o.variant.prov) + (o.variant.basis ? '<div class="mp-basis">' + esc(o.variant.basis) + "</div>" : "") + "</div>";
       if (fp[o.id] && fp[o.id].card) h += '<div class="mp-warn">No circuit group and no MCU peripheral was found for this feature: the question round asks which part or peripheral carries it.</div>';
       h += tierHTML(o) + stageHTML(o) + whyHTML(o.id) + periphHTML(o);
       var lk = (MAP.links || []).map(function (l, i) { return { l: l, i: i }; }).filter(function (x) { return x.l.a === o.id || x.l.b === o.id; });
@@ -1858,7 +1871,22 @@
       return h;
     }
 
+    function portalPanel(r) {
+      var p = r.portal, far = p.far.unit === "same" ? "board " + p.far.board + " of this product" : "another module of the same boards";
+      var h = '<div class="at-kicker">Portal · board ' + esc(p.board) + " " + esc(p.refs.join(", ")) + '</div><div class="at-title">' + esc(p.label) + tagHTML(p.prov) + "</div>";
+      h += '<div class="mp-purpose">The far side is ' + esc(far) + ": " + esc(p.far.refs.join(", ")) + ". Press <kbd>a</kbd> to walk across.</div>";
+      h += '<div class="at-kv"><span class="k">mate</span><span>' + goBtn(p.mate, (PORTALS[p.mate] || {}).label ? "board " + PORTALS[p.mate].board + " " + PORTALS[p.mate].refs.join(", ") : null) + '</span><span class="k">status</span><span>' + esc(p.status) + "</span></div>";
+      if (p.confirm_cmd) h += '<div class="mp-confirm-row"><code>' + esc(p.confirm_cmd) + '</code><button type="button" class="btn" data-copy="' + esc(p.confirm_cmd) + '">Copy</button></div>';
+      if (p.note) h += '<div class="mp-basis">' + esc(p.note) + "</div>";
+      h += '<div class="at-sec"><h4>Nets that cross · ' + p.nets.length + '</h4><div class="mp-row mp-nets">' + p.nets.map(function (n) {
+        return goBtn(n.net, netName(netKey(n.net)) + (n.far && netName(netKey(n.far)) !== netName(netKey(n.net)) ? " → " + netName(netKey(n.far)) : ""));
+      }).join("") + "</div></div>";
+      if ((p.groups || []).length) h += '<div class="at-sec"><h4>Its contacts are in</h4><div class="mp-row">' + p.groups.map(function (g) { return goBtn(g, null, (groups[g] || {}).prov); }).join("") + "</div></div>";
+      return h;
+    }
+
     function stripPanel(r) {
+      if (r.portal) return portalPanel(r);
       var f = r.o, ln = lens("not-grouped");
       var h = '<div class="at-kicker">Strip</div><div class="at-title">' + esc(stripName(f)) + "</div>" + (ln && ln.note ? '<div class="mp-purpose">' + esc(ln.note) + "</div>" : "");
       var inside = (kids[f.id] || []).map(function (c) { return c.id; }).concat(partsIn[f.id] || []);
