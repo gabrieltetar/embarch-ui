@@ -528,6 +528,7 @@ fn app(state: AppState) -> Router {
         .route("/api/atlas/code", get(atlas::api_code))
         .route("/api/atlas/doc/{doc}/{*file}", get(atlas::api_doc_file))
         .route("/api/atlas/{id}/graph", get(atlas::api_graph))
+        .route("/api/atlas/{id}/flight", get(atlas::api_flight))
         .route("/api/atlas/{id}/page/{doc}/{page}", get(atlas::api_page))
         .route("/api/atlas/{id}/pdf/{doc}", get(atlas::api_pdf))
         .route("/api/logs/recent", get(api_logs_recent))

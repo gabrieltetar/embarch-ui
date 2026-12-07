@@ -3156,3 +3156,24 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .mp-f.k-portal.portal-module > .mp-f-rect { fill: color-mix(in srgb, var(--accent, #6b8afd) 8%, var(--bg-surface)); }
 .mp-f.mp-mate > .mp-f-rect { stroke: var(--warning); stroke-width: 4; stroke-dasharray: none; }
 .atlas-map-wrap:not(.lens-test-points) .mp-tp { display: none; }
+.mp-flight { --flight: #b07cd8; }
+.mp-flight-hatch-line { stroke: #b07cd8; stroke-width: 3; opacity: 0.55; }
+.mp-flight-ghost rect { fill: url(#mp-flight-hatch); stroke: #b07cd8; stroke-width: 1.5; stroke-dasharray: 5 3; }
+.mp-flight-ghost.landed rect { stroke-dasharray: none; }
+.mp-flight-ghost.k-more rect { fill: none; }
+.mp-flight-strip rect { fill: none; stroke: #b07cd8; stroke-width: 1.2; stroke-dasharray: 8 5; opacity: 0.8; }
+.mp-flight-mark path { fill: #b07cd8; }
+.mp-flight-hop .mp-flight-band { fill: url(#mp-flight-hatch); stroke: #b07cd8; stroke-width: 1; }
+.mp-flight-hop .mp-flight-line { fill: none; stroke: #b07cd8; stroke-width: 2.5; }
+.mp-flight-hop.ev-built .mp-flight-band { fill: #b07cd8; }
+.mp-flight-l { position: absolute; pointer-events: none; overflow: hidden; white-space: nowrap; font-size: 11px; color: #d6b8f0; }
+.mp-flight-l.ghost { display: flex; gap: 4px; align-items: center; padding: 0 3px; }
+.mp-flight-l.hopchip { text-align: center; font-weight: 600; }
+.mp-flight-l.strip { color: #b07cd8; font-style: italic; }
+.mp-flight-l.xs { visibility: hidden; }
+.mp-flight-chip { padding: 0 4px; border-radius: 7px; background: rgba(176, 124, 216, 0.25); font-size: 10px; }
+.mp-flight-gate { opacity: 0.75; font-size: 10px; }
+.atlas-map-wrap:not(.lens-in-flight) .mp-flight,
+.atlas-map-wrap:not(.lens-in-flight) .mp-flight-l { display: none; }
+.mp-flight-sec ul { margin: 4px 0 0 16px; padding: 0; }
+.mp-flight-note { opacity: 0.75; font-size: 0.92em; margin: 2px 0; }

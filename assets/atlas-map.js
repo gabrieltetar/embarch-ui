@@ -51,6 +51,7 @@
 
     var fp = {}, kids = {}, feats = {}, groups = {}, alias = {}, ents = {}, trails = {}, probs = {}, tiers = {}, periphUse = {};
     var ORIGIN = MAP.origin || null, STORY = G.story || null, CHANGES = G.changes || null;
+    var FLIGHT = H.flight || null, FLIGHT_LENS = "in-flight";
     MAP.footprints.forEach(function (f) {
       fp[f.id] = f;
       var k = f.parent || "";
@@ -86,6 +87,8 @@
       changedLens = { id: CHANGED_LENS, name: "Changed", on: false, marks: Object.keys(CHANGED), count: Object.keys(CHANGED).length, note: "what changed since " + (CHANGES.base || "the base atlas") };
       LENSES.push(changedLens);
     }
+    if (FLIGHT && FLIGHT.lens) LENSES.push({ id: FLIGHT_LENS, name: "In flight", on: !!FLIGHT.lens.on, marks: FLIGHT.lens.marks || [], count: FLIGHT.lens.count,
+      note: "work on unmerged branches, read from local refs, not built · refs read " + String(FLIGHT.read || "").replace("T", " ").slice(0, 16) });
     var changedBase = changedLens && changedLens.on && CHANGES ? CHANGES.base : null;
     var lensOn = {}, lensMarks = {}, tpSet = {};
     LENSES.forEach(function (l) {
@@ -606,6 +609,71 @@
       });
     });
 
+    var flightEls = [], flightRef = {};
+    if (FLIGHT) {
+      (FLIGHT.refs || []).forEach(function (r) { flightRef[r.id] = r; });
+      var gFlight = el("g", { "class": "mp-flight" }, root);
+      var defs = svg.querySelector("defs") || el("defs", {}, svg);
+      if (!svg.querySelector("#mp-flight-hatch")) {
+        var pat = el("pattern", { id: "mp-flight-hatch", width: 8, height: 8, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+        el("line", { "class": "mp-flight-hatch-line", x1: 0, y1: 0, x2: 0, y2: 8 }, pat);
+      }
+      var refWords = function (id) { var r = flightRef[id]; return r ? r.ref + " at " + r.tip + (r.state === "landed-unbuilt" ? ", on the trunk, not built" : ", not in the built commit") : id; };
+      (FLIGHT.strips || []).forEach(function (s) {
+        var g = el("g", { "class": "mp-flight-strip", "data-id": s.id }, gFlight);
+        el("rect", { x: fx(s.x), y: fx(s.y), width: fx(s.w), height: fx(s.h), rx: 6 }, g);
+        var l = document.createElement("div");
+        l.className = "mp-flight-l strip";
+        l.textContent = s.name;
+        labels.appendChild(l);
+        flightEls.push({ r: { x: s.x + 4, y: s.y + 2, w: s.w - 8, h: 14 }, l: l });
+      });
+      (FLIGHT.ghosts || []).forEach(function (gh) {
+        var r = flightRef[gh.ref] || {};
+        var g = el("g", { "class": "mp-flight-ghost k-" + gh.kind + (r.state === "landed-unbuilt" ? " landed" : ""), "data-id": gh.id, "data-flight": gh.ref }, gFlight);
+        el("rect", { x: fx(gh.x), y: fx(gh.y), width: fx(gh.w), height: fx(gh.h), rx: 3 }, g);
+        el("title", {}, g).textContent = (gh.kind === "more" ? gh.name + " more in flight" : gh.name + " · " + gh.kind) + " · on " + refWords(gh.ref) + (gh.gate ? " · " + gh.gate : "");
+        if (!elOf[gh.id]) elOf[gh.id] = g;
+        var l = document.createElement("div");
+        l.className = "mp-flight-l ghost";
+        l.innerHTML = '<span class="mp-flight-name">' + esc(gh.name) + "</span>" + (gh.kind !== "more" ? '<span class="mp-flight-chip">' + esc(gh.chip) + "</span>" : "") +
+          (gh.gate ? '<span class="mp-flight-gate">' + esc(gh.gate) + "</span>" : "");
+        labels.appendChild(l);
+        flightEls.push({ r: gh, l: l });
+      });
+      (FLIGHT.marks || []).forEach(function (mk) {
+        var f = fp[mk.id];
+        if (!f) return;
+        var g = el("g", { "class": "mp-flight-mark", "data-id": mk.id }, gFlight);
+        el("path", { d: "M" + fx(f.x + f.w - 14) + "," + fx(f.y) + "H" + fx(f.x + f.w) + "V" + fx(f.y + 14) + "Z" }, g);
+        el("title", {}, g).textContent = "changed in flight on " + mk.refs.map(refWords).join("; ");
+      });
+      (FLIGHT.hops || []).forEach(function (hp) {
+        if (!hp.pts || hp.pts.length < 2) return;
+        var g = el("g", { "class": "mp-flight-hop ev-" + hp.evidence + (hp.answered ? " answered" : ""), "data-chain": hp.chain, "data-stage": hp.stage, "data-flight": hp.ref }, gFlight);
+        var a = hp.pts[0], b = hp.pts[hp.pts.length - 1];
+        el("rect", { "class": "mp-flight-band", x: fx(Math.min(a[0], b[0])), y: fx(a[1] - 4), width: fx(Math.abs(b[0] - a[0])), height: 8, rx: 4 }, g);
+        el("path", { "class": "mp-flight-line", d: pathD(hp.pts) }, g);
+        el("title", {}, g).textContent = "in flight on " + refWords(hp.ref) + " (" + hp.evidence + (hp.evidence === "link" ? ", read from the branch's text" : "") + ")" + (hp.answered ? " · answered: in flight" : "");
+        if (hp.mid) {
+          var l = document.createElement("div");
+          l.className = "mp-flight-l hopchip";
+          l.textContent = "⇢ " + hp.chip;
+          labels.appendChild(l);
+          flightEls.push({ r: { x: hp.mid[0] - 60, y: hp.mid[1] - 22, w: 120, h: 16 }, l: l });
+        }
+      });
+    }
+    function flightPanel(id) {
+      var row = FLIGHT && FLIGHT.near ? FLIGHT.near[id] : null;
+      if (!row || !(row.flight || []).length) return "";
+      var items = row.flight.map(function (p) {
+        return "<li><code>" + esc(p[0]) + "</code> " + esc(p[1]) + "</li>";
+      }).join("");
+      return '<div class="at-sec mp-flight-sec"><div class="at-h">In flight</div><p class="mp-flight-note">On unmerged branches, read from local refs as text, not in the built commit · refs read ' +
+        esc(String(FLIGHT.read || "").replace("T", " ").slice(0, 16)) + "</p><ul>" + items + "</ul></div>";
+    }
+
     var FACE_PATH = { w: "M-7,0L0,-5L0,5Z", e: "M7,0L0,-5L0,5Z", n: "M0,-7L-5,0L5,0Z", s: "M0,7L-5,0L5,0Z" };
     var FACE_TEXT = { w: { x: 6, y: 3.5, a: "start" }, e: { x: -6, y: 3.5, a: "end" }, n: { x: 0, y: 14, a: "middle" }, s: { x: 0, y: -8, a: "middle" } };
     var originUnc = ORIGIN && feats[ORIGIN.tile] ? pv(feats[ORIGIN.tile].prov).proposed : false;
@@ -855,6 +923,10 @@
       ghostEls.forEach(function (gh) {
         placeBox(gh.l, gh.f, z);
         gh.l.classList.toggle("xs", gh.f.w * z < BLOCK_LABEL_MIN_PX || gh.f.h * z < 12);
+      });
+      flightEls.forEach(function (x) {
+        placeBox(x.l, x.r, z);
+        x.l.classList.toggle("xs", x.r.w * z < CHIP_LABEL_MIN_PX || x.r.h * z < 9);
       });
       chipEls.forEach(function (c) {
         placeBox(c.l, c.c, z);
@@ -1945,6 +2017,7 @@
       else if (selR.kind === "origin") h += originPanel(selR);
       else if (selR.kind === "ghost") h += ghostPanel(selR);
       else if (selR.kind === "outside") h += outsidePanel(selR);
+      if (selR && selR.id) h += flightPanel(selR.id);
       ins.innerHTML = h;
       ins.scrollTop = 0;
       H.wireCites();
@@ -2112,6 +2185,9 @@
       marks = [];
       trail = null;
       if (p.lens) String(p.lens).split(",").forEach(function (id) { setLens(id, true); });
+      if (p.flight && FLIGHT) setLens(FLIGHT_LENS, true);
+      var flyGhost = p.focus && !resolve(p.focus) && FLIGHT ? (FLIGHT.ghosts || []).filter(function (gh) { return gh.id === p.focus; })[0] : null;
+      if (flyGhost) { setLens(FLIGHT_LENS, true); flyRect({ x: flyGhost.x - 120, y: flyGhost.y - 80, w: flyGhost.w + 240, h: flyGhost.h + 160 }); p = Object.assign({}, p, { focus: null }); }
       if (p.trail) {
         var hops = String(p.trail).split(",").map(function (id) { return { entity: id, caption: null, cite: null }; });
         hops.forEach(function (hp) { if (!resolve(hp.entity)) missing.push(hp.entity); });

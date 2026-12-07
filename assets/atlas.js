@@ -34,7 +34,7 @@
   var sel = null, selNet = null, selPin = null, hidden = {}, problemIx = -1, problems = [];
   var problemOf = {}, lastZ = -1, rafPending = false, pageDpi = 110, hubParts = {};
   var root, layerEls = [], clusterEls = [], bandEls = [], wireG, pulse, codeNodes = [], billboards = [];
-  var M = null, pendingRoute = null, heldRoute = null;
+  var M = null, pendingRoute = null, heldRoute = null, flight = null;
   var KNOWN_SCHEMAS = [1, 2, 3];
 
   function el(tag, attrs, parent) {
@@ -105,7 +105,10 @@
 
   function loadAtlas(id) {
     showEmpty("");
+    var flightOf = fetch("/api/atlas/" + encodeURIComponent(id) + "/flight").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
     api("/api/atlas/" + encodeURIComponent(id) + "/graph").then(function (r) { return r.json(); }).then(function (g) {
+      return flightOf.then(function (fl) { flight = fl; return g; });
+    }).then(function (g) {
       atlasId = id;
       var a = index.atlases.filter(function (x) { return x.id === id; })[0] || {};
       stateEl.textContent = a.head ? "at HEAD" : (index.head ? "HEAD " + index.head.slice(0, 7) + (a.behind != null ? " · " + a.behind + " commits past" : " · not an ancestor") : "");
@@ -249,6 +252,7 @@
       gotoProblem: gotoProblem,
       zoomRange: function (lo, hi) { zMin = lo; zMax = hi; },
       atlasId: function () { return atlasId; },
+      flight: flight,
       atlases: function () { return index ? index.atlases.map(function (a) { return { id: a.id, graph: a.graph, created: a.created }; }) : []; },
 
       note: routeNote
@@ -282,6 +286,11 @@
         pendingRoute = p;
         picker.value = p.atlas;
         loadAtlas(p.atlas);
+        return;
+      }
+      var sameTarget = index && index.atlases.some(function (a) { return a.id.split("@")[0] === String(p.atlas).split("@")[0]; });
+      if (!named && !sameTarget) {
+        routeNote("the link names atlas " + p.atlas + ", which belongs to another project; the tab stays on " + atlasId);
         return;
       }
       routeNote("the link names atlas " + p.atlas + ", which " + (named ? "has no graph.json" : "this project does not hold") + "; it opened on " + atlasId);
