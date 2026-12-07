@@ -265,3 +265,12 @@ fn a_schema_1_graph_never_reaches_the_map() {
     let old: Value = serde_json::from_str(include_str!("fixtures/atlas/graph.json")).unwrap();
     assert!(old["schema"].as_i64().unwrap_or(1) < 2 && old["map"].is_null());
 }
+
+#[test]
+fn the_map_draws_work_in_flight_from_the_served_ledger_only() {
+    for served in ["FLIGHT.ghosts", "FLIGHT.hops", "FLIGHT.marks", "FLIGHT.strips", "FLIGHT.lens", "FLIGHT.near"] {
+        assert!(MAP_JS.contains(served), "atlas-map.js no longer reads {served}");
+    }
+    assert!(ATLAS_JS.contains("/flight\""), "atlas.js no longer asks for flight.json");
+    assert!(!MAP_JS.contains("flight.json\")"), "the map must not fetch the ledger itself");
+}

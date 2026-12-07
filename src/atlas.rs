@@ -169,6 +169,21 @@ pub async fn api_graph(State(state): State<AppState>, Path(id): Path<String>) ->
     }
 }
 
+/// `GET /api/atlas/{id}/flight` — the atlas's `flight.json` (work in flight), byte for byte; 404 when the atlas has none.
+pub async fn api_flight(State(state): State<AppState>, Path(id): Path<String>) -> Response {
+    let Some((_repo, dir)) = atlas_dir(&state) else {
+        return refuse(StatusCode::NOT_FOUND, NO_PROJECT);
+    };
+    if !valid_atlas_id(&id) {
+        return refuse(StatusCode::BAD_REQUEST, "not an atlas id");
+    }
+    let path = dir.join("atlases").join(&id).join("flight.json");
+    match tokio::fs::read(&path).await {
+        Ok(bytes) => ([(header::CONTENT_TYPE, "application/json")], bytes).into_response(),
+        Err(_) => refuse(StatusCode::NOT_FOUND, format!("{id} has no flight.json — run `embarch-atlas flight`")),
+    }
+}
+
 /// `GET /api/atlas/doc/{doc}/{*file}` — a translated document's card, outline
 /// or tier-2 section, as text. Only those three shapes are served.
 pub async fn api_doc_file(State(state): State<AppState>, Path((doc, file)): Path<(String, String)>) -> Response {
