@@ -3275,3 +3275,4 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .mp-creach.r-bench-only, .mp-creach.r-unreached { color: var(--warning); }
 .mp-cincomplete { color: var(--warning); }
 .mp-cdisc { color: var(--text-tertiary); font-size: 11.5px; }
+.pl-code .mp-pl { justify-content: flex-start; padding-top: 3px; }

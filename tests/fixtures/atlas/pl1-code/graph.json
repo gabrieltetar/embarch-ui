@@ -10959,7 +10959,7 @@
    "label": "main",
    "name": "board main schematic",
    "revision": null,
-   "groups_key": "67b9e2c56a89",
+   "groups_key": "57efab791023",
    "roles_key": "3b72a95863a5",
    "not_grouped": [
     "hw:main:C7",
@@ -16464,63 +16464,56 @@
     "dt:isense": {
      "in": "grp:main:charge-sense",
      "x": 8.0,
-     "y": 8.0,
+     "y": 28.0,
      "w": 160.0,
      "h": 22.0
     },
     "dt:charger": {
      "in": "grp:main:charger",
      "x": 8.0,
-     "y": 8.0,
+     "y": 28.0,
      "w": 160.0,
      "h": 22.0
     },
     "dt:ph_afe": {
      "in": "grp:main:gain-filter",
      "x": 8.0,
-     "y": 8.0,
+     "y": 28.0,
      "w": 160.0,
      "h": 22.0
     },
     "dt:adc1": {
      "in": "periph:ADC1",
      "x": 8.0,
-     "y": 8.0,
+     "y": 30.0,
      "w": 128.0,
      "h": 22.0
     },
     "code:zephyr:drivers/gpio/gpio_stm32": {
      "in": "periph:GPIOA",
      "x": 8.0,
-     "y": 8.0,
+     "y": 30.0,
      "w": 128.0,
      "h": 22.0
     },
     "code:zephyr:subsys/bluetooth": {
      "in": "periph:RADIO",
      "x": 8.0,
-     "y": 8.0,
+     "y": 30.0,
      "w": 138.0,
      "h": 22.0
     },
     "code:zephyr:drivers/clock_control/clock_stm32": {
      "in": "periph:RCC",
      "x": 8.0,
-     "y": 8.0,
+     "y": 30.0,
      "w": 128.0,
      "h": 22.0
     },
     "dt:logflash": {
      "in": "periph:SPI1",
      "x": 8.0,
-     "y": 8.0,
-     "w": 128.0,
-     "h": 22.0
-    },
-    "code:zephyr:drivers/spi/spi_ll_stm32": {
-     "in": "periph:SPI1",
-     "x": 8.0,
-     "y": 34.0,
+     "y": 30.0,
      "w": 128.0,
      "h": 22.0
     }
@@ -18290,11 +18283,11 @@
       ],
       [
        695.0,
-       349.0
+       369.0
       ],
       [
        1486.0,
-       1085.0
+       1107.0
       ]
      ]
     },
@@ -18319,11 +18312,11 @@
       ],
       [
        829.0,
-       1495.0
+       1515.0
       ],
       [
        1486.0,
-       1085.0
+       1107.0
       ]
      ]
     },
@@ -18343,7 +18336,7 @@
       ],
       [
        294.0,
-       1495.0
+       1515.0
       ]
      ]
     }
@@ -18432,6 +18425,7 @@
     "obj:timer:idle_timer",
     "obj:work:advertise_work"
    ],
+   "sdk_objects": 0,
    "init": [
     "act:logstore-init",
     "act:ble-svc-init",

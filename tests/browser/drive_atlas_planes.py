@@ -166,6 +166,14 @@ def main() -> int:
         text = js("return document.getElementById('atlas-inspector').textContent")
         check("the origin's panel lists the threads with a read priority apart from those without",
               "Threads, priority read" in text and "Threads, priority not read" in text and g["map"]["roster"]["coverage"] in text, text[:120])
+        own = g["map"]["roster"]["objects"]
+        check("the origin lists only the firmware's own objects", all(js(f"return !!document.querySelector('#atlas-inspector [data-go=\"{o}\"]')") for o in own) and
+              ("in the SDK" in text) == bool(g["map"]["roster"].get("sdk_objects")), own)
+        cards_ok = js("var bad = []; document.querySelectorAll('.mp-ccard').forEach(function (c) { var r = c.querySelector('rect'); var id = c.getAttribute('data-id'); bad.push([id, +r.getAttribute('y')]); }); return bad")
+        pos = g["map"]["pos"]["code"]
+        fpx = {f["id"]: f for f in g["map"]["footprints"]}
+        low = [c for c, y in cards_ok if c in pos and fpx[pos[c]["in"]]["kind"] == "group" and y < fpx[pos[c]["in"]]["y"] + 24]
+        check("a driver card starts under its group's name row", not low, low)
         check("the tab wrote nothing", js("return window.__writes") == [], js("return window.__writes"))
     finally:
         if sid:

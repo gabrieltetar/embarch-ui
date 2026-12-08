@@ -284,7 +284,8 @@
         return '<div title="' + esc(t.basis) + '">' + esc(t.prio) + " · " + goBtn(t.id, (thr[t.id] || {}).name || t.id) + "</div>";
       }).join("") || "none");
       h += sec("Threads, priority not read", ROSTER.not_read.map(function (t) { return goBtn(t, (thr[t] || {}).name || t); }).join(" · ") || "none");
-      if (ROSTER.objects.length) h += sec("Objects no one feature owns", ROSTER.objects.map(function (o) { return goBtn(o, (objs[o] || {}).name || o); }).join(" · "));
+      if (ROSTER.objects.length || ROSTER.sdk_objects) h += sec("Objects no one feature owns", ROSTER.objects.map(function (o) { return goBtn(o, (objs[o] || {}).name || o); }).join(" · ") +
+        (ROSTER.sdk_objects ? '<div class="muted">+ ' + esc(ROSTER.sdk_objects) + " in the SDK</div>" : ""));
       if (ROSTER.init.length) h += sec("Init, in order", ROSTER.init.map(function (x) { return goBtn(x, (acts[x] || {}).name || x); }).join(" · "));
       return h + '<div class="at-sec muted">' + esc(ROSTER.coverage) + "</div>";
     }
