@@ -3087,6 +3087,14 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .lens-changed .at-part.lm-changed .at-sym { stroke: var(--mp-changed); }
 .lens-changed .mp-gl.lm-changed .mp-gl-tab { border-color: var(--mp-changed); }
 .mp-lens.on.lens-k-changed { border-color: var(--mp-changed); background: color-mix(in oklch, var(--mp-changed) 14%, transparent); }
+.mp-lens.on.lens-k-bench-only, .mp-lens.on.lens-k-unreached { border-color: var(--warning); background: color-mix(in oklch, var(--warning) 14%, transparent); }
+.lens-bench-only .lm-bench-only > rect, .lens-bench-only .mp-f.lm-bench-only > .mp-f-rect, .lens-bench-only .mp-p.lm-bench-only > .mp-p-rect,
+.lens-unreached .lm-unreached > rect, .lens-unreached .mp-f.lm-unreached > .mp-f-rect, .lens-unreached .mp-p.lm-unreached > .mp-p-rect { stroke: var(--warning); stroke-width: 2.6; stroke-dasharray: none; }
+.lens-bench-only .mp-cmark.lm-bench-only, .lens-unreached .mp-cmark.lm-unreached { stroke: var(--warning); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.lens-bench-only .mp-crow.lm-bench-only, .lens-unreached .mp-crow.lm-unreached,
+.lens-bench-only .mp-ccard-l.lm-bench-only, .lens-unreached .mp-ccard-l.lm-unreached { outline: 2px solid var(--warning); outline-offset: -2px; }
+.lens-bench-only .mp-code .mp-cmark:not(.lm-bench-only), .lens-bench-only .mp-code .mp-ccard:not(.lm-bench-only),
+.lens-unreached .mp-code .mp-cmark:not(.lm-unreached), .lens-unreached .mp-code .mp-ccard:not(.lm-unreached) { opacity: .3; }
 .mp-changed { margin-top: 12px; display: flex; flex-direction: column; gap: 5px; }
 .mp-changed-pick { font: 11px var(--font-mono); background: var(--bg-surface-2); color: var(--text-primary); border: 1px solid var(--border-strong); border-radius: 6px; padding: 3px 4px; max-width: 100%; }
 .mp-changed-state { font-size: 10.5px; line-height: 1.4; color: var(--text-secondary); overflow-wrap: anywhere; }

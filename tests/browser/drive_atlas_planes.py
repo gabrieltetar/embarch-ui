@@ -174,6 +174,23 @@ def main() -> int:
         fpx = {f["id"]: f for f in g["map"]["footprints"]}
         low = [c for c, y in cards_ok if c in pos and fpx[pos[c]["in"]]["kind"] == "group" and y < fpx[pos[c]["in"]]["y"] + 24]
         check("a driver card starts under its group's name row", not low, low)
+        lens_probe = ("var id = arguments[0], out = {}; out.wrap = document.querySelector('.atlas-map-wrap').classList.contains('lens-' + id);"
+                      "out.marked = [...document.querySelectorAll('#atlas-map [data-id].lm-' + id + ', #atlas-map .mp-cmark.lm-' + id)].map(e => e.getAttribute('data-id'));"
+                      "out.strokes = [...document.querySelectorAll('#atlas-map .mp-ccard.lm-' + id + ' > rect, #atlas-map .mp-g.lm-' + id + ' > rect')].map(e => getComputedStyle(e).strokeWidth);"
+                      "out.dim = [...document.querySelectorAll('#atlas-map .mp-code .mp-ccard:not(.lm-' + id + ')')].map(e => getComputedStyle(e).opacity);"
+                      "return out;")
+        for lid in ("bench-only", "unreached"):
+            lens = next(x for x in g["map"]["lenses"] if x["id"] == lid)
+            js(f"document.querySelector('[data-lens=\"{lid}\"]').click()")
+            time.sleep(0.4)
+            got = js(lens_probe, [lid])
+            drawn = [c["id"] for c in g["cards"] if c["id"] in lens["marks"] and c["id"] in g["map"]["pos"]["code"]]
+            holders = sorted({g["map"]["pos"]["code"][c]["in"] for c in drawn})
+            check(f"the {lens['name']} lens marks its cards, their footprints and its rows, and dims the other cards",
+                  got["wrap"] and drawn and set(drawn + holders) <= set(got["marked"]) and all(s == "2.6px" for s in got["strokes"]) and
+                  got["strokes"] and all(float(o) < 1 for o in got["dim"]), (lid, drawn, holders, got))
+            js(f"document.querySelector('[data-lens=\"{lid}\"]').click()")
+            time.sleep(0.3)
         check("the tab wrote nothing", js("return window.__writes") == [], js("return window.__writes"))
     finally:
         if sid:

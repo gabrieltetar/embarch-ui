@@ -2441,7 +2441,8 @@
     Object.keys(PLANES).forEach(function (p) {
       if (!planeById[p] || !planeById[p].drawn) return;
       PLX[p] = PLANES[p]({ G: G, MAP: MAP, VOC: VOC, fp: fp, el: el, esc: esc, fx: fx, pathD: pathD, tokEl: tokEl, tierOf: tierOf, labels: labels,
-                           root: gOver.parentNode, nameOf: nameOf, tagHTML: tagHTML, originTile: function () { return ORIGIN ? ORIGIN.tile : null; } });
+                           root: gOver.parentNode, nameOf: nameOf, tagHTML: tagHTML, originTile: function () { return ORIGIN ? ORIGIN.tile : null; },
+                           lensOf: function (a) { return lensMarks[a] || []; } });
     });
     drawLensChips();
     setHideUnc(false);

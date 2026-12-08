@@ -52,6 +52,10 @@
       lbls.push(o);
       return o;
     }
+    function lensed(e, id) {
+      (ctx.lensOf ? ctx.lensOf(id) : []).forEach(function (l) { e.classList.add("lm-" + l); });
+      return e;
+    }
     function rectIn(p) {
       var h = fp[p["in"]];
       return h ? { x: h.x + p.x, y: h.y + p.y, w: p.w, h: p.h } : null;
@@ -68,7 +72,7 @@
       });
       all.forEach(function (id, k) {
         var a = acts[id], m = sms[id], reach = a ? a.reach : (m ? "product" : "unreached");
-        el("rect", { "class": "mp-cmark r-" + reach, x: fx(s.x + 6 + k * (MARK_W + MARK_GAP)), y: fx(s.y + s.h * 0.25), width: MARK_W, height: fx(s.h * 0.5), "data-id": id }, mg)
+        lensed(el("rect", { "class": "mp-cmark r-" + reach, x: fx(s.x + 6 + k * (MARK_W + MARK_GAP)), y: fx(s.y + s.h * 0.25), width: MARK_W, height: fx(s.h * 0.5), "data-id": id }, mg), id)
           .appendChild(el("title", {})).textContent = rowText(id) + " · " + reachName(reach);
       });
       addLabel("mp-ccount", esc(row.count), s, t, { fid: fid, count: true });
@@ -86,6 +90,7 @@
           (a.states.length ? '<span class="mp-crow-x mp-st">' + esc(a.states.map(function (s) { return s.split(":").pop(); }).join(" ")) + "</span>" : "") : "";
         var o = addLabel("mp-crow r-" + reach + (m ? " k-sm" : ""), '<span class="mp-crow-m">' + esc(mark) + '</span><span class="mp-crow-t"></span>' + tag + chips + extra, r, t,
           { id: id, fid: fid, row: true, tag: !!tag, chips: a ? a.bounded.length : 0 });
+        lensed(o.l, id);
         rowEls[id] = o;
       });
     });
@@ -98,10 +103,10 @@
     Object.keys(cards).forEach(function (id) {
       var c = cards[id], p = POS[id], r = p ? rectIn(p) : null;
       if (!r) return;
-      var cg = ctx.tokEl(el("g", { "class": "mp-ccard r-" + c.reach, "data-id": id }, g), tier(c["in"]));
+      var cg = lensed(ctx.tokEl(el("g", { "class": "mp-ccard r-" + c.reach, "data-id": id }, g), tier(c["in"])), id);
       el("rect", { x: fx(r.x), y: fx(r.y), width: fx(r.w), height: fx(r.h), rx: 3 }, cg);
       el("title", {}, cg).textContent = c.name + " · " + c.module + " · " + reachName(c.reach);
-      addLabel("mp-ccard-l r-" + c.reach, "", r, tier(c["in"]), { id: id, card: true, text: (c.reach === "bench-only" || c.reach === "unreached" ? "! " : "◈ ") + c.name });
+      lensed(addLabel("mp-ccard-l r-" + c.reach, "", r, tier(c["in"]), { id: id, card: true, text: (c.reach === "bench-only" || c.reach === "unreached" ? "! " : "◈ ") + c.name }).l, id);
     });
     ROUTES.forEach(function (rt) {
       var pe = ctx.tokEl(el("path", { "class": "mp-croute", d: ctx.pathD(rt.pts), "data-of": rt.of }, gRoutes), tier((acts[rt.of] || {}).feature));
