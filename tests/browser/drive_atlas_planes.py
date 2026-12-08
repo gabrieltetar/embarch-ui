@@ -116,6 +116,8 @@ def main() -> int:
         time.sleep(0.8)
         st = state()
         check("the code plane is in view at the whole-floor zoom", st["plane"] == "code" and st["level"] == "Z0", (st["plane"], st["level"]))
+        first = js("var s = document.querySelector('#atlas-inspector .at-sec'); return s ? s.textContent : ''")
+        check("switching to the code plane opens the panel on what the firmware does", first.startswith("What the firmware does"), first[:60])
         rows = g["map"]["rows"]["code"]["feat:ph-measurement"]
         marks = js("return [...document.querySelectorAll('.mp-cmarks.d-strip-mark .mp-cmark')].map(e => e.getAttribute('data-id'))")
         ph = [m for m in marks if m in rows["ids"]]

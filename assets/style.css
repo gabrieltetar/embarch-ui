@@ -2772,7 +2772,7 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .mp-fl.strip .mp-name { font-size: 12px; color: var(--text-tertiary); font-weight: 600; }
 .mp-fl.sel .mp-name, .mp-gl.sel .mp-name { color: var(--accent-strong); }
 .mp-kick { font-size: 10px; font-weight: 650; text-transform: uppercase; letter-spacing: .08em; color: var(--text-tertiary); flex-shrink: 0; }
-.mp-tag { display: inline-block; font-size: 9.5px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; line-height: 15px; padding: 0 5px; border-radius: 4px; border: 1px dashed var(--mp-proposed); color: var(--mp-proposed); flex-shrink: 0; margin-left: 6px; vertical-align: middle; font-family: var(--font-ui); font-style: normal; }
+.mp-tag { display: inline-block; font-size: 10px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; line-height: 15px; padding: 0 5px; border-radius: 4px; border: 1px dashed var(--mp-proposed); color: var(--mp-proposed); flex-shrink: 0; margin-left: 6px; vertical-align: middle; font-family: var(--font-ui); font-style: normal; }
 .mp-fl-head .mp-tag, .mp-gl-tab .mp-tag { margin-left: 0; }
 .mp-fl-purpose .mp-tag, .mp-gl-purpose .mp-tag, .mp-purpose .mp-tag { margin: 0 6px 0 0; }
 .lens-proposed .mp-tag { background: color-mix(in oklch, var(--mp-proposed) 16%, transparent); }
@@ -3147,7 +3147,7 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 }
 .mp-out-name { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 16px; }
 .mp-out-l.sm .mp-out-note, .mp-out-l.sm .mp-out-combines { display: none; }
-.mp-variant { display: inline-block; font-size: 9.5px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; line-height: 15px; padding: 0 5px; border-radius: 4px; border: 1px solid var(--accent, #6b8afd); color: var(--accent, #6b8afd); margin-left: 6px; vertical-align: middle; flex-shrink: 0; }
+.mp-variant { display: inline-block; font-size: 10px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; line-height: 15px; padding: 0 5px; border-radius: 4px; border: 1px solid var(--accent, #6b8afd); color: var(--accent, #6b8afd); margin-left: 6px; vertical-align: middle; flex-shrink: 0; }
 .mp-variant-line { margin: 4px 0; font-size: 12px; }
 .mp-fl-gap { color: var(--warning); font-style: italic; }
 .mp-gap { white-space: normal; }

@@ -1218,6 +1218,7 @@
       plane = id;
       syncClasses();
       drawElev();
+      inspect(focusProb);
       lastSig = "";
       H.schedule();
     }
