@@ -5,6 +5,7 @@ use serde_json::Value;
 const FIXTURE: &str = include_str!("fixtures/atlas/pl1/graph.v2.json");
 const FIXTURE_V3: &str = include_str!("fixtures/atlas/pl1/graph.v3.json");
 const FIXTURE_V3_CHANGED: &str = include_str!("fixtures/atlas/pl1/graph.v3.changed.json");
+const FIXTURE_V4: &str = include_str!("fixtures/atlas/pl1/graph.v4.json");
 const MAP_JS: &str = include_str!("../assets/atlas-map.js");
 const ATLAS_JS: &str = include_str!("../assets/atlas.js");
 const STYLE_CSS: &str = include_str!("../assets/style.css");
@@ -12,6 +13,15 @@ const STYLE_CSS: &str = include_str!("../assets/style.css");
 const DRAWN_AT_EVERY_LEVEL: [&str; 3] = ["strip", "pin-stub", "cite"];
 const NO_GEOMETRY_IN_THE_CONTRACT: [&str; 1] = ["wire"];
 const FOOTPRINT_KINDS: [&str; 9] = ["feature", "group", "unassigned", "not-grouped", "no-home", "origin-card", "periph", "periph-ref", "periph-fold"];
+const PLANE_FOOTPRINT_KINDS: [&str; 1] = ["strip"];
+const FIRMWARE_PLANES: [&str; 3] = ["bind", "code", "prod"];
+const PLANE_TOKENS: [&str; 29] = [
+    "fw-strip", "strip-mark", "activity-row", "driver-card", "state-strip", "route", "plane-link", "api-chip", "lane-hop",
+    "flow-cover", "block-mark", "pin-chip", "node-chip", "setting-chip", "pinout", "req-card", "coverage-bar", "ifc-item",
+    "mode-chip", "outside-tile", "activity-name", "trigger", "thread-tag", "state-tag", "reach", "rate", "count", "prop-value",
+    "req-text",
+];
+const PLANE_SECTIONS: [&str; 9] = ["activities", "threads", "machines", "objects", "apis", "cards", "settings", "ifc", "modes"];
 
 fn graph() -> Value {
     serde_json::from_str(FIXTURE).expect("the PL-1 fixture parses")
@@ -23,6 +33,27 @@ fn graph_v3() -> Value {
 
 fn graph_v3_changed() -> Value {
     serde_json::from_str(FIXTURE_V3_CHANGED).expect("the PL-1 build B fixture parses")
+}
+
+fn graph_v4() -> Value {
+    serde_json::from_str(FIXTURE_V4).expect("the PL-1 schema-4 planes fixture parses")
+}
+
+fn plane_token_lists(level: &Value) -> Vec<(&str, &str, Vec<&str>)> {
+    let mut out = Vec::new();
+    for (plane, lists) in level["planes"].as_object().unwrap() {
+        for list in ["draw", "label"] {
+            out.push((plane.as_str(), list, strs(lists, list)));
+        }
+        if let Some(by_tier) = lists["by_tier"].as_object() {
+            for (_tier, tl) in by_tier {
+                for list in ["draw", "label"] {
+                    out.push((plane.as_str(), list, strs(tl, list)));
+                }
+            }
+        }
+    }
+    out
 }
 
 fn token_lists(level: &Value) -> Vec<(&str, Vec<&str>)> {
@@ -90,6 +121,66 @@ fn the_schema_3_fixture_keeps_schema_2_and_adds_the_organizer() {
         assert!(!g["map"][key].is_null(), "map.{key} is missing");
     }
     assert!(!g["vocab"]["tiers"].as_array().unwrap().is_empty());
+}
+
+#[test]
+fn every_schema_4_plane_token_is_drawn_or_one_the_planes_registry_will_draw() {
+    let mut unknown = BTreeSet::new();
+    for level in graph_v4()["map"]["levels"].as_array().unwrap() {
+        for (plane, list, tokens) in plane_token_lists(level) {
+            let prefix = if list == "draw" { "d-" } else { "l-" };
+            for token in tokens {
+                let class = format!("{prefix}{token}");
+                let drawn = STYLE_CSS.contains(&format!(".{class}")) || MAP_JS.contains(&format!("\"{class}\""));
+                let planned = FIRMWARE_PLANES.contains(&plane) && PLANE_TOKENS.contains(&token);
+                if !drawn && !planned && !DRAWN_AT_EVERY_LEVEL.contains(&token) && !NO_GEOMETRY_IN_THE_CONTRACT.contains(&token) {
+                    unknown.insert(format!("{plane}:{class}"));
+                }
+            }
+        }
+    }
+    assert!(unknown.is_empty(), "schema-4 level tokens nobody draws: {unknown:?}");
+}
+
+#[test]
+fn the_schema_4_fixture_keeps_schema_3_and_adds_the_firmware_planes() {
+    let g = graph_v4();
+    assert_eq!(g["schema"], 4);
+    assert!(ATLAS_JS.contains("KNOWN_SCHEMAS = [1, 2, 3, 4]"));
+    for key in ["product", "boards", "groups", "features", "entities", "planes", "map", "why", "trails", "story", "near"] {
+        assert!(!g[key].is_null(), "schema-3 field {key} is missing");
+    }
+    for key in PLANE_SECTIONS {
+        assert!(g[key].is_array(), "schema-4 list {key} is missing");
+    }
+    for key in ["rows", "blocks", "routes", "plane_links"] {
+        assert!(g["map"][key]["code"].is_object() || g["map"][key]["code"].is_array(), "map.{key}.code is missing");
+    }
+    for key in ["reach", "via", "trigger", "break", "hop"] {
+        assert!(g["vocab"][key].is_object(), "vocab.{key} is missing");
+    }
+    assert_eq!(g["vocab"]["reach"]["product"]["name"], "reached from a product entry");
+    assert!(g["vocab"]["disclaimer"].as_str().unwrap().contains("never a claim about run time"));
+    let mut by_module: HashMap<&str, Vec<&str>> = HashMap::new();
+    for c in g["cards"].as_array().unwrap() {
+        let id = c["id"].as_str().unwrap();
+        assert!(id.starts_with("dt:") || id.starts_with("code:"), "card {id} is neither a device nor a stack");
+        by_module.entry(c["module"].as_str().unwrap()).or_default().push(id);
+    }
+    assert!(by_module.values().any(|ids| ids.len() > 1), "the fixture holds two devices of one driver");
+}
+
+#[test]
+fn a_strip_footprint_is_never_drawn_as_a_tile_or_a_block() {
+    for f in graph_v4()["map"]["footprints"].as_array().unwrap() {
+        let kind = f["kind"].as_str().unwrap();
+        assert!(FOOTPRINT_KINDS.contains(&kind) || PLANE_FOOTPRINT_KINDS.contains(&kind), "footprint kind {kind} is unknown to the tab");
+    }
+    for line in MAP_JS.lines().filter(|l| l.contains("var TILE_KINDS") || l.contains("var BLOCK_KINDS")) {
+        for kind in PLANE_FOOTPRINT_KINDS {
+            assert!(!line.contains(&format!("\"{kind}\"")), "{kind} footprints must not be drawn as tiles or blocks");
+        }
+    }
 }
 
 #[test]
