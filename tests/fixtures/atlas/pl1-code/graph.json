@@ -541,7 +541,7 @@
    "mw": 110.0,
    "drv": 110.0,
    "soc": 110.0,
-   "hw": 2657.0
+   "hw": 2348.0
   },
   "stub": 8.0,
   "font": 6.5,
@@ -551,7 +551,7 @@
     "board": "main",
     "name": "board main",
     "y0": 0.0,
-    "y1": 2657.0
+    "y1": 2348.0
    }
   ]
  },
@@ -1592,7 +1592,7 @@
    },
    "cluster": "c8",
    "x": 2865.0,
-   "y": 435.0,
+   "y": 334.0,
    "group": "grp:main:ant1",
    "member_prov": "llm-unverified",
    "role": null
@@ -1652,7 +1652,7 @@
    "of": "hw:main:U3",
    "cluster": "c2",
    "x": 344.0,
-   "y": 616.0,
+   "y": 515.0,
    "group": "grp:main:probe-buffer",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -1725,7 +1725,7 @@
    "of": "hw:main:U2",
    "cluster": "c1",
    "x": 669.0,
-   "y": 1855.0,
+   "y": 1554.0,
    "group": "grp:main:charger",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -1798,7 +1798,7 @@
    "of": "hw:main:U2",
    "cluster": "c1",
    "x": 1418.0,
-   "y": 1975.0,
+   "y": 1674.0,
    "group": "grp:main:usb-input",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -1871,7 +1871,7 @@
    "of": "hw:main:U7",
    "cluster": "c8",
    "x": 2016.0,
-   "y": 1860.0,
+   "y": 1559.0,
    "group": "grp:main:ldo-3v3",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -1944,7 +1944,7 @@
    "of": "hw:main:J2",
    "cluster": "c1",
    "x": 2080.0,
-   "y": 1860.0,
+   "y": 1559.0,
    "group": "grp:main:ldo-3v3",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -2017,7 +2017,7 @@
    "of": "hw:main:U7",
    "cluster": "c8",
    "x": 1872.0,
-   "y": 1999.0,
+   "y": 1698.0,
    "group": "grp:main:ldo-3v3",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -2090,7 +2090,7 @@
    "of": "hw:main:Q1",
    "cluster": "c1",
    "x": 1692.0,
-   "y": 2008.0,
+   "y": 1707.0,
    "group": "grp:main:battery",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -2163,7 +2163,7 @@
    "of": "hw:main:U1",
    "cluster": "c0",
    "x": 2206.0,
-   "y": 1949.0,
+   "y": 1648.0,
    "group": "grp:main:vbat-divider",
    "member_prov": "engineer-declared",
    "role": {
@@ -2236,7 +2236,7 @@
    "of": "hw:main:U1",
    "cluster": "c0",
    "x": 1506.0,
-   "y": 435.0,
+   "y": 334.0,
    "group": "grp:main:mcu-core",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -2309,7 +2309,7 @@
    "of": "hw:main:Y1",
    "cluster": "c8",
    "x": 1574.0,
-   "y": 435.0,
+   "y": 334.0,
    "group": "grp:main:mcu-core",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -2382,7 +2382,7 @@
    "of": "hw:main:Y1",
    "cluster": "c8",
    "x": 1643.0,
-   "y": 435.0,
+   "y": 334.0,
    "group": "grp:main:mcu-core",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -2455,7 +2455,7 @@
    "of": "hw:main:U3",
    "cluster": "c2",
    "x": 255.0,
-   "y": 710.0,
+   "y": 609.0,
    "group": "grp:main:probe-buffer",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -2528,7 +2528,7 @@
    "of": "hw:main:U1",
    "cluster": "c0",
    "x": 1130.0,
-   "y": 764.0,
+   "y": 663.0,
    "group": "grp:main:mcu-core",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -2601,7 +2601,7 @@
    "of": "hw:main:U1",
    "cluster": "c0",
    "x": 1198.0,
-   "y": 764.0,
+   "y": 663.0,
    "group": "grp:main:mcu-core",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -2674,7 +2674,7 @@
    "of": "hw:main:U4",
    "cluster": "c1",
    "x": 786.0,
-   "y": 2034.0,
+   "y": 1733.0,
    "group": "grp:main:charge-sense",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -2747,7 +2747,7 @@
    "of": "hw:main:U1",
    "cluster": "c0",
    "x": 1266.0,
-   "y": 764.0,
+   "y": 663.0,
    "group": "grp:main:mcu-core",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -2820,7 +2820,7 @@
    "of": "hw:main:U1",
    "cluster": "c0",
    "x": 1334.0,
-   "y": 764.0,
+   "y": 663.0,
    "group": "grp:main:mcu-core",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -2893,7 +2893,7 @@
    "of": "hw:main:U1",
    "cluster": "c0",
    "x": 1398.0,
-   "y": 848.0,
+   "y": 747.0,
    "group": "grp:main:mcu-core",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -2966,7 +2966,7 @@
    "of": "hw:main:J3",
    "cluster": "c3",
    "x": 1124.0,
-   "y": 850.0,
+   "y": 749.0,
    "group": "grp:main:mcu-core",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -3039,7 +3039,7 @@
    "of": "hw:main:Y1",
    "cluster": "c8",
    "x": 1275.0,
-   "y": 1000.0,
+   "y": 899.0,
    "group": "grp:main:hse-crystal",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -3112,7 +3112,7 @@
    "of": "hw:main:Y1",
    "cluster": "c8",
    "x": 1124.0,
-   "y": 1095.0,
+   "y": 994.0,
    "group": "grp:main:hse-crystal",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -3185,7 +3185,7 @@
    "of": "hw:main:U1",
    "cluster": "c0",
    "x": 910.0,
-   "y": 617.0,
+   "y": 516.0,
    "group": "grp:main:gain-filter",
    "member_prov": "deterministic",
    "role": {
@@ -3258,7 +3258,7 @@
    "of": "hw:main:U1",
    "cluster": "c0",
    "x": 1466.0,
-   "y": 1000.0,
+   "y": 899.0,
    "group": "grp:main:lse-crystal",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -3331,7 +3331,7 @@
    "of": "hw:main:ANT1",
    "cluster": "c8",
    "x": 3010.0,
-   "y": 435.0,
+   "y": 334.0,
    "group": "grp:main:ant1",
    "member_prov": "deterministic",
    "role": {
@@ -3404,7 +3404,7 @@
    "of": "hw:main:ANT1",
    "cluster": "c8",
    "x": 2815.0,
-   "y": 522.0,
+   "y": 421.0,
    "group": "grp:main:ant1",
    "member_prov": "deterministic",
    "role": {
@@ -3477,7 +3477,7 @@
    "of": "hw:main:U1",
    "cluster": "c0",
    "x": 1381.0,
-   "y": 1084.0,
+   "y": 983.0,
    "group": "grp:main:lse-crystal",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -3550,7 +3550,7 @@
    "of": "hw:main:U6",
    "cluster": "c8",
    "x": 2049.0,
-   "y": 663.0,
+   "y": 562.0,
    "group": "grp:main:log-flash",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -3623,7 +3623,7 @@
    "of": "hw:main:J3",
    "cluster": "c3",
    "x": 2486.0,
-   "y": 1934.0,
+   "y": 1673.0,
    "group": "grp:main:swd",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -3696,7 +3696,7 @@
    "of": "hw:main:J5",
    "cluster": "c5",
    "x": 343.0,
-   "y": 2539.0,
+   "y": 2230.0,
    "group": "grp:main:j5",
    "member_prov": "deterministic",
    "role": {
@@ -3769,7 +3769,7 @@
    "of": "hw:main:Y1",
    "cluster": "c8",
    "x": 1717.0,
-   "y": 435.0,
+   "y": 334.0,
    "group": "grp:main:mcu-core",
    "member_prov": "deterministic",
    "role": {
@@ -3842,7 +3842,7 @@
    "of": "hw:main:U8",
    "cluster": "c2",
    "x": 651.0,
-   "y": 711.0,
+   "y": 610.0,
    "group": "grp:main:gain-filter",
    "member_prov": "deterministic",
    "role": {
@@ -3915,7 +3915,7 @@
    "of": "hw:main:U8",
    "cluster": "c2",
    "x": 661.0,
-   "y": 617.0,
+   "y": 516.0,
    "group": "grp:main:gain-filter",
    "member_prov": "deterministic",
    "role": {
@@ -3987,8 +3987,8 @@
    },
    "of": "hw:main:U5",
    "cluster": "c2",
-   "x": 800.0,
-   "y": 861.0,
+   "x": 770.0,
+   "y": 760.0,
    "group": "grp:main:u5",
    "member_prov": "deterministic",
    "role": {
@@ -4061,7 +4061,7 @@
    "of": "hw:main:RT1",
    "cluster": "c2",
    "x": 1008.0,
-   "y": 2311.0,
+   "y": 2010.0,
    "group": null,
    "member_prov": null,
    "role": {
@@ -4128,7 +4128,7 @@
    "of": "hw:main:RT1",
    "cluster": "c2",
    "x": 278.0,
-   "y": 1298.0,
+   "y": 1036.0,
    "group": "grp:main:rt1",
    "member_prov": "deterministic",
    "role": {
@@ -4201,7 +4201,7 @@
    "of": "hw:main:U2",
    "cluster": "c1",
    "x": 584.0,
-   "y": 1855.0,
+   "y": 1554.0,
    "group": "grp:main:charger",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -4273,7 +4273,7 @@
    "of": "hw:main:J4",
    "cluster": "c7",
    "x": 431.0,
-   "y": 616.0,
+   "y": 515.0,
    "group": "grp:main:probe-buffer",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -4345,7 +4345,7 @@
    "of": "hw:main:J1",
    "cluster": "c1",
    "x": 1306.0,
-   "y": 1855.0,
+   "y": 1554.0,
    "group": "grp:main:usb-input",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -4417,7 +4417,7 @@
    "of": "hw:main:U2",
    "cluster": "c1",
    "x": 344.0,
-   "y": 2021.0,
+   "y": 1720.0,
    "group": "grp:main:charger",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -4489,7 +4489,7 @@
    "of": "hw:main:Y1",
    "cluster": "c8",
    "x": 545.0,
-   "y": 2418.0,
+   "y": 2109.0,
    "group": "grp:main:d4",
    "member_prov": "deterministic",
    "role": {
@@ -4562,7 +4562,7 @@
    "of": "hw:main:J1",
    "cluster": "c1",
    "x": 1242.0,
-   "y": 1975.0,
+   "y": 1674.0,
    "group": "grp:main:usb-input",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -4635,7 +4635,7 @@
    "of": "hw:main:U2",
    "cluster": "c1",
    "x": 1333.0,
-   "y": 1975.0,
+   "y": 1674.0,
    "group": "grp:main:usb-input",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -4707,8 +4707,8 @@
    },
    "of": "hw:main:U5",
    "cluster": "c2",
-   "x": 854.0,
-   "y": 861.0,
+   "x": 824.0,
+   "y": 760.0,
    "group": "grp:main:u5",
    "member_prov": "deterministic",
    "role": {
@@ -4803,7 +4803,7 @@
    },
    "cluster": "c1",
    "x": 1202.0,
-   "y": 1881.0,
+   "y": 1580.0,
    "group": "grp:main:usb-input",
    "member_prov": "engineer-confirmed",
    "role": null
@@ -4861,7 +4861,7 @@
    },
    "cluster": "c1",
    "x": 1641.0,
-   "y": 1855.0,
+   "y": 1554.0,
    "group": "grp:main:battery",
    "member_prov": "engineer-confirmed",
    "role": null
@@ -4951,7 +4951,7 @@
    },
    "cluster": "c3",
    "x": 2524.0,
-   "y": 1840.0,
+   "y": 1579.0,
    "group": "grp:main:swd",
    "member_prov": "engineer-confirmed",
    "role": null
@@ -5009,7 +5009,7 @@
    },
    "cluster": "c7",
    "x": 486.0,
-   "y": 522.0,
+   "y": 421.0,
    "group": "grp:main:probe-buffer",
    "member_prov": "engineer-confirmed",
    "role": null
@@ -5091,7 +5091,7 @@
    },
    "cluster": "c5",
    "x": 295.0,
-   "y": 2445.0,
+   "y": 2136.0,
    "group": "grp:main:j5",
    "member_prov": "deterministic",
    "role": null
@@ -5151,7 +5151,7 @@
    "of": "hw:main:U1",
    "cluster": "c0",
    "x": 1469.0,
-   "y": 764.0,
+   "y": 663.0,
    "group": "grp:main:mcu-core",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -5224,7 +5224,7 @@
    "of": "hw:main:U1",
    "cluster": "c0",
    "x": 1553.0,
-   "y": 764.0,
+   "y": 663.0,
    "group": "grp:main:mcu-core",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -5297,7 +5297,7 @@
    "of": "hw:main:ANT1",
    "cluster": "c8",
    "x": 2946.0,
-   "y": 435.0,
+   "y": 334.0,
    "group": "grp:main:ant1",
    "member_prov": "deterministic",
    "role": {
@@ -5370,7 +5370,7 @@
    "of": "hw:main:U1",
    "cluster": "c0",
    "x": 2879.0,
-   "y": 522.0,
+   "y": 421.0,
    "group": "grp:main:ant1",
    "member_prov": "deterministic",
    "role": {
@@ -5449,7 +5449,7 @@
    },
    "cluster": "c1",
    "x": 1765.0,
-   "y": 1914.0,
+   "y": 1613.0,
    "group": "grp:main:battery",
    "member_prov": "engineer-confirmed",
    "role": null
@@ -5509,7 +5509,7 @@
    "of": "hw:main:U3",
    "cluster": "c2",
    "x": 260.0,
-   "y": 616.0,
+   "y": 515.0,
    "group": "grp:main:probe-buffer",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -5582,7 +5582,7 @@
    "of": "hw:main:U2",
    "cluster": "c1",
    "x": 320.0,
-   "y": 2115.0,
+   "y": 1814.0,
    "group": "grp:main:charger",
    "member_prov": "deterministic",
    "role": {
@@ -5655,7 +5655,7 @@
    "of": "hw:main:J1",
    "cluster": "c1",
    "x": 1371.0,
-   "y": 1855.0,
+   "y": 1554.0,
    "group": "grp:main:usb-input",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -5728,7 +5728,7 @@
    "of": "hw:main:J1",
    "cluster": "c1",
    "x": 1158.0,
-   "y": 1975.0,
+   "y": 1674.0,
    "group": "grp:main:usb-input",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -5801,7 +5801,7 @@
    "of": "hw:main:J2",
    "cluster": "c1",
    "x": 1608.0,
-   "y": 2008.0,
+   "y": 1707.0,
    "group": "grp:main:battery",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -5874,7 +5874,7 @@
    "of": "hw:main:U1",
    "cluster": "c0",
    "x": 2206.0,
-   "y": 1855.0,
+   "y": 1554.0,
    "group": "grp:main:vbat-divider",
    "member_prov": "engineer-declared",
    "role": {
@@ -5947,7 +5947,7 @@
    "of": "hw:main:U1",
    "cluster": "c0",
    "x": 2290.0,
-   "y": 1855.0,
+   "y": 1554.0,
    "group": "grp:main:vbat-divider",
    "member_prov": "engineer-declared",
    "role": {
@@ -6020,7 +6020,7 @@
    "of": "hw:main:J3",
    "cluster": "c3",
    "x": 1617.0,
-   "y": 764.0,
+   "y": 663.0,
    "group": "grp:main:mcu-core",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -6093,7 +6093,7 @@
    "of": "hw:main:U2",
    "cluster": "c1",
    "x": 1049.0,
-   "y": 1864.0,
+   "y": 1563.0,
    "group": "grp:main:charge-sense",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -6166,7 +6166,7 @@
    "of": "hw:main:U4",
    "cluster": "c1",
    "x": 795.0,
-   "y": 1950.0,
+   "y": 1649.0,
    "group": "grp:main:charge-sense",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -6239,7 +6239,7 @@
    "of": "hw:main:U4",
    "cluster": "c1",
    "x": 879.0,
-   "y": 1959.0,
+   "y": 1658.0,
    "group": "grp:main:charge-sense",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -6312,7 +6312,7 @@
    "of": "hw:main:U3",
    "cluster": "c2",
    "x": 535.0,
-   "y": 616.0,
+   "y": 515.0,
    "group": "grp:main:probe-buffer",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -6385,7 +6385,7 @@
    "of": "hw:main:U4",
    "cluster": "c1",
    "x": 963.0,
-   "y": 1959.0,
+   "y": 1658.0,
    "group": "grp:main:charge-sense",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -6458,7 +6458,7 @@
    "of": "hw:main:U4",
    "cluster": "c1",
    "x": 1052.0,
-   "y": 1950.0,
+   "y": 1649.0,
    "group": "grp:main:charge-sense",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -6531,7 +6531,7 @@
    "of": "hw:main:J5",
    "cluster": "c5",
    "x": 419.0,
-   "y": 2418.0,
+   "y": 2109.0,
    "group": "grp:main:j5",
    "member_prov": "deterministic",
    "role": {
@@ -6604,7 +6604,7 @@
    "of": "hw:main:J5",
    "cluster": "c5",
    "x": 260.0,
-   "y": 2539.0,
+   "y": 2230.0,
    "group": "grp:main:j5",
    "member_prov": "deterministic",
    "role": {
@@ -6677,7 +6677,7 @@
    "of": "hw:main:U1",
    "cluster": "c0",
    "x": 1188.0,
-   "y": 850.0,
+   "y": 749.0,
    "group": "grp:main:mcu-core",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -6750,7 +6750,7 @@
    "of": "hw:main:U1",
    "cluster": "c0",
    "x": 570.0,
-   "y": 2502.0,
+   "y": 2193.0,
    "group": "grp:main:d4",
    "member_prov": "deterministic",
    "role": {
@@ -6823,7 +6823,7 @@
    "of": "hw:main:U6",
    "cluster": "c8",
    "x": 2163.0,
-   "y": 663.0,
+   "y": 562.0,
    "group": "grp:main:log-flash",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -6896,7 +6896,7 @@
    "of": "hw:main:U6",
    "cluster": "c8",
    "x": 2307.0,
-   "y": 663.0,
+   "y": 562.0,
    "group": "grp:main:log-flash",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -6969,7 +6969,7 @@
    "of": "hw:main:U6",
    "cluster": "c8",
    "x": 2401.0,
-   "y": 663.0,
+   "y": 562.0,
    "group": "grp:main:log-flash",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -7042,7 +7042,7 @@
    "of": "hw:main:J3",
    "cluster": "c3",
    "x": 2628.0,
-   "y": 1811.0,
+   "y": 1550.0,
    "group": "grp:main:swd",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -7115,7 +7115,7 @@
    "of": "hw:main:U8",
    "cluster": "c2",
    "x": 870.0,
-   "y": 516.0,
+   "y": 415.0,
    "group": "grp:main:gain-filter",
    "member_prov": "deterministic",
    "role": {
@@ -7188,7 +7188,7 @@
    "of": "hw:main:J3",
    "cluster": "c3",
    "x": 2692.0,
-   "y": 1811.0,
+   "y": 1550.0,
    "group": "grp:main:swd",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -7261,7 +7261,7 @@
    "of": "hw:main:U5",
    "cluster": "c2",
    "x": 988.0,
-   "y": 2395.0,
+   "y": 2094.0,
    "group": null,
    "member_prov": null,
    "role": {
@@ -7334,7 +7334,7 @@
    "of": "hw:main:U8",
    "cluster": "c2",
    "x": 954.0,
-   "y": 516.0,
+   "y": 415.0,
    "group": "grp:main:gain-filter",
    "member_prov": "deterministic",
    "role": {
@@ -7407,7 +7407,7 @@
    "of": "hw:main:U8",
    "cluster": "c2",
    "x": 776.0,
-   "y": 617.0,
+   "y": 516.0,
    "group": "grp:main:gain-filter",
    "member_prov": "deterministic",
    "role": {
@@ -7479,8 +7479,8 @@
    },
    "of": "hw:main:U5",
    "cluster": "c2",
-   "x": 651.0,
-   "y": 954.0,
+   "x": 621.0,
+   "y": 853.0,
    "group": "grp:main:u5",
    "member_prov": "deterministic",
    "role": {
@@ -7547,7 +7547,7 @@
    "of": "hw:main:RT1",
    "cluster": "c2",
    "x": 362.0,
-   "y": 1298.0,
+   "y": 1036.0,
    "group": "grp:main:rt1",
    "member_prov": "deterministic",
    "role": {
@@ -7620,7 +7620,7 @@
    "of": "hw:main:U2",
    "cluster": "c1",
    "x": 260.0,
-   "y": 2021.0,
+   "y": 1720.0,
    "group": "grp:main:charger",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -7692,7 +7692,7 @@
    "of": "hw:main:U2",
    "cluster": "c1",
    "x": 515.0,
-   "y": 2021.0,
+   "y": 1720.0,
    "group": "grp:main:charger",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -7758,7 +7758,7 @@
    },
    "cluster": "c2",
    "x": 318.0,
-   "y": 1232.0,
+   "y": 970.0,
    "group": "grp:main:rt1",
    "member_prov": "llm-unverified",
    "role": {
@@ -7822,7 +7822,7 @@
    "of": "hw:main:U3",
    "cluster": "c2",
    "x": 330.0,
-   "y": 697.0,
+   "y": 596.0,
    "group": "grp:main:probe-buffer",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -7886,7 +7886,7 @@
    "of": "hw:main:J3",
    "cluster": "c3",
    "x": 2629.0,
-   "y": 1921.0,
+   "y": 1660.0,
    "group": "grp:main:swd",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -7950,7 +7950,7 @@
    "of": "hw:main:U1",
    "cluster": "c0",
    "x": 767.0,
-   "y": 697.0,
+   "y": 596.0,
    "group": "grp:main:gain-filter",
    "member_prov": "deterministic",
    "role": {
@@ -8014,7 +8014,7 @@
    "of": "hw:main:RT1",
    "cluster": "c2",
    "x": 1037.0,
-   "y": 2360.0,
+   "y": 2059.0,
    "group": null,
    "member_prov": null,
    "role": {
@@ -8078,7 +8078,7 @@
    "of": "hw:main:U4",
    "cluster": "c1",
    "x": 893.0,
-   "y": 2022.0,
+   "y": 1721.0,
    "group": "grp:main:charge-sense",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -8142,7 +8142,7 @@
    "of": "hw:main:Q1",
    "cluster": "c1",
    "x": 1768.0,
-   "y": 1992.0,
+   "y": 1691.0,
    "group": "grp:main:battery",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -8206,7 +8206,7 @@
    "of": "hw:main:U7",
    "cluster": "c8",
    "x": 1936.0,
-   "y": 1979.0,
+   "y": 1678.0,
    "group": "grp:main:ldo-3v3",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -8270,7 +8270,7 @@
    "of": "hw:main:U7",
    "cluster": "c8",
    "x": 2003.0,
-   "y": 1979.0,
+   "y": 1678.0,
    "group": "grp:main:ldo-3v3",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -8334,7 +8334,7 @@
    "of": "hw:main:ANT1",
    "cluster": "c8",
    "x": 2943.0,
-   "y": 509.0,
+   "y": 408.0,
    "group": "grp:main:ant1",
    "member_prov": "llm-unverified",
    "role": {
@@ -8398,7 +8398,7 @@
    "of": "hw:main:J3",
    "cluster": "c3",
    "x": 2555.0,
-   "y": 1921.0,
+   "y": 1660.0,
    "group": "grp:main:swd",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -8718,7 +8718,7 @@
    "mcu": true,
    "cluster": "c0",
    "x": 1291.0,
-   "y": 575.0,
+   "y": 474.0,
    "group": "grp:main:mcu-core",
    "member_prov": "engineer-confirmed",
    "role": null
@@ -8800,7 +8800,7 @@
    },
    "cluster": "c1",
    "x": 440.0,
-   "y": 1927.0,
+   "y": 1626.0,
    "group": "grp:main:charger",
    "member_prov": "engineer-confirmed",
    "role": null
@@ -8882,7 +8882,7 @@
    },
    "cluster": "c2",
    "x": 319.0,
-   "y": 529.0,
+   "y": 428.0,
    "group": "grp:main:probe-buffer",
    "member_prov": "engineer-confirmed",
    "role": null
@@ -8964,7 +8964,7 @@
    },
    "cluster": "c1",
    "x": 919.0,
-   "y": 1875.0,
+   "y": 1574.0,
    "group": "grp:main:charge-sense",
    "member_prov": "engineer-confirmed",
    "role": null
@@ -9029,8 +9029,8 @@
     }
    },
    "cluster": "c2",
-   "x": 696.0,
-   "y": 870.0,
+   "x": 666.0,
+   "y": 769.0,
    "group": "grp:main:u5",
    "member_prov": "deterministic",
    "role": null
@@ -9136,7 +9136,7 @@
    },
    "cluster": "c8",
    "x": 2203.0,
-   "y": 549.0,
+   "y": 448.0,
    "group": "grp:main:log-flash",
    "member_prov": "engineer-confirmed",
    "role": null
@@ -9218,7 +9218,7 @@
    },
    "cluster": "c8",
    "x": 1911.0,
-   "y": 1895.0,
+   "y": 1594.0,
    "group": "grp:main:ldo-3v3",
    "member_prov": "engineer-confirmed",
    "role": null
@@ -9300,7 +9300,7 @@
    },
    "cluster": "c2",
    "x": 730.0,
-   "y": 529.0,
+   "y": 428.0,
    "group": "grp:main:gain-filter",
    "member_prov": "llm-unverified",
    "role": null
@@ -9375,7 +9375,7 @@
    },
    "cluster": "c8",
    "x": 1168.0,
-   "y": 1011.0,
+   "y": 910.0,
    "group": "grp:main:hse-crystal",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -9448,7 +9448,7 @@
    "of": "hw:main:U1",
    "cluster": "c0",
    "x": 1381.0,
-   "y": 1000.0,
+   "y": 899.0,
    "group": "grp:main:lse-crystal",
    "member_prov": "engineer-confirmed",
    "role": {
@@ -15144,7 +15144,7 @@
  ],
  "map": {
   "w": 3174.0,
-  "h": 2657.0,
+  "h": 2348.0,
   "footprints": [
    {
     "id": "feat:ble-link",
@@ -15154,10 +15154,10 @@
     "x": 2581.0,
     "y": 116.0,
     "w": 501.0,
-    "h": 478.0,
+    "h": 377.0,
     "card": false,
     "tier": "transport",
-    "head": 89.0
+    "head": 81.0
    },
    {
     "id": "strip:ble-link",
@@ -15165,9 +15165,9 @@
     "parent": "feat:ble-link",
     "board": null,
     "x": 2599.0,
-    "y": 223.0,
+    "y": 215.0,
     "w": 465.0,
-    "h": 134.0
+    "h": 41.0
    },
    {
     "id": "grp:main:ant1",
@@ -15175,7 +15175,7 @@
     "parent": "feat:ble-link",
     "board": "main",
     "x": 2771.0,
-    "y": 357.0,
+    "y": 256.0,
     "w": 293.0,
     "h": 219.0
    },
@@ -15185,7 +15185,7 @@
     "parent": "feat:ble-link",
     "board": null,
     "x": 2599.0,
-    "y": 357.0,
+    "y": 256.0,
     "w": 154.0,
     "h": 56.0,
     "of": "periph:RADIO",
@@ -15200,12 +15200,12 @@
     "parent": null,
     "board": null,
     "x": 188.0,
-    "y": 1462.0,
+    "y": 1262.0,
     "w": 1302.0,
-    "h": 725.0,
+    "h": 624.0,
     "card": false,
     "tier": "power",
-    "head": 89.0
+    "head": 81.0
    },
    {
     "id": "strip:charging",
@@ -15213,9 +15213,9 @@
     "parent": "feat:charging",
     "board": null,
     "x": 206.0,
-    "y": 1569.0,
+    "y": 1361.0,
     "w": 1266.0,
-    "h": 134.0
+    "h": 41.0
    },
    {
     "id": "grp:main:charge-sense",
@@ -15223,7 +15223,7 @@
     "parent": "feat:charging",
     "board": "main",
     "x": 741.0,
-    "y": 1777.0,
+    "y": 1476.0,
     "w": 365.0,
     "h": 311.0
    },
@@ -15233,7 +15233,7 @@
     "parent": "feat:charging",
     "board": "main",
     "x": 206.0,
-    "y": 1777.0,
+    "y": 1476.0,
     "w": 517.0,
     "h": 392.0
    },
@@ -15243,7 +15243,7 @@
     "parent": "feat:charging",
     "board": "main",
     "x": 1124.0,
-    "y": 1777.0,
+    "y": 1476.0,
     "w": 348.0,
     "h": 252.0
    },
@@ -15253,7 +15253,7 @@
     "parent": "feat:charging",
     "board": null,
     "x": 530.0,
-    "y": 1703.0,
+    "y": 1402.0,
     "w": 144.0,
     "h": 56.0,
     "of": "periph:GPIOB",
@@ -15268,7 +15268,7 @@
     "parent": "feat:charging",
     "board": null,
     "x": 206.0,
-    "y": 1703.0,
+    "y": 1402.0,
     "w": 144.0,
     "h": 56.0,
     "of": "periph:ADC1",
@@ -15279,11 +15279,11 @@
     "pts": [
      [
       278.0,
-      1731.0
+      1430.0
      ],
      [
       1486.0,
-      1195.0
+      1094.0
      ]
     ]
    },
@@ -15293,7 +15293,7 @@
     "parent": "feat:charging",
     "board": null,
     "x": 368.0,
-    "y": 1703.0,
+    "y": 1402.0,
     "w": 144.0,
     "h": 56.0,
     "of": "periph:GPIOA",
@@ -15304,11 +15304,11 @@
     "pts": [
      [
       440.0,
-      1731.0
+      1430.0
      ],
      [
       1648.0,
-      1195.0
+      1094.0
      ]
     ]
    },
@@ -15318,12 +15318,12 @@
     "parent": null,
     "board": null,
     "x": 2434.0,
-    "y": 1362.0,
+    "y": 1262.0,
     "w": 330.0,
-    "h": 644.0,
+    "h": 483.0,
     "card": false,
     "tier": "service",
-    "head": 141.0
+    "head": 128.0
    },
    {
     "id": "strip:debug",
@@ -15331,9 +15331,9 @@
     "parent": "feat:debug",
     "board": null,
     "x": 2452.0,
-    "y": 1521.0,
+    "y": 1408.0,
     "w": 294.0,
-    "h": 212.0
+    "h": 64.0
    },
    {
     "id": "grp:main:swd",
@@ -15341,7 +15341,7 @@
     "parent": "feat:debug",
     "board": "main",
     "x": 2452.0,
-    "y": 1733.0,
+    "y": 1472.0,
     "w": 294.0,
     "h": 255.0
    },
@@ -15353,10 +15353,10 @@
     "x": 1835.0,
     "y": 116.0,
     "w": 638.0,
-    "h": 619.0,
+    "h": 518.0,
     "card": false,
     "tier": "core",
-    "head": 89.0
+    "head": 81.0
    },
    {
     "id": "strip:log-storage",
@@ -15364,9 +15364,9 @@
     "parent": "feat:log-storage",
     "board": null,
     "x": 1853.0,
-    "y": 223.0,
+    "y": 215.0,
     "w": 602.0,
-    "h": 134.0
+    "h": 41.0
    },
    {
     "id": "grp:main:log-flash",
@@ -15374,7 +15374,7 @@
     "parent": "feat:log-storage",
     "board": "main",
     "x": 2015.0,
-    "y": 431.0,
+    "y": 330.0,
     "w": 440.0,
     "h": 286.0
    },
@@ -15384,7 +15384,7 @@
     "parent": "feat:log-storage",
     "board": null,
     "x": 1853.0,
-    "y": 431.0,
+    "y": 330.0,
     "w": 144.0,
     "h": 56.0,
     "of": "periph:SPI1",
@@ -15399,7 +15399,7 @@
     "parent": "feat:log-storage",
     "board": null,
     "x": 2015.0,
-    "y": 357.0,
+    "y": 256.0,
     "w": 144.0,
     "h": 56.0,
     "of": "periph:GPIOA",
@@ -15410,11 +15410,11 @@
     "pts": [
      [
       2087.0,
-      385.0
+      284.0
      ],
      [
       1648.0,
-      1195.0
+      1094.0
      ]
     ]
    },
@@ -15426,10 +15426,10 @@
     "x": 1072.0,
     "y": 116.0,
     "w": 717.0,
-    "h": 1199.0,
+    "h": 1098.0,
     "card": false,
     "tier": "platform",
-    "head": 89.0
+    "head": 81.0
    },
    {
     "id": "strip:mcu-core",
@@ -15437,9 +15437,9 @@
     "parent": "feat:mcu-core",
     "board": null,
     "x": 1090.0,
-    "y": 223.0,
+    "y": 215.0,
     "w": 681.0,
-    "h": 134.0
+    "h": 41.0
    },
    {
     "id": "grp:main:hse-crystal",
@@ -15447,7 +15447,7 @@
     "parent": "feat:mcu-core",
     "board": "main",
     "x": 1090.0,
-    "y": 922.0,
+    "y": 821.0,
     "w": 239.0,
     "h": 227.0
    },
@@ -15457,7 +15457,7 @@
     "parent": "feat:mcu-core",
     "board": "main",
     "x": 1347.0,
-    "y": 922.0,
+    "y": 821.0,
     "w": 173.0,
     "h": 216.0
    },
@@ -15467,7 +15467,7 @@
     "parent": "feat:mcu-core",
     "board": "main",
     "x": 1090.0,
-    "y": 357.0,
+    "y": 256.0,
     "w": 681.0,
     "h": 547.0
    },
@@ -15477,7 +15477,7 @@
     "parent": "feat:mcu-core",
     "board": null,
     "x": 1090.0,
-    "y": 1241.0,
+    "y": 1140.0,
     "w": 194.0,
     "h": 56.0,
     "members": [
@@ -15493,7 +15493,7 @@
     "parent": "feat:mcu-core",
     "board": null,
     "x": 1414.0,
-    "y": 1167.0,
+    "y": 1066.0,
     "w": 144.0,
     "h": 56.0,
     "of": "periph:ADC1",
@@ -15508,7 +15508,7 @@
     "parent": "feat:mcu-core",
     "board": null,
     "x": 1576.0,
-    "y": 1167.0,
+    "y": 1066.0,
     "w": 144.0,
     "h": 56.0,
     "of": "periph:GPIOA",
@@ -15523,7 +15523,7 @@
     "parent": "feat:mcu-core",
     "board": null,
     "x": 1252.0,
-    "y": 1167.0,
+    "y": 1066.0,
     "w": 144.0,
     "h": 56.0,
     "of": "periph:I2C1",
@@ -15539,7 +15539,7 @@
     "parent": "feat:mcu-core",
     "board": null,
     "x": 1090.0,
-    "y": 1167.0,
+    "y": 1066.0,
     "w": 144.0,
     "h": 56.0,
     "of": "periph:RCC",
@@ -15557,10 +15557,10 @@
     "x": 188.0,
     "y": 116.0,
     "w": 838.0,
-    "h": 1272.0,
+    "h": 1010.0,
     "card": false,
     "tier": "core",
-    "head": 89.0
+    "head": 81.0
    },
    {
     "id": "strip:ph-measurement",
@@ -15568,9 +15568,9 @@
     "parent": "feat:ph-measurement",
     "board": null,
     "x": 206.0,
-    "y": 223.0,
+    "y": 215.0,
     "w": 802.0,
-    "h": 134.0
+    "h": 41.0
    },
    {
     "id": "feat:ph-temp-comp",
@@ -15578,11 +15578,11 @@
     "parent": "feat:ph-measurement",
     "board": null,
     "x": 206.0,
-    "y": 783.0,
-    "w": 373.0,
-    "h": 587.0,
+    "y": 682.0,
+    "w": 343.0,
+    "h": 426.0,
     "card": false,
-    "head": 141.0
+    "head": 128.0
    },
    {
     "id": "strip:ph-temp-comp",
@@ -15590,9 +15590,9 @@
     "parent": "feat:ph-temp-comp",
     "board": null,
     "x": 224.0,
-    "y": 942.0,
-    "w": 337.0,
-    "h": 212.0
+    "y": 828.0,
+    "w": 307.0,
+    "h": 64.0
    },
    {
     "id": "grp:main:rt1",
@@ -15600,7 +15600,7 @@
     "parent": "feat:ph-temp-comp",
     "board": "main",
     "x": 224.0,
-    "y": 1154.0,
+    "y": 892.0,
     "w": 192.0,
     "h": 198.0
    },
@@ -15610,7 +15610,7 @@
     "parent": "feat:ph-measurement",
     "board": "main",
     "x": 607.0,
-    "y": 431.0,
+    "y": 330.0,
     "w": 401.0,
     "h": 334.0
    },
@@ -15620,7 +15620,7 @@
     "parent": "feat:ph-measurement",
     "board": "main",
     "x": 206.0,
-    "y": 431.0,
+    "y": 330.0,
     "w": 383.0,
     "h": 333.0
    },
@@ -15629,8 +15629,8 @@
     "kind": "group",
     "parent": "feat:ph-measurement",
     "board": "main",
-    "x": 597.0,
-    "y": 783.0,
+    "x": 567.0,
+    "y": 682.0,
     "w": 311.0,
     "h": 225.0
    },
@@ -15640,7 +15640,7 @@
     "parent": "feat:ph-measurement",
     "board": null,
     "x": 206.0,
-    "y": 357.0,
+    "y": 256.0,
     "w": 144.0,
     "h": 56.0,
     "of": "periph:ADC1",
@@ -15651,11 +15651,11 @@
     "pts": [
      [
       278.0,
-      385.0
+      284.0
      ],
      [
       1486.0,
-      1195.0
+      1094.0
      ]
     ]
    },
@@ -15665,7 +15665,7 @@
     "parent": "feat:ph-measurement",
     "board": null,
     "x": 368.0,
-    "y": 357.0,
+    "y": 256.0,
     "w": 144.0,
     "h": 56.0,
     "of": "periph:GPIOA",
@@ -15676,11 +15676,11 @@
     "pts": [
      [
       440.0,
-      385.0
+      284.0
      ],
      [
       1648.0,
-      1195.0
+      1094.0
      ]
     ]
    },
@@ -15690,12 +15690,12 @@
     "parent": null,
     "board": null,
     "x": 1536.0,
-    "y": 1462.0,
+    "y": 1262.0,
     "w": 826.0,
-    "h": 618.0,
+    "h": 517.0,
     "card": false,
     "tier": "power",
-    "head": 89.0
+    "head": 81.0
    },
    {
     "id": "strip:power-tree",
@@ -15703,9 +15703,9 @@
     "parent": "feat:power-tree",
     "board": null,
     "x": 1554.0,
-    "y": 1569.0,
+    "y": 1361.0,
     "w": 790.0,
-    "h": 134.0
+    "h": 41.0
    },
    {
     "id": "grp:main:battery",
@@ -15713,7 +15713,7 @@
     "parent": "feat:power-tree",
     "board": "main",
     "x": 1554.0,
-    "y": 1777.0,
+    "y": 1476.0,
     "w": 265.0,
     "h": 285.0
    },
@@ -15723,7 +15723,7 @@
     "parent": "feat:power-tree",
     "board": "main",
     "x": 1837.0,
-    "y": 1777.0,
+    "y": 1476.0,
     "w": 297.0,
     "h": 276.0
    },
@@ -15733,7 +15733,7 @@
     "parent": "feat:power-tree",
     "board": "main",
     "x": 2152.0,
-    "y": 1777.0,
+    "y": 1476.0,
     "w": 192.0,
     "h": 226.0
    },
@@ -15743,7 +15743,7 @@
     "parent": "feat:power-tree",
     "board": null,
     "x": 1554.0,
-    "y": 1703.0,
+    "y": 1402.0,
     "w": 144.0,
     "h": 56.0,
     "of": "periph:ADC1",
@@ -15754,11 +15754,11 @@
     "pts": [
      [
       1626.0,
-      1731.0
+      1430.0
      ],
      [
       1486.0,
-      1195.0
+      1094.0
      ]
     ]
    },
@@ -15768,7 +15768,7 @@
     "parent": "feat:power-tree",
     "board": null,
     "x": 1716.0,
-    "y": 1703.0,
+    "y": 1402.0,
     "w": 144.0,
     "h": 56.0,
     "of": "periph:GPIOA",
@@ -15779,11 +15779,11 @@
     "pts": [
      [
       1788.0,
-      1731.0
+      1430.0
      ],
      [
       1648.0,
-      1195.0
+      1094.0
      ]
     ]
    },
@@ -15793,9 +15793,9 @@
     "parent": null,
     "board": null,
     "x": 188.0,
-    "y": 2233.0,
+    "y": 1932.0,
     "w": 454.0,
-    "h": 378.0,
+    "h": 370.0,
     "name": "Used by no feature"
    },
    {
@@ -15804,7 +15804,7 @@
     "parent": "map:unassigned",
     "board": "main",
     "x": 491.0,
-    "y": 2340.0,
+    "y": 2031.0,
     "w": 133.0,
     "h": 216.0
    },
@@ -15814,7 +15814,7 @@
     "parent": "map:unassigned",
     "board": "main",
     "x": 206.0,
-    "y": 2340.0,
+    "y": 2031.0,
     "w": 267.0,
     "h": 253.0
    },
@@ -15824,7 +15824,7 @@
     "parent": null,
     "board": null,
     "x": 688.0,
-    "y": 2233.0,
+    "y": 1932.0,
     "w": 220.0,
     "h": 60.0,
     "chip": true,
@@ -15836,7 +15836,7 @@
     "parent": null,
     "board": "main",
     "x": 954.0,
-    "y": 2233.0,
+    "y": 1932.0,
     "w": 220,
     "h": 216.0,
     "name": "Not grouped · board main"
@@ -16381,85 +16381,85 @@
      "in": "strip:ble-link",
      "x": 0.0,
      "y": 0.0,
-     "w": 465.0,
-     "h": 44.7
+     "w": 155.0,
+     "h": 41.0
     },
     "act:advertise-handler": {
      "in": "strip:ble-link",
-     "x": 0.0,
-     "y": 44.7,
-     "w": 465.0,
-     "h": 44.7
+     "x": 155.0,
+     "y": 0.0,
+     "w": 155.0,
+     "h": 41.0
     },
     "act:ble-svc-init": {
      "in": "strip:ble-link",
-     "x": 0.0,
-     "y": 89.4,
-     "w": 465.0,
-     "h": 44.7
+     "x": 310.0,
+     "y": 0.0,
+     "w": 155.0,
+     "h": 41.0
     },
     "act:power-mon": {
      "in": "strip:charging",
      "x": 0.0,
      "y": 0.0,
-     "w": 1266.0,
-     "h": 44.7
+     "w": 633.0,
+     "h": 41.0
     },
     "act:shell-charger": {
      "in": "strip:charging",
-     "x": 0.0,
-     "y": 44.7,
-     "w": 1266.0,
-     "h": 44.7
+     "x": 633.0,
+     "y": 0.0,
+     "w": 633.0,
+     "h": 41.0
     },
     "act:logstore-flush": {
      "in": "strip:log-storage",
      "x": 0.0,
      "y": 0.0,
-     "w": 602.0,
-     "h": 44.7
+     "w": 301.0,
+     "h": 41.0
     },
     "act:logstore-init": {
      "in": "strip:log-storage",
-     "x": 0.0,
-     "y": 44.7,
-     "w": 602.0,
-     "h": 44.7
+     "x": 301.0,
+     "y": 0.0,
+     "w": 301.0,
+     "h": 41.0
     },
     "act:pl1-sm-batt-listener": {
      "in": "strip:mcu-core",
      "x": 0.0,
      "y": 0.0,
-     "w": 681.0,
-     "h": 44.7
+     "w": 227.0,
+     "h": 41.0
     },
     "sm:pl1_sm": {
      "in": "strip:mcu-core",
-     "x": 0.0,
-     "y": 44.7,
-     "w": 681.0,
-     "h": 44.7
+     "x": 227.0,
+     "y": 0.0,
+     "w": 227.0,
+     "h": 41.0
     },
     "act:idle-timeout": {
      "in": "strip:mcu-core",
-     "x": 0.0,
-     "y": 89.4,
-     "w": 681.0,
-     "h": 44.7
+     "x": 454.0,
+     "y": 0.0,
+     "w": 227.0,
+     "h": 41.0
     },
     "act:ph-sample": {
      "in": "strip:ph-measurement",
      "x": 0.0,
      "y": 0.0,
-     "w": 802.0,
-     "h": 44.7
+     "w": 401.0,
+     "h": 41.0
     },
     "act:ph-logger-init": {
      "in": "strip:ph-measurement",
-     "x": 0.0,
-     "y": 44.7,
-     "w": 802.0,
-     "h": 44.7
+     "x": 401.0,
+     "y": 0.0,
+     "w": 401.0,
+     "h": 41.0
     },
     "dt:isense": {
      "in": "grp:main:charge-sense",
@@ -17304,15 +17304,15 @@
     "pts": [
      [
       2838.0,
-      600.0
+      499.0
      ],
      [
       2838.0,
-      764.0
+      671.0
      ],
      [
       1795.0,
-      764.0
+      671.0
      ]
     ]
    },
@@ -17330,11 +17330,11 @@
     "pts": [
      [
       1287.0,
-      1462.0
+      1262.0
      ],
      [
       1287.0,
-      1315.0
+      1214.0
      ]
     ]
    },
@@ -17351,11 +17351,11 @@
     "pts": [
      [
       1490.0,
-      1777.0
+      1526.0
      ],
      [
       1536.0,
-      1777.0
+      1526.0
      ]
     ]
    },
@@ -17375,15 +17375,15 @@
     "pts": [
      [
       2605.0,
-      1368.0
+      1268.0
      ],
      [
       2605.0,
-      764.0
+      671.0
      ],
      [
       1795.0,
-      764.0
+      671.0
      ]
     ]
    },
@@ -17402,11 +17402,11 @@
     "pts": [
      [
       1835.0,
-      426.0
+      375.0
      ],
      [
       1789.0,
-      426.0
+      375.0
      ]
     ]
    },
@@ -17423,11 +17423,11 @@
     "pts": [
      [
       1835.0,
-      432.0
+      381.0
      ],
      [
       1789.0,
-      432.0
+      381.0
      ]
     ]
    },
@@ -17445,11 +17445,11 @@
     "pts": [
      [
       1072.0,
-      722.0
+      627.0
      ],
      [
       1026.0,
-      722.0
+      627.0
      ]
     ]
    },
@@ -17466,11 +17466,11 @@
     "pts": [
      [
       1668.0,
-      1315.0
+      1214.0
      ],
      [
       1668.0,
-      1462.0
+      1262.0
      ]
     ]
    }
@@ -17483,9 +17483,9 @@
   },
   "drawer": {
    "x": 188.0,
-   "y": 2233.0,
+   "y": 1932.0,
    "w": 986.0,
-   "h": 378.0
+   "h": 370.0
   },
   "origin": {
    "x": 1072.0,
@@ -17499,7 +17499,7 @@
      "periph": "periph:ADC1",
      "side": "s",
      "x": 1311.0,
-     "y": 1315.0,
+     "y": 1214.0,
      "to": "feat:charging",
      "block": "periph:ADC1",
      "order": 0
@@ -17508,7 +17508,7 @@
      "periph": "periph:GPIOA",
      "side": "s",
      "x": 1550.0,
-     "y": 1315.0,
+     "y": 1214.0,
      "to": "feat:charging",
      "block": "periph:GPIOA",
      "order": 1
@@ -17540,7 +17540,7 @@
     "x": 188.0,
     "y": 116.0,
     "w": 838.0,
-    "h": 1272.0,
+    "h": 1010.0,
     "anchor": "tr",
     "tiles": [
      "feat:ph-measurement"
@@ -17555,7 +17555,7 @@
     "x": 1072.0,
     "y": 116.0,
     "w": 717.0,
-    "h": 1199.0,
+    "h": 1098.0,
     "anchor": "tl",
     "tiles": [
      "feat:mcu-core"
@@ -17570,7 +17570,7 @@
     "x": 1835.0,
     "y": 116.0,
     "w": 700.0,
-    "h": 619.0,
+    "h": 518.0,
     "anchor": "tl",
     "tiles": [
      "feat:log-storage"
@@ -17585,7 +17585,7 @@
     "x": 2581.0,
     "y": 116.0,
     "w": 600.0,
-    "h": 478.0,
+    "h": 377.0,
     "anchor": "tl",
     "tiles": [
      "feat:ble-link"
@@ -17624,7 +17624,7 @@
     "tier": "platform",
     "row": "south",
     "x": 188.0,
-    "y": 1462.0,
+    "y": 1262.0,
     "w": 0.0,
     "h": 0.0,
     "anchor": "tl",
@@ -17637,9 +17637,9 @@
     "tier": "power",
     "row": "south",
     "x": 188.0,
-    "y": 1462.0,
+    "y": 1262.0,
     "w": 2200.0,
-    "h": 725.0,
+    "h": 624.0,
     "anchor": "tl",
     "tiles": [
      "feat:charging",
@@ -17653,9 +17653,9 @@
     "tier": "service",
     "row": "south",
     "x": 2434.0,
-    "y": 1362.0,
+    "y": 1262.0,
     "w": 400.0,
-    "h": 644.0,
+    "h": 483.0,
     "anchor": "tl",
     "tiles": [
      "feat:debug"
@@ -17668,7 +17668,7 @@
     "tier": "dormant",
     "row": "south",
     "x": 2880.0,
-    "y": 1462.0,
+    "y": 1262.0,
     "w": 0.0,
     "h": 0.0,
     "anchor": "tl",
@@ -17681,7 +17681,7 @@
     "tier": null,
     "row": "untiered",
     "x": 188.0,
-    "y": 2308.0,
+    "y": 2008.0,
     "w": 0.0,
     "h": 0.0,
     "anchor": "tl",
@@ -17694,9 +17694,9 @@
     "tier": null,
     "row": "drawer",
     "x": 188.0,
-    "y": 2233.0,
+    "y": 1932.0,
     "w": 986.0,
-    "h": 378.0,
+    "h": 370.0,
     "anchor": "tl",
     "tiles": [
      "map:unassigned",
@@ -17711,13 +17711,13 @@
    "x": 142.0,
    "y": 70.0,
    "w": 2986.0,
-   "h": 2163.0
+   "h": 1862.0
   },
   "core": {
    "x": 188.0,
    "y": 116.0,
    "w": 2894.0,
-   "h": 1272.0
+   "h": 1098.0
   },
   "chains": [
    {
@@ -17997,7 +17997,7 @@
      "chars": {
       "Z0": 0,
       "Z1": 24,
-      "Z2": 126
+      "Z2": 53
      }
     },
     "feat:charging": {
@@ -18013,7 +18013,7 @@
      "chars": {
       "Z0": 0,
       "Z1": 24,
-      "Z2": 184
+      "Z2": 92
      }
     },
     "feat:debug": {
@@ -18026,7 +18026,7 @@
      "chars": {
       "Z0": 0,
       "Z1": 24,
-      "Z2": 61
+      "Z2": 82
      }
     },
     "feat:log-storage": {
@@ -18042,7 +18042,7 @@
      "chars": {
       "Z0": 0,
       "Z1": 24,
-      "Z2": 124
+      "Z2": 74
      }
     },
     "feat:mcu-core": {
@@ -18058,8 +18058,8 @@
      "notice": null,
      "chars": {
       "Z0": 0,
-      "Z1": 24,
-      "Z2": 72
+      "Z1": 13,
+      "Z2": 26
      },
      "folded": {
       "sm:pl1_sm": [
@@ -18084,7 +18084,7 @@
      "chars": {
       "Z0": 0,
       "Z1": 24,
-      "Z2": 79
+      "Z2": 50
      }
     },
     "feat:ph-temp-comp": {
@@ -18097,7 +18097,7 @@
      "chars": {
       "Z0": 0,
       "Z1": 24,
-      "Z2": 76
+      "Z2": 97
      }
     },
     "feat:power-tree": {
@@ -18110,7 +18110,7 @@
      "chars": {
       "Z0": 0,
       "Z1": 24,
-      "Z2": 161
+      "Z2": 184
      }
     }
    }
@@ -18285,16 +18285,16 @@
      ],
      "pts": [
       [
-       607.0,
-       245.3
+       406.5,
+       235.5
       ],
       [
        695.0,
-       450.0
+       349.0
       ],
       [
        1486.0,
-       1186.0
+       1085.0
       ]
      ]
     },
@@ -18314,16 +18314,16 @@
      ],
      "pts": [
       [
-       839.0,
-       1591.3
+       522.5,
+       1381.5
       ],
       [
        829.0,
-       1796.0
+       1495.0
       ],
       [
        1486.0,
-       1186.0
+       1085.0
       ]
      ]
     },
@@ -18338,12 +18338,12 @@
      ],
      "pts": [
       [
-       839.0,
-       1636.0
+       1155.5,
+       1381.5
       ],
       [
        294.0,
-       1796.0
+       1495.0
       ]
      ]
     }
@@ -18362,11 +18362,11 @@
      "pts": [
       [
        839.0,
-       1824.5
+       1574.0
       ],
       [
        1430.5,
-       715.5
+       665.0
       ]
      ],
      "through_origin": true
@@ -18382,11 +18382,11 @@
      "pts": [
       [
        2154.0,
-       425.5
+       375.0
       ],
       [
        607.0,
-       752.0
+       621.0
       ]
      ],
      "through_origin": true

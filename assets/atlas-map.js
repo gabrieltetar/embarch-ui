@@ -577,7 +577,7 @@
       var g = tokEl(el("g", { "class": "mp-p" + (ref ? " ref" : "") + (warn ? " warn" : "") + (change ? " change" : "") + olClass(prov), "data-id": ref ? f.id : f.of }, gGroups), tierOf[f.id]);
       if (ref && (f.pts || []).length > 1) el("path", { "class": "mp-p-line", d: pathD(f.pts) }, g);
       el("rect", { "class": "mp-p-rect", x: fx(f.x), y: fx(f.y), width: fx(f.w), height: fx(f.h), rx: warn ? fx(f.h / 2) : 3 }, g);
-      el("title", {}, g).textContent = name + (change ? " · decided: " + change.status + " in the devicetree" : (warn ? " · enabled in the devicetree, serves no feature: is it needed?" : (scope ? " · " + scope : ""))) +
+      el("title", {}, g).textContent = (f.full || name) + (change ? " · decided: " + change.status + " in the devicetree" : (warn ? " · enabled in the devicetree, serves no feature: is it needed?" : (scope ? " · " + scope : ""))) +
         (ent && ent.via ? " · " + ent.via : "") + (ref ? " · stands in for the block on the origin tile" : "");
       if (!ref) elOf[f.of] = g;
       var l = tokEl(document.createElement("div"), tierOf[f.id]);
@@ -2014,6 +2014,7 @@
 
     function nodePanel(r, focus) {
       var n = r.o, h = H.nodeHead(n), warnFp = fp[n.id] && fp[n.id].warn, changeFp = fp[n.id] && fp[n.id].change;
+      if (fp[n.id] && (fp[n.id].full || fp[n.id].name)) h += '<div class="at-sec mp-pfull">' + esc(fp[n.id].full || fp[n.id].name) + (fp[n.id].vendor ? ' <span class="muted">· ' + esc(fp[n.id].vendor) + "</span>" : "") + "</div>";
       if (changeFp) h += '<div class="mp-warn mp-p-change"><b>Decided change</b> · the engineer decided status ' + esc(changeFp.status) + ' for this peripheral; this build still enables it. The change to make in the firmware\'s devicetree:<div class="mp-cmd"><span class="mono">' + esc(changeFp.overlay || "") + '</span><button type="button" class="btn" data-copy="' + esc(changeFp.overlay || "") + '">Copy</button></div></div>' + probsOf([n.id]);
       if (warnFp) h += '<div class="mp-warn mp-p-warn"><b>Warning</b> · enabled in the devicetree and serves no feature the atlas can trace (devicetree references, drivers, pins, register access, interrupts, activities). Is it needed? The question round asks: <span class="mono">embarch-atlas story ask</span></div>' + probsOf([n.id]);
       if (periphUse[n.id]) {
