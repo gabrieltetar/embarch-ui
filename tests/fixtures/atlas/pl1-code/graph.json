@@ -13906,7 +13906,7 @@
    ],
    "unused": false,
    "flow_cover": {
-    "entries": 6,
+    "entries": 10,
     "unresolved_indirect": 3,
     "bounded": 0
    }
@@ -16440,7 +16440,7 @@
      "w": 227.0,
      "h": 39.0
     },
-    "act:idle-timeout": {
+    "act:button-isr": {
      "in": "strip:mcu-core",
      "x": 454.0,
      "y": 0.0,
@@ -17260,11 +17260,14 @@
     "name": "Bench only",
     "on": false,
     "marks": [
+     "act:drift-check",
      "act:shell-charger",
+     "act:shell-factory",
+     "act:soak",
      "dt:charger",
      "grp:main:charger"
     ],
-    "count": 2,
+    "count": 5,
     "note": "reached from shell commands only"
    },
    {
@@ -17981,10 +17984,11 @@
      "ids": [
       "act:log-fetch",
       "act:advertise-handler",
-      "act:ble-svc-init"
+      "act:ble-svc-init",
+      "sm:conn"
      ],
      "shown": 3,
-     "more": 0,
+     "more": 1,
      "count": "3 · 1 !",
      "notice": "≈ 3 calls not followed",
      "chars": {
@@ -18043,11 +18047,13 @@
      "ids": [
       "act:pl1-sm-batt-listener",
       "sm:pl1_sm",
-      "act:idle-timeout"
+      "act:button-isr",
+      "act:idle-timeout",
+      "act:drift-check"
      ],
      "shown": 3,
-     "more": 0,
-     "count": "7 · 1 !",
+     "more": 2,
+     "count": "11 · 4 !",
      "notice": null,
      "chars": {
       "Z0": 0,
@@ -18061,6 +18067,10 @@
        "act:pl1-sm-logging",
        "act:pl1-sm-low-batt",
        "act:pl1-sm-sync"
+      ],
+      "act:drift-check": [
+       "act:shell-factory",
+       "act:soak"
       ]
      }
     },
@@ -18409,6 +18419,11 @@
      "basis": "the static thread table"
     },
     {
+     "id": "thr:drift_check",
+     "prio": 9,
+     "basis": "the static thread table"
+    },
+    {
      "id": "thr:shell",
      "prio": 14,
      "basis": "CONFIG_SHELL_THREAD_PRIORITY, matched by name"
@@ -18416,11 +18431,13 @@
    ],
    "not_read": [
     "thr:idle",
-    "thr:rx"
+    "thr:rx",
+    "thr:soak"
    ],
    "objects": [
     "obj:chan:batt_chan",
     "obj:msgq:ph_readings",
+    "obj:sem:drift_go",
     "obj:sem:ph_run",
     "obj:timer:idle_timer",
     "obj:work:advertise_work"
@@ -18431,7 +18448,7 @@
     "act:ble-svc-init",
     "act:ph-logger-init"
    ],
-   "coverage": "11 of 16 rows have a thread"
+   "coverage": "14 of 20 rows have a thread"
   }
  },
  "why": {
@@ -31941,6 +31958,104 @@
    "n": null,
    "s": null
   },
+  "act:button-isr": {
+   "label": "irq 4, 5",
+   "mark": "?",
+   "kind": "activity",
+   "at": {
+    "tier": null,
+    "feature": null,
+    "group": null,
+    "plane": "code",
+    "stage": null,
+    "grid": null
+   },
+   "up": [
+    [
+     "feat:mcu-core",
+     "MCU core",
+     "?"
+    ]
+   ],
+   "down": [],
+   "above": [
+    [
+     null,
+     "no-requirement: no requirement is linked",
+     "⌿"
+    ]
+   ],
+   "below": [
+    [
+     null,
+     "no-device: reaches no device the image names",
+     "⌿"
+    ]
+   ],
+   "next": [],
+   "prev": [],
+   "beside": [],
+   "across": [],
+   "flags": [],
+   "w": null,
+   "e": null,
+   "n": null,
+   "s": null
+  },
+  "act:drift-check": {
+   "label": "drift_check thread",
+   "mark": "?",
+   "kind": "activity",
+   "at": {
+    "tier": null,
+    "feature": null,
+    "group": null,
+    "plane": "code",
+    "stage": null,
+    "grid": null
+   },
+   "up": [
+    [
+     "feat:mcu-core",
+     "MCU core",
+     "?"
+    ],
+    [
+     "thr:drift_check",
+     "drift_check",
+     "?"
+    ]
+   ],
+   "down": [],
+   "above": [
+    [
+     null,
+     "no-requirement: no requirement is linked",
+     "⌿"
+    ]
+   ],
+   "below": [
+    [
+     "dt:adc1",
+     "adc1",
+     "?"
+    ],
+    [
+     "dt:ph_afe",
+     "ph_afe",
+     "?"
+    ]
+   ],
+   "next": [],
+   "prev": [],
+   "beside": [],
+   "across": [],
+   "flags": [],
+   "w": null,
+   "e": null,
+   "n": null,
+   "s": null
+  },
   "act:idle-timeout": {
    "label": "timer idle_timer",
    "mark": "?",
@@ -32667,6 +32782,109 @@
     [
      "dt:charger",
      "charger",
+     "?"
+    ]
+   ],
+   "next": [],
+   "prev": [],
+   "beside": [],
+   "across": [],
+   "flags": [],
+   "w": null,
+   "e": null,
+   "n": null,
+   "s": null
+  },
+  "act:shell-factory": {
+   "label": "bench: factory",
+   "mark": "?",
+   "kind": "activity",
+   "at": {
+    "tier": null,
+    "feature": null,
+    "group": null,
+    "plane": "code",
+    "stage": null,
+    "grid": null
+   },
+   "up": [
+    [
+     "feat:mcu-core",
+     "MCU core",
+     "?"
+    ],
+    [
+     "thr:shell",
+     "shell",
+     "?"
+    ]
+   ],
+   "down": [],
+   "above": [
+    [
+     null,
+     "no-requirement: no requirement is linked",
+     "⌿"
+    ]
+   ],
+   "below": [
+    [
+     null,
+     "no-device: reaches no device the image names",
+     "⌿"
+    ]
+   ],
+   "next": [],
+   "prev": [],
+   "beside": [],
+   "across": [],
+   "flags": [],
+   "w": null,
+   "e": null,
+   "n": null,
+   "s": null
+  },
+  "act:soak": {
+   "label": "soak thread",
+   "mark": "?",
+   "kind": "activity",
+   "at": {
+    "tier": null,
+    "feature": null,
+    "group": null,
+    "plane": "code",
+    "stage": null,
+    "grid": null
+   },
+   "up": [
+    [
+     "feat:mcu-core",
+     "MCU core",
+     "?"
+    ],
+    [
+     "thr:soak",
+     "soak",
+     "?"
+    ]
+   ],
+   "down": [],
+   "above": [
+    [
+     null,
+     "no-requirement: no requirement is linked",
+     "⌿"
+    ]
+   ],
+   "below": [
+    [
+     "dt:adc1",
+     "adc1",
+     "?"
+    ],
+    [
+     "dt:ph_afe",
+     "ph_afe",
      "?"
     ]
    ],
@@ -33876,6 +34094,11 @@
      "?"
     ],
     [
+     "act:drift-check",
+     "drift_check thread",
+     "?"
+    ],
+    [
      "act:ph-sample",
      "ph_sample thread",
      "?"
@@ -33883,6 +34106,11 @@
     [
      "act:power-mon",
      "power_mon thread",
+     "?"
+    ],
+    [
+     "act:soak",
+     "soak thread",
      "?"
     ]
    ],
@@ -34234,8 +34462,18 @@
      "?"
     ],
     [
+     "act:drift-check",
+     "drift_check thread",
+     "?"
+    ],
+    [
      "act:ph-sample",
      "ph_sample thread",
+     "?"
+    ],
+    [
+     "act:soak",
+     "soak thread",
      "?"
     ]
    ],
@@ -34525,6 +34763,11 @@
      "?"
     ],
     [
+     "sm:conn",
+     "conn",
+     "?"
+    ],
+    [
      "code:fw:apps/pl1/src/ble_svc.c",
      "apps/pl1/src/ble_svc.c",
      "?"
@@ -34688,11 +34931,6 @@
     [
      "act:shell-charger",
      "bench: charger",
-     "?"
-    ],
-    [
-     "thr:shell",
-     "shell",
      "?"
     ],
     [
@@ -35145,6 +35383,16 @@
      "?"
     ],
     [
+     "act:button-isr",
+     "irq 4, 5",
+     "?"
+    ],
+    [
+     "act:drift-check",
+     "drift_check thread",
+     "?"
+    ],
+    [
      "act:idle-timeout",
      "timer idle_timer",
      "?"
@@ -35180,6 +35428,16 @@
      "?"
     ],
     [
+     "act:shell-factory",
+     "bench: factory",
+     "?"
+    ],
+    [
+     "act:soak",
+     "soak thread",
+     "?"
+    ],
+    [
      "obj:chan:batt_chan",
      "batt_chan",
      "?"
@@ -35187,6 +35445,11 @@
     [
      "obj:msgq:ph_readings",
      "ph_readings",
+     "?"
+    ],
+    [
+     "obj:sem:drift_go",
+     "drift_go",
      "?"
     ],
     [
@@ -35210,6 +35473,11 @@
      "?"
     ],
     [
+     "thr:drift_check",
+     "drift_check",
+     "?"
+    ],
+    [
      "thr:idle",
      "idle",
      "?"
@@ -35227,6 +35495,16 @@
     [
      "thr:rx",
      "rx",
+     "?"
+    ],
+    [
+     "thr:shell",
+     "shell",
+     "?"
+    ],
+    [
+     "thr:soak",
+     "soak",
      "?"
     ],
     [
@@ -44247,6 +44525,38 @@
    "n": null,
    "s": null
   },
+  "obj:sem:drift_go": {
+   "label": "drift_go",
+   "mark": "",
+   "kind": "object",
+   "at": {
+    "tier": null,
+    "feature": null,
+    "group": null,
+    "plane": "code",
+    "stage": null,
+    "grid": null
+   },
+   "up": [
+    [
+     "feat:mcu-core",
+     "MCU core",
+     "?"
+    ]
+   ],
+   "down": [],
+   "above": [],
+   "below": [],
+   "next": [],
+   "prev": [],
+   "beside": [],
+   "across": [],
+   "flags": [],
+   "w": null,
+   "e": null,
+   "n": null,
+   "s": null
+  },
   "obj:sem:ph_run": {
    "label": "ph_run",
    "mark": "",
@@ -46485,6 +46795,54 @@
    "n": null,
    "s": null
   },
+  "sm:conn": {
+   "label": "conn",
+   "mark": "",
+   "kind": "machine",
+   "at": {
+    "tier": null,
+    "feature": null,
+    "group": null,
+    "plane": "code",
+    "stage": null,
+    "grid": null
+   },
+   "up": [
+    [
+     "feat:ble-link",
+     "BLE link",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "st:conn:conn_connected",
+     "conn conn_connected",
+     "?"
+    ],
+    [
+     "st:conn:conn_connecting",
+     "conn conn_connecting",
+     "?"
+    ],
+    [
+     "st:conn:conn_disconnected",
+     "conn conn_disconnected",
+     "?"
+    ]
+   ],
+   "above": [],
+   "below": [],
+   "next": [],
+   "prev": [],
+   "beside": [],
+   "across": [],
+   "flags": [],
+   "w": null,
+   "e": null,
+   "n": null,
+   "s": null
+  },
   "sm:pl1_sm": {
    "label": "pl1_sm",
    "mark": "",
@@ -46531,6 +46889,102 @@
      "?"
     ]
    ],
+   "above": [],
+   "below": [],
+   "next": [],
+   "prev": [],
+   "beside": [],
+   "across": [],
+   "flags": [],
+   "w": null,
+   "e": null,
+   "n": null,
+   "s": null
+  },
+  "st:conn:conn_connected": {
+   "label": "conn conn_connected",
+   "mark": "",
+   "kind": "state",
+   "at": {
+    "tier": null,
+    "feature": null,
+    "group": null,
+    "plane": "code",
+    "stage": null,
+    "grid": null
+   },
+   "up": [
+    [
+     "sm:conn",
+     "conn",
+     "?"
+    ]
+   ],
+   "down": [],
+   "above": [],
+   "below": [],
+   "next": [],
+   "prev": [],
+   "beside": [],
+   "across": [],
+   "flags": [],
+   "w": null,
+   "e": null,
+   "n": null,
+   "s": null
+  },
+  "st:conn:conn_connecting": {
+   "label": "conn conn_connecting",
+   "mark": "",
+   "kind": "state",
+   "at": {
+    "tier": null,
+    "feature": null,
+    "group": null,
+    "plane": "code",
+    "stage": null,
+    "grid": null
+   },
+   "up": [
+    [
+     "sm:conn",
+     "conn",
+     "?"
+    ]
+   ],
+   "down": [],
+   "above": [],
+   "below": [],
+   "next": [],
+   "prev": [],
+   "beside": [],
+   "across": [],
+   "flags": [],
+   "w": null,
+   "e": null,
+   "n": null,
+   "s": null
+  },
+  "st:conn:conn_disconnected": {
+   "label": "conn conn_disconnected",
+   "mark": "",
+   "kind": "state",
+   "at": {
+    "tier": null,
+    "feature": null,
+    "group": null,
+    "plane": "code",
+    "stage": null,
+    "grid": null
+   },
+   "up": [
+    [
+     "sm:conn",
+     "conn",
+     "?"
+    ]
+   ],
+   "down": [],
    "above": [],
    "below": [],
    "next": [],
@@ -46715,6 +47169,44 @@
     ]
    ],
    "down": [],
+   "above": [],
+   "below": [],
+   "next": [],
+   "prev": [],
+   "beside": [],
+   "across": [],
+   "flags": [],
+   "w": null,
+   "e": null,
+   "n": null,
+   "s": null
+  },
+  "thr:drift_check": {
+   "label": "drift_check",
+   "mark": "",
+   "kind": "thread",
+   "at": {
+    "tier": null,
+    "feature": null,
+    "group": null,
+    "plane": "code",
+    "stage": null,
+    "grid": null
+   },
+   "up": [
+    [
+     "feat:mcu-core",
+     "MCU core",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "act:drift-check",
+     "drift_check thread",
+     "?"
+    ]
+   ],
    "above": [],
    "below": [],
    "next": [],
@@ -46944,8 +47436,8 @@
    },
    "up": [
     [
-     "feat:charging",
-     "Charging",
+     "feat:mcu-core",
+     "MCU core",
      "?"
     ]
    ],
@@ -46953,6 +47445,49 @@
     [
      "act:shell-charger",
      "bench: charger",
+     "?"
+    ],
+    [
+     "act:shell-factory",
+     "bench: factory",
+     "?"
+    ]
+   ],
+   "above": [],
+   "below": [],
+   "next": [],
+   "prev": [],
+   "beside": [],
+   "across": [],
+   "flags": [],
+   "w": null,
+   "e": null,
+   "n": null,
+   "s": null
+  },
+  "thr:soak": {
+   "label": "soak",
+   "mark": "",
+   "kind": "thread",
+   "at": {
+    "tier": null,
+    "feature": null,
+    "group": null,
+    "plane": "code",
+    "stage": null,
+    "grid": null
+   },
+   "up": [
+    [
+     "feat:mcu-core",
+     "MCU core",
+     "?"
+    ]
+   ],
+   "down": [
+    [
+     "act:soak",
+     "soak thread",
      "?"
     ]
    ],
@@ -47072,6 +47607,16 @@
      "?"
     ],
     [
+     "act:button-isr",
+     "irq 4, 5",
+     "?"
+    ],
+    [
+     "act:drift-check",
+     "drift_check thread",
+     "?"
+    ],
+    [
      "act:idle-timeout",
      "timer idle_timer",
      "?"
@@ -47107,6 +47652,16 @@
      "?"
     ],
     [
+     "act:shell-factory",
+     "bench: factory",
+     "?"
+    ],
+    [
+     "act:soak",
+     "soak thread",
+     "?"
+    ],
+    [
      "obj:chan:batt_chan",
      "batt_chan",
      "?"
@@ -47114,6 +47669,11 @@
     [
      "obj:msgq:ph_readings",
      "ph_readings",
+     "?"
+    ],
+    [
+     "obj:sem:drift_go",
+     "drift_go",
      "?"
     ],
     [
@@ -47137,6 +47697,11 @@
      "?"
     ],
     [
+     "thr:drift_check",
+     "drift_check",
+     "?"
+    ],
+    [
      "thr:idle",
      "idle",
      "?"
@@ -47154,6 +47719,16 @@
     [
      "thr:rx",
      "rx",
+     "?"
+    ],
+    [
+     "thr:shell",
+     "shell",
+     "?"
+    ],
+    [
+     "thr:soak",
+     "soak",
      "?"
     ],
     [
@@ -47256,7 +47831,7 @@
    "kind": "thread",
    "mark": "⟳",
    "trigger": "thread ph_sample (prio 5)",
-   "sentence": "thread ph_sample (prio 5): ph_sample_thread ▸ api adc_afe.read on ph_afe ▸ api adc.read on adc1 ▸ ph_cal.ph_cal_apply ▸ put ph_alarms ▸ put ph_readings; declares 10000 ms",
+   "sentence": "thread ph_sample (prio 5): ph_sample_thread ▸ ph_cal.ph_cal_apply ▸ api adc_afe.read on ph_afe ▸ api adc.read on adc1 ▸ put ph_alarms ▸ put ph_readings; declares 10000 ms",
    "module": "code:fw:apps/pl1/src/ph_logger.c",
    "thread": "thr:ph_sample",
    "reach": "product",
@@ -47318,6 +47893,70 @@
    "bounded": [],
    "calls_out": true,
    "bench": false
+  },
+  {
+   "id": "act:drift-check",
+   "name": "drift_check thread",
+   "feature": null,
+   "prov": "deterministic",
+   "status": "proposed",
+   "kind": "thread",
+   "mark": "⟳",
+   "trigger": "thread drift_check (prio 9)",
+   "sentence": "thread drift_check (prio 9): drift_check_thread ▸ api adc_afe.read on ph_afe ▸ api adc.read on adc1; declares 10000 ms",
+   "module": "code:fw:apps/pl1/src/factory.c",
+   "thread": "thr:drift_check",
+   "reach": "bench-only",
+   "gated": "bench-only",
+   "rate": {
+    "value": 10000,
+    "unit": "ms",
+    "on": "dt:ph_afe"
+   },
+   "reaches": [
+    "code:fw:drivers/adc_afe",
+    "code:zephyr:drivers/adc/adc_stm32"
+   ],
+   "sinks": [
+    "dt:ph_afe",
+    "dt:adc1"
+   ],
+   "states": [],
+   "bounded": [],
+   "calls_out": true,
+   "bench": true
+  },
+  {
+   "id": "act:soak",
+   "name": "soak thread",
+   "feature": null,
+   "prov": "deterministic",
+   "status": "proposed",
+   "kind": "thread",
+   "mark": "⟳",
+   "trigger": "thread soak",
+   "sentence": "thread soak: soak_thread ▸ api adc_afe.read on ph_afe ▸ api adc.read on adc1; declares 10000 ms",
+   "module": "code:fw:apps/pl1/src/factory.c",
+   "thread": "thr:soak",
+   "reach": "bench-only",
+   "gated": null,
+   "rate": {
+    "value": 10000,
+    "unit": "ms",
+    "on": "dt:ph_afe"
+   },
+   "reaches": [
+    "code:fw:drivers/adc_afe",
+    "code:zephyr:drivers/adc/adc_stm32"
+   ],
+   "sinks": [
+    "dt:ph_afe",
+    "dt:adc1"
+   ],
+   "states": [],
+   "bounded": [],
+   "calls_out": true,
+   "bench": true
   },
   {
    "id": "act:logstore-init",
@@ -47396,7 +48035,7 @@
    "kind": "state",
    "mark": "⚑",
    "trigger": "state BOOT of pl1_sm",
-   "sentence": "state BOOT of pl1_sm: boot_entry ▸ ble_svc.ble_svc_start ▸ bluetooth.bt_enable ▸ submit advertise_work ▸ boot_run",
+   "sentence": "state BOOT of pl1_sm: boot_entry ▸ boot_run ▸ ble_svc.ble_svc_start ▸ bluetooth.bt_enable ▸ submit advertise_work",
    "module": "code:fw:apps/pl1/src/pl1_sm.c",
    "thread": "thr:main",
    "reach": "product",
@@ -47423,7 +48062,7 @@
    "kind": "state",
    "mark": "⚑",
    "trigger": "state IDLE of pl1_sm",
-   "sentence": "state IDLE of pl1_sm: idle_entry ▸ ph_logger.ph_logger_stop ▸ idle_run ▸ start idle_timer",
+   "sentence": "state IDLE of pl1_sm: idle_entry ▸ idle_run ▸ ph_logger.ph_logger_stop ▸ start idle_timer",
    "module": "code:fw:apps/pl1/src/pl1_sm.c",
    "thread": "thr:main",
    "reach": "product",
@@ -47449,7 +48088,7 @@
    "kind": "state",
    "mark": "⚑",
    "trigger": "state LOGGING of pl1_sm",
-   "sentence": "state LOGGING of pl1_sm: logging_entry ▸ ph_logger.ph_logger_start ▸ logging_run ▸ logging_exit",
+   "sentence": "state LOGGING of pl1_sm: logging_entry ▸ logging_run ▸ logging_exit ▸ ph_logger.ph_logger_start",
    "module": "code:fw:apps/pl1/src/pl1_sm.c",
    "thread": "thr:main",
    "reach": "product",
@@ -47519,7 +48158,7 @@
    "kind": "shell",
    "mark": "⌨",
    "trigger": "shell `charger`",
-   "sentence": "shell `charger`: cmd_charger_status ▸ api charger.get_status on charger ▸ cmd_charger_current ▸ api charger.set_current on charger",
+   "sentence": "shell `charger`: cmd_charger_status ▸ cmd_charger_current ▸ api charger.get_status on charger ▸ api charger.set_current on charger",
    "module": "code:fw:drivers/charger",
    "thread": "thr:shell",
    "reach": "bench-only",
@@ -47535,6 +48174,52 @@
    "bench": true
   },
   {
+   "id": "act:shell-factory",
+   "name": "bench: factory",
+   "feature": null,
+   "prov": "deterministic",
+   "status": "proposed",
+   "kind": "shell",
+   "mark": "⌨",
+   "trigger": "shell `factory`",
+   "sentence": "shell `factory`: cmd_factory_soak ▸ cmd_factory_drift",
+   "module": "code:fw:apps/pl1/src/factory.c",
+   "thread": "thr:shell",
+   "reach": "bench-only",
+   "gated": null,
+   "rate": null,
+   "reaches": [],
+   "sinks": [],
+   "states": [],
+   "bounded": [],
+   "calls_out": false,
+   "bench": true
+  },
+  {
+   "id": "act:button-isr",
+   "name": "irq 4, 5",
+   "feature": null,
+   "prov": "deterministic",
+   "status": "proposed",
+   "kind": "isr",
+   "mark": "⚡",
+   "trigger": "interrupts 4, 5",
+   "sentence": "interrupts 4, 5: button_isr ▸ input.input_report",
+   "module": "code:fw:drivers/button",
+   "thread": null,
+   "reach": "self-driven",
+   "gated": null,
+   "rate": null,
+   "reaches": [
+    "code:zephyr:subsys/input"
+   ],
+   "sinks": [],
+   "states": [],
+   "bounded": [],
+   "calls_out": true,
+   "bench": false
+  },
+  {
    "id": "act:pl1-sm-batt-listener",
    "name": "pl1 sm batt listener",
    "feature": null,
@@ -47543,7 +48228,7 @@
    "kind": "callback",
    "mark": "☎",
    "trigger": "bus listener on batt_chan",
-   "sentence": "bus listener on batt_chan: pl1_sm_batt_listener ▸ read batt_chan ▸ ph_logger.ph_logger_stop",
+   "sentence": "bus listener on batt_chan: pl1_sm_batt_listener ▸ ph_logger.ph_logger_stop ▸ read batt_chan",
    "module": "code:fw:apps/pl1/src/pl1_sm.c",
    "thread": "thr:power_mon",
    "reach": "product",
@@ -47615,7 +48300,7 @@
    "kind": "work",
    "mark": "✉",
    "trigger": "work flush_work",
-   "sentence": "work flush_work: logstore_flush ▸ get ph_readings ▸ api flash.write on one of 2 devices",
+   "sentence": "work flush_work: logstore_flush ▸ api flash.write on one of 2 devices ▸ get ph_readings",
    "module": "code:fw:lib/logstore",
    "thread": "thr:sysworkq",
    "reach": "product",
@@ -47733,9 +48418,24 @@
    ]
   },
   {
+   "id": "thr:drift_check",
+   "name": "drift_check",
+   "feature": null,
+   "prov": "deterministic",
+   "entry": "drift_check_thread",
+   "prio": 9,
+   "prio_basis": "the static thread table",
+   "static": true,
+   "created_in": null,
+   "reach": null,
+   "activities": [
+    "act:drift-check"
+   ]
+  },
+  {
    "id": "thr:shell",
    "name": "shell",
-   "feature": "feat:charging",
+   "feature": null,
    "prov": "deterministic",
    "entry": "shell_thread",
    "prio": 14,
@@ -47744,7 +48444,8 @@
    "created_in": "shell_uart_init",
    "reach": null,
    "activities": [
-    "act:shell-charger"
+    "act:shell-charger",
+    "act:shell-factory"
    ]
   },
   {
@@ -47772,9 +48473,54 @@
    "created_in": "bt_enable",
    "reach": null,
    "activities": []
+  },
+  {
+   "id": "thr:soak",
+   "name": "soak",
+   "feature": null,
+   "prov": "deterministic",
+   "entry": "soak_thread",
+   "prio": null,
+   "prio_basis": null,
+   "static": false,
+   "created_in": "cmd_factory_soak",
+   "reach": null,
+   "activities": [
+    "act:soak"
+   ]
   }
  ],
  "machines": [
+  {
+   "id": "sm:conn",
+   "name": "conn",
+   "feature": "feat:ble-link",
+   "prov": "deterministic",
+   "module": "code:zephyr:subsys/bluetooth",
+   "own": false,
+   "transitions_read": true,
+   "count": 3,
+   "states": [
+    {
+     "id": "st:conn:conn_disconnected",
+     "name": "conn_disconnected",
+     "starts": [],
+     "starts_nothing": false
+    },
+    {
+     "id": "st:conn:conn_connecting",
+     "name": "conn_connecting",
+     "starts": [],
+     "starts_nothing": false
+    },
+    {
+     "id": "st:conn:conn_connected",
+     "name": "conn_connected",
+     "starts": [],
+     "starts_nothing": false
+    }
+   ]
+  },
   {
    "id": "sm:pl1_sm",
    "name": "pl1_sm",
@@ -47890,6 +48636,16 @@
    "readers": [
     "act:logstore-flush"
    ]
+  },
+  {
+   "id": "obj:sem:drift_go",
+   "name": "drift_go",
+   "feature": null,
+   "prov": "deterministic",
+   "kind": "sem",
+   "module": "code:fw:apps/pl1/src/factory.c",
+   "writers": [],
+   "readers": []
   },
   {
    "id": "obj:sem:ph_run",
