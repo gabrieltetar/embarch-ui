@@ -1532,6 +1532,8 @@
         return;
       }
       if (row && follow(row, m)) { if (m === "down" && plane !== was) planeStack.push(was); return; }
+      var brk = pointers(row, m).filter(function (p) { return p && p[0] == null && p[1]; })[0];
+      if (brk) { hint((brk[2] ? brk[2] + " " : "") + brk[1]); return; }
       if ((m === "below" || m === "above") && !pointers(row, m).length) { planeStep(m === "below" ? -1 : 1); return; }
       if (m === "down" && !row && contain(m)) { if (plane !== was) planeStack.push(was); return; }
       hint(NEAR ? "no " + MOVE_WORD[m] + (key ? " from " + nameOf(key) : "") + " in the neighbour table"

@@ -177,6 +177,17 @@ def main(fixture: Path, phase: str) -> int:
             fpx = {f["id"]: f for f in g["map"]["footprints"]}
             low = [c for c, y in cards_ok if c in pos and fpx[pos[c]["in"]]["kind"] == "group" and y < fpx[pos[c]["in"]]["y"] + 24]
             check("a driver card starts under its group's name row", not low, low)
+            brk_at = sorted(i for i, r in g["near"].items() if i.startswith("act:") and r.get("below") and all(p[0] is None for p in r["below"]))[0]
+            words = g["near"][brk_at]["below"][0]
+            js(f"window.__atlas.go('{brk_at}')")
+            time.sleep(0.6)
+            before = state()
+            js("window.__atlas.key('[')")
+            time.sleep(0.3)
+            said = js("var h = document.querySelector('.atlas-hint'); return h && !h.hidden ? h.textContent : ''")
+            after = state()
+            check("a [ that meets a break says the break's own words and moves nothing",
+                  said == words[2] + " " + words[1] and (after["sel"], after["plane"]) == (before["sel"], before["plane"]), (brk_at, said, words))
             lens_probe = ("var id = arguments[0], out = {}; out.wrap = document.querySelector('.atlas-map-wrap').classList.contains('lens-' + id);"
                           "out.marked = [...document.querySelectorAll('#atlas-map [data-id].lm-' + id + ', #atlas-map .mp-cmark.lm-' + id)].map(e => e.getAttribute('data-id'));"
                           "out.strokes = [...document.querySelectorAll('#atlas-map .mp-ccard.lm-' + id + ' > rect, #atlas-map .mp-g.lm-' + id + ' > rect')].map(e => getComputedStyle(e).strokeWidth);"
