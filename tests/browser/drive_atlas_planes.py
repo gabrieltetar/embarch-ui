@@ -1,0 +1,181 @@
+"""The Atlas tab's code plane on the invented PL-1: strip marks at the whole-floor zoom, short names from the feature
+zoom, driver cards, the API chip that lands on a card, a state that highlights the rows it starts, and the notice on a
+tile whose calls the image does not follow. Read-only: the tab writes nothing."""
+import json, os, shutil, subprocess, sys, tempfile, time, urllib.request
+import addr
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import drive_atlas
+
+REPO = Path(__file__).resolve().parents[2]
+BIN = os.environ.get("EMBARCH_UI_BIN", str(REPO / "target" / "release" / "embarch-ui"))
+PORT = addr.ui_port(4899)
+UI = "http://127.0.0.1:" + PORT
+BASE = addr.gecko_url()
+FIXTURE = REPO / "tests" / "fixtures" / "atlas" / "pl1-code"
+
+rq = drive_atlas.rq
+fails = []
+
+TEXT_SCAN = """
+var bad = [], n = 0;
+document.querySelectorAll('#atlas-labels *').forEach(function (e) {
+  var own = Array.prototype.some.call(e.childNodes, function (c) { return c.nodeType === 3 && c.textContent.trim(); });
+  if (!own) return;
+  var cs = getComputedStyle(e), r = e.getBoundingClientRect();
+  if (cs.display === 'none' || cs.visibility === 'hidden' || r.width === 0 || r.height === 0) return;
+  for (var p = e; p && p.id !== 'atlas-labels'; p = p.parentElement) { var s = getComputedStyle(p); if (s.display === 'none' || s.visibility === 'hidden') return; }
+  n++;
+  var size = parseFloat(cs.fontSize), text = e.textContent.trim();
+  var ell = cs.textOverflow === 'ellipsis' || (cs.webkitLineClamp && cs.webkitLineClamp !== 'none');
+  var clipped = e.scrollWidth > e.clientWidth + 1 && !/…$/.test(text) && !ell;
+  if (size < 10 || clipped) bad.push([text.slice(0, 40), size, e.className, e.scrollWidth, e.clientWidth]);
+});
+return {n: n, bad: bad.slice(0, 8), nbad: bad.length};
+"""
+
+
+def check(name, cond, extra=""):
+    print(("PASS  " if cond else "FAIL  ") + name + (("  — " + str(extra)) if extra else ""))
+    if not cond:
+        fails.append(name)
+
+
+def project(tmp: Path) -> tuple[Path, str, dict]:
+    fw = tmp / "pl1-fw"
+    fw.mkdir(parents=True)
+    (fw / "README").write_text("pl1\n")
+    git = lambda *a: subprocess.run(["git", "-C", str(fw), *a], check=True, capture_output=True, text=True).stdout.strip()
+    git("init", "-q")
+    git("add", "-A")
+    git("-c", "user.name=t", "-c", "user.email=tetar.gabriel@gmail.com", "commit", "-q", "-m", "pl1")
+    head = git("rev-parse", "HEAD")
+    aid = "pl1@" + head[:12]
+    atl = fw / "embarch" / "atlas" / "atlases" / aid
+    shutil.copytree(FIXTURE, atl)
+    g = json.loads((atl / "graph.json").read_text())
+    (atl / "atlas.json").write_text(json.dumps({"id": aid, "target": "pl1", "board": "pl1", "commit": head,
+                                                "created": "2026-01-01T00:00:00Z", "build": {}}))
+    return fw, aid, g
+
+
+def main() -> int:
+    tmp = Path(tempfile.mkdtemp(prefix="atlas-planes-drive-"))
+    fw, aid, g = project(tmp)
+    cfg = tmp / "ui.toml"
+    cfg.write_text('[core]\nbase_url = "http://127.0.0.1:1"\ntoken = "x"\n'
+                   f'[study_designer]\nfirmware_repo_path = "{fw}"\n')
+    ui = subprocess.Popen([BIN], env={**os.environ, "EMBARCH_UI_CONFIG": str(cfg), "EMBARCH_UI_PORT": PORT},
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    sid = None
+    try:
+        for _ in range(40):
+            try:
+                urllib.request.urlopen(UI + "/api/atlas", timeout=2)
+                break
+            except OSError:
+                time.sleep(0.25)
+        sid = rq("POST", BASE + "/session", {"capabilities": {"alwaysMatch": {
+            "moz:firefoxOptions": {"args": ["-headless", "--width=1600", "--height=1000"]}}}})["sessionId"]
+        b = BASE + "/session/" + sid
+        rq("POST", b + "/window/rect", {"width": 1600, "height": 1000})
+
+        def js(src, args=None):
+            return rq("POST", b + "/execute/sync", {"script": src, "args": args or []})
+
+        def wait(src, timeout=15):
+            t0 = time.time()
+            while time.time() - t0 < timeout:
+                v = js(src)
+                if v:
+                    return v
+                time.sleep(0.2)
+            return None
+
+        def state():
+            return js("return window.__atlas.map()")
+
+        rq("POST", b + "/url", {"url": UI + "/#atlas"})
+        wait("return window.__atlas && window.__atlas.map() ? window.__atlas.map() : null")
+        time.sleep(0.75)
+        js("window.__writes = []; var f = window.fetch; window.fetch = function (u, o) { if (o && o.method && o.method !== 'GET') window.__writes.push(o.method + ' ' + u); return f.apply(window, arguments); };")
+        check("the map opens on the feature plane though the code plane is drawn", state()["plane"] == "feat" and
+              js("return !!document.querySelector('.mp-slab[data-plane=\"code\"]:not(.off)')"), state()["plane"])
+        js(f"window.__atlas.go('{g['map']['origin']['tile']}')")
+        time.sleep(0.8)
+        title = js("var t = document.querySelector('.mp-p[data-id=\"periph:ADC1\"] > title'); return t ? t.textContent : ''")
+        names = js("return [...document.querySelectorAll('.mp-pl-name')].filter(e => getComputedStyle(e.parentNode).display !== 'none').map(e => e.textContent)")
+        check("a peripheral block shows its devicetree node's label and class", title.startswith("adc1 · ADC") and any(n.startswith("adc1 ") for n in names),
+              (title, names[:4]))
+        js("window.__atlas.select(null)")
+        js("document.querySelector('.mp-slab[data-plane=\"code\"]').click()")
+        time.sleep(0.4)
+        js("window.__atlas.fit()")
+        time.sleep(0.8)
+        st = state()
+        check("the code plane is in view at the whole-floor zoom", st["plane"] == "code" and st["level"] == "Z0", (st["plane"], st["level"]))
+        rows = g["map"]["rows"]["code"]["feat:ph-measurement"]
+        marks = js("return [...document.querySelectorAll('.mp-cmarks.d-strip-mark .mp-cmark')].map(e => e.getAttribute('data-id'))")
+        ph = [m for m in marks if m in rows["ids"]]
+        check("pH measurement shows its two activities as two marks at Z0", len(ph) == 2 == len(rows["ids"]), ph)
+        named = js("return [...document.querySelectorAll('.mp-crow')].filter(e => getComputedStyle(e).display !== 'none').length")
+        check("no row name is drawn at the whole-floor zoom", named == 0, named)
+        scan = js(TEXT_SCAN)
+        check("at Z0 no text on the map is under 10 px or cut mid-word without an ellipsis", scan["nbad"] == 0, scan)
+        js("window.__atlas.go('feat:ph-measurement')")
+        time.sleep(1.0)
+        st = state()
+        shown = js("return [...document.querySelectorAll('.mp-crow')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.textContent)")
+        ph_rows = [t for t in shown if "pH" in t or "ph" in t.lower()]
+        check("at the feature zoom pH measurement shows two short names", st["level"] == "Z1" and len(ph_rows) == 2, (st["level"], shown))
+        scan = js(TEXT_SCAN)
+        check("at Z1 no text on the map is under 10 px or cut mid-word without an ellipsis", scan["nbad"] == 0, scan)
+        cards = js("return [...document.querySelectorAll('.mp-ccard')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.getAttribute('data-id'))")
+        check("driver cards are drawn from the feature zoom", "dt:ph_afe" in cards, cards)
+        js("window.__atlas.go('act:ph-sample')")
+        time.sleep(0.8)
+        text = js("return document.getElementById('atlas-inspector').textContent")
+        check("an activity's panel says it is reached from a product entry, its reaches carry no order, and it ends on the disclaimer",
+              "reached from a product entry" in text and "Reaches, in no stated order" in text and text.strip().endswith(g["vocab"]["disclaimer"]), text[:160])
+        route = js("return [...document.querySelectorAll('.mp-croute.on')].length")
+        check("the selected row's route is drawn", route >= 1, route)
+        js("document.querySelector('#atlas-inspector .mp-capi[data-go=\"dt:ph_afe\"]').click()")
+        time.sleep(0.8)
+        st = state()
+        holder = g["map"]["pos"]["code"]["dt:ph_afe"]["in"]
+        lit = js("return [...document.querySelectorAll('.mp-ccard.on')].map(e => e.getAttribute('data-id'))")
+        check("clicking the API chip lands on the card in Gain and filter", st["sel"] == "dt:ph_afe" and holder == "grp:main:gain-filter" and lit == ["dt:ph_afe"],
+              (st["sel"], holder, lit))
+        js("window.__atlas.go('st:pl1_sm:LOGGING')")
+        time.sleep(0.6)
+        on = js("return [...document.querySelectorAll('.mp-crow.on')].length")
+        check("selecting the LOGGING state highlights one row and hides nothing", on == 1 and
+              js("return [...document.querySelectorAll('.mp-crow')].filter(e => getComputedStyle(e).display !== 'none').length") > 1, on)
+        js("window.__atlas.go('feat:ble-link')")
+        time.sleep(0.6)
+        first = js("var s = document.querySelector('#atlas-inspector .at-sec'); return s ? s.textContent : ''")
+        check("on a tile with calls the image does not follow, the panel's first line is the incomplete notice",
+              first.startswith("The picture is incomplete here"), first[:80])
+        origin = g["map"]["origin"]["tile"]
+        js(f"window.__atlas.go('{origin}')")
+        time.sleep(0.6)
+        text = js("return document.getElementById('atlas-inspector').textContent")
+        check("the origin's panel lists the threads with a read priority apart from those without",
+              "Threads, priority read" in text and "Threads, priority not read" in text and g["map"]["roster"]["coverage"] in text, text[:120])
+        check("the tab wrote nothing", js("return window.__writes") == [], js("return window.__writes"))
+    finally:
+        if sid:
+            try:
+                rq("DELETE", BASE + "/session/" + sid)
+            except Exception:
+                pass
+        ui.terminate()
+        ui.wait(timeout=10)
+    print(f"\n{'ALL PASS' if not fails else str(len(fails)) + ' FAIL'}")
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

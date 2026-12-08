@@ -7,6 +7,9 @@ const FIXTURE_V3: &str = include_str!("fixtures/atlas/pl1/graph.v3.json");
 const FIXTURE_V3_CHANGED: &str = include_str!("fixtures/atlas/pl1/graph.v3.changed.json");
 const FIXTURE_V4: &str = include_str!("fixtures/atlas/pl1/graph.v4.json");
 const MAP_JS: &str = include_str!("../assets/atlas-map.js");
+const PLANES_JS: &str = include_str!("../assets/atlas-planes.js");
+const INDEX_HTML: &str = include_str!("../assets/index.html");
+const FIXTURE_CODE: &str = include_str!("fixtures/atlas/pl1-code/graph.json");
 const ATLAS_JS: &str = include_str!("../assets/atlas.js");
 const STYLE_CSS: &str = include_str!("../assets/style.css");
 
@@ -168,6 +171,36 @@ fn the_schema_4_fixture_keeps_schema_3_and_adds_the_firmware_planes() {
         by_module.entry(c["module"].as_str().unwrap()).or_default().push(id);
     }
     assert!(by_module.values().any(|ids| ids.len() > 1), "the fixture holds two devices of one driver");
+}
+
+#[test]
+fn the_code_plane_draws_every_token_its_built_graph_names_from_served_data_only() {
+    let g: Value = serde_json::from_str(FIXTURE_CODE).expect("the PL-1 code-plane fixture parses");
+    let mut undrawn = BTreeSet::new();
+    for level in g["map"]["levels"].as_array().unwrap() {
+        for (plane, list, tokens) in plane_token_lists(level) {
+            if plane != "code" {
+                continue;
+            }
+            let prefix = if list == "draw" { "d-" } else { "l-" };
+            for token in tokens {
+                let class = format!("{prefix}{token}");
+                if !STYLE_CSS.contains(&format!(".{class}")) && !MAP_JS.contains(&format!("\"{class}\"")) {
+                    undrawn.insert(class);
+                }
+            }
+        }
+    }
+    assert!(undrawn.is_empty(), "code-plane tokens nothing draws: {undrawn:?}");
+    for served in ["VOC.reach", "VOC.hop", "VOC.disclaimer", "MAP.rows", "MAP.roster", "MAP.routes", "MAP.blocks", "G.activities", "G.cards"] {
+        assert!(PLANES_JS.contains(served), "atlas-planes.js no longer reads {served}");
+    }
+    for banned in ["fetch(", "XMLHttpRequest", "localStorage", "\"reached from a product entry\"", "sort("] {
+        assert!(!PLANES_JS.contains(banned), "atlas-planes.js must read served words and orders only, found {banned}");
+    }
+    let planes = INDEX_HTML.find("/atlas-planes.js").expect("index.html loads the planes registry");
+    assert!(planes < INDEX_HTML.find("/atlas-map.js").unwrap(), "the registry loads before the map");
+    assert!(MAP_JS.contains("window.EmbarchAtlasPlanes"));
 }
 
 #[test]

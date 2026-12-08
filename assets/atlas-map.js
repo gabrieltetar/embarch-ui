@@ -6,7 +6,7 @@
   var BLOCK_KINDS = { "periph": 1, "periph-ref": 1, "periph-fold": 1 };
   var CHAIN_TIER = "core", CHANGED_LENS = "changed";
 
-  var NODE_PLANE = { dt: "bind", req: "prod" };
+  var NODE_PLANE = { dt: "bind", req: "prod", act: "code", thr: "code", sm: "code", st: "code", obj: "code", api: "code", ifc: "prod", mode: "prod" };
   var READABLE_PX = 6.2;
   var TP_LABEL_CHAR_PX = 6.3, TP_LABEL_H_PX = 14;
   var PORT_CHAR_PX = 6.4, GROUP_PURPOSE_MIN_PX = 170;
@@ -73,7 +73,7 @@
     var planeById = {};
     planes.forEach(function (p) { planeById[p.id] = p; });
     var drawn = planes.filter(function (p) { return p.drawn; });
-    var plane = drawn.length ? drawn[0].id : planes[0].id;
+    var plane = (drawn.filter(function (p) { return p.stage === 1; })[0] || drawn[0] || planes[0]).id;
     var partPlane = drawn.length ? drawn[drawn.length - 1].id : plane;
     var layerPlane = {};
     (VOC.planes || []).forEach(function (p) { (p.layers || []).forEach(function (l) { layerPlane[l] = p.id; }); });
@@ -143,6 +143,12 @@
     var zMin = 0.02, zMax = 40, stopIx = 0;
     var NEAR = G.near || null, coreLabel = {}, hintEl = null, hintTimer = null, planeStack = [], keysEl = null;
     var VIOL = G.violations || null, showViol = false, violHide = { map: true }, violOpen = {}, VROW = {};
+    var PLX = {};
+    function planeResolve(addr) {
+      var ks = Object.keys(PLX), i, r;
+      for (i = 0; i < ks.length; i++) { r = PLX[ks[i]].resolve(addr, plane); if (r) return r; }
+      return null;
+    }
     if (VIOL) VIOL.rows.forEach(function (v) { VROW[v.id] = v; });
 
     function tokensOf(tier) {
@@ -229,6 +235,8 @@
         }
         return null;
       }
+      var pr = planeResolve(addr);
+      if (pr) return pr;
       if (/^(dt|req):/.test(addr)) return ents[addr] ? { kind: "entity", id: addr, o: ents[addr] } : null;
       if (/^prob:/.test(addr)) return probs[addr] ? { kind: "problem", id: addr, o: probs[addr] } : null;
       if (/^trail:/.test(addr)) return trails[addr] ? { kind: "trail", id: addr, o: trails[addr] } : null;
@@ -245,6 +253,7 @@
       if (r.kind === "feature" || r.kind === "strip" || r.kind === "origin") return featChain(r.id);
       if (r.kind === "ghost") return featChain(r.o["in"] || "").concat([r.id]);
       if (r.kind === "group") return featChain(r.id);
+      if (r.kind === "plane") return featChain(r.holder || "");
       if (r.kind === "node" && fp[r.id]) return featChain(r.id);
       if (r.kind === "part" || r.kind === "pad") {
         var pid = r.kind === "pad" ? r.part : r.id, a = ap[pid];
@@ -563,7 +572,7 @@
       if (f.kind === "periph-fold") { buildFold(f); return; }
       var ref = f.kind === "periph-ref", real = ref ? fp[f.of] : f, ent = periphEntry({ of: f.of, parent: real ? real.parent : f.parent });
       var n = H.node(f.of), prov = f.prov || (ent ? ent.prov : null), scope = f.scope || (ent ? ent.scope : null);
-      var name = periphName(n ? n.label : String(f.of).replace(/^periph:/, ""));
+      var name = f.name || periphName(n ? n.label : String(f.of).replace(/^periph:/, ""));
       var warn = !ref && !!f.warn, change = !ref && f.change ? f.change : null;
       var g = tokEl(el("g", { "class": "mp-p" + (ref ? " ref" : "") + (warn ? " warn" : "") + (change ? " change" : "") + olClass(prov), "data-id": ref ? f.id : f.of }, gGroups), tierOf[f.id]);
       if (ref && (f.pts || []).length > 1) el("path", { "class": "mp-p-line", d: pathD(f.pts) }, g);
@@ -1008,6 +1017,7 @@
       });
       layoutFaces(z);
       layoutLanes(z);
+      Object.keys(PLX).forEach(function (p) { PLX[p].layout(z, level); });
       ghostEls.forEach(function (gh) {
         placeBox(gh.l, gh.f, z);
         gh.l.classList.toggle("xs", gh.f.w * z < BLOCK_LABEL_MIN_PX || gh.f.h * z < 12);
@@ -1173,6 +1183,7 @@
     }
     function rectOf(r) {
       if (!r) return null;
+      if (r.kind === "plane") return r.rect || fp[r.holder] || null;
       if (fp[r.id]) return fp[r.id];
       if (r.kind === "part" || r.kind === "pad") {
         var a = ap[r.kind === "pad" ? r.part : r.id], n = r.kind === "pad" ? H.node(r.part) : r.o;
@@ -1186,6 +1197,7 @@
       if (!r) return;
       if (r.kind === "feature" || r.kind === "strip" || r.kind === "origin") flyRect(fp[r.id], r.o.kind === "not-grouped" ? flyFill("group") : flyFill("feature"));
       else if (r.kind === "group") flyRect(fp[r.id], flyFill("group"));
+      else if (r.kind === "plane" && fp[r.holder]) flyRect(fp[r.holder], flyFill(fp[r.holder].kind === "feature" ? "feature" : "group"));
       else if (r.kind === "ghost") flyRect(r.o.kind === "part" && fp[r.o["in"]] ? fp[r.o["in"]] : r.o, flyFill("group"));
 
       else if (r.kind === "node" && fp[r.id]) flyRect(fp[fp[r.id].parent] || fp[r.id], flyFill("feature"));
@@ -1235,6 +1247,7 @@
       root.querySelectorAll(".sel, .core, .on, .net-on").forEach(function (x) { x.classList.remove("sel", "core", "on", "net-on"); });
       labels.querySelectorAll(".sel, .core, .on").forEach(function (x) { x.classList.remove("sel", "core", "on"); });
       linkEls.forEach(function (le) { le.pill.classList.remove("on"); });
+      Object.keys(PLX).forEach(function (p) { PLX[p].highlight(plane === p ? sel : null); });
       function cls(id, c) {
         if (elOf[id]) elOf[id].classList.add(c);
         if (lblOf[id]) lblOf[id].classList.add(c);
@@ -1361,6 +1374,12 @@
       if (r.kind === "feature" || r.kind === "strip" || r.kind === "origin" || r.kind === "ghost" || r.kind === "outside" || (r.kind === "node" && fp[r.id])) {
 
         if (opts.link && opts.plane) setPlane(opts.plane);
+        select(r.id);
+        flyTo(r.id);
+        return true;
+      }
+      if (r.kind === "plane") {
+        setPlane(r.plane);
         select(r.id);
         flyTo(r.id);
         return true;
@@ -2126,8 +2145,9 @@
       else if (selRw && !selR && !selNet) h += reworkPanel(selRw);
       else if (selNet) h += netPanel(selNet);
       else if (selLink != null) h += linkPanel(selLink);
-      else if (!selR) h += overviewPanel();
-      else if (selR.kind === "feature") h += featurePanel(selR);
+      else if (!selR) h += (PLX[plane] ? PLX[plane].overview() : "") + overviewPanel();
+      else if (selR.kind === "plane") h += PLX[selR.plane].panel(selR);
+      else if (selR.kind === "feature") h += (PLX[plane] ? PLX[plane].tilePanel(selR.id) : "") + featurePanel(selR);
       else if (selR.kind === "group") h += groupPanel(selR);
       else if (selR.kind === "part") h += partPanel(selR, focus);
       else if (selR.kind === "node") h += nodePanel(selR, focus);
@@ -2415,6 +2435,12 @@
         violations: showViol, rework: selRw };
     }
 
+    var PLANES = window.EmbarchAtlasPlanes || {};
+    Object.keys(PLANES).forEach(function (p) {
+      if (!planeById[p] || !planeById[p].drawn) return;
+      PLX[p] = PLANES[p]({ G: G, MAP: MAP, VOC: VOC, fp: fp, el: el, esc: esc, fx: fx, pathD: pathD, tokEl: tokEl, tierOf: tierOf, labels: labels,
+                           root: gOver.parentNode, nameOf: nameOf, tagHTML: tagHTML, originTile: function () { return ORIGIN ? ORIGIN.tile : null; } });
+    });
     drawLensChips();
     setHideUnc(false);
     syncClasses();
