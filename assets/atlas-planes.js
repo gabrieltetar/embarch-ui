@@ -52,6 +52,12 @@
       lbls.push(o);
       return o;
     }
+    function chg(id, always) {
+      var ch = ctx.changeOf ? ctx.changeOf(id) : null;
+      if (!ch) return "";
+      var t = ch.kind + (ch.kind === "renamed" && ch.was ? " from " + ch.was : "") + (ch.why ? ": " + ch.why : "") + (ctx.changeBase ? " · since " + ctx.changeBase : "");
+      return '<span class="mp-chg' + (always ? " on" : "") + '" title="' + esc(t) + '">Δ</span>';
+    }
     function lensed(e, id) {
       (ctx.lensOf ? ctx.lensOf(id) : []).forEach(function (l) { e.classList.add("lm-" + l); });
       return e;
@@ -75,6 +81,10 @@
         lensed(el("rect", { "class": "mp-cmark r-" + reach, x: fx(s.x + 6 + k * (MARK_W + MARK_GAP)), y: fx(s.y + s.h * 0.25), width: MARK_W, height: fx(s.h * 0.5), "data-id": id }, mg), id)
           .appendChild(el("title", {})).textContent = rowText(id) + " · " + reachName(reach);
       });
+      (ctx.ghosts || []).filter(function (gh) { return gh["in"] === row.strip; }).forEach(function (gh, k) {
+        el("rect", { "class": "mp-cmark mp-cghost", x: fx(s.x + 6 + (all.length + k) * (MARK_W + MARK_GAP)), y: fx(s.y + s.h * 0.25), width: MARK_W, height: fx(s.h * 0.5), "data-id": gh.id }, mg)
+          .appendChild(el("title", {})).textContent = gh.name + " · removed" + (ctx.changeBase ? " since " + ctx.changeBase : "");
+      });
       addLabel("mp-ccount", esc(row.count), s, t, { fid: fid, count: true });
       if (row.notice) addLabel("mp-cnotice", esc(row.notice), s, t, { fid: fid, notice: true });
       row.ids.slice(0, row.shown).forEach(function (id) {
@@ -88,7 +98,7 @@
         var extra = a ? (a.thread && thr[a.thread] ? '<span class="mp-crow-x mp-thr">' + esc(thr[a.thread].name) + "</span>" : "") +
           (a.rate ? '<span class="mp-crow-x mp-rate">' + esc(a.rate.value + " " + a.rate.unit) + "</span>" : "") +
           (a.states.length ? '<span class="mp-crow-x mp-st">' + esc(a.states.map(function (s) { return s.split(":").pop(); }).join(" ")) + "</span>" : "") : "";
-        var o = addLabel("mp-crow r-" + reach + (m ? " k-sm" : ""), '<span class="mp-crow-m">' + esc(mark) + '</span><span class="mp-crow-t"></span>' + tag + chips + extra, r, t,
+        var o = addLabel("mp-crow r-" + reach + (m ? " k-sm" : ""), '<span class="mp-crow-m">' + esc(mark) + '</span><span class="mp-crow-t"></span>' + chg(id) + tag + chips + extra, r, t,
           { id: id, fid: fid, row: true, tag: !!tag, chips: a ? a.bounded.length : 0 });
         lensed(o.l, id);
         rowEls[id] = o;
@@ -286,9 +296,15 @@
     function rosterHTML() {
       if (!ROSTER) return "";
       var h = sec("Threads, priority read", ROSTER.read.map(function (t) {
-        return '<div title="' + esc(t.basis) + '">' + esc(t.prio) + " · " + goBtn(t.id, (thr[t.id] || {}).name || t.id) + "</div>";
+        return '<div title="' + esc(t.basis) + '">' + esc(t.prio) + " · " + goBtn(t.id, (thr[t.id] || {}).name || t.id) + chg(t.id, true) + "</div>";
       }).join("") || "none");
-      h += sec("Threads, priority not read", ROSTER.not_read.map(function (t) { return goBtn(t, (thr[t] || {}).name || t); }).join(" · ") || "none");
+      h += sec("Threads, priority not read", ROSTER.not_read.map(function (t) { return goBtn(t, (thr[t] || {}).name || t) + chg(t, true); }).join(" · ") || "none");
+      var named = {};
+      (ctx.ghosts || []).forEach(function (gh) { named[gh.id] = gh.name; });
+      var gone = Object.keys(ctx.changes || {}).filter(function (k) { return /^(act|thr):/.test(k) && ctx.changes[k].kind === "removed"; });
+      if (gone.length) h += sec("Removed since " + (ctx.changeBase || "the base atlas"), gone.map(function (k) {
+        return '<span class="mp-cgone" data-id="' + esc(k) + '">' + esc(named[k] || k) + "</span>";
+      }).join(" · "));
       if (ROSTER.objects.length || ROSTER.sdk_objects) h += sec("Objects no one feature owns", ROSTER.objects.map(function (o) { return goBtn(o, (objs[o] || {}).name || o); }).join(" · ") +
         (ROSTER.sdk_objects ? '<div class="muted">+ ' + esc(ROSTER.sdk_objects) + " in the SDK</div>" : ""));
       if (ROSTER.init.length) h += sec("Init, in order", ROSTER.init.map(function (x) { return goBtn(x, (acts[x] || {}).name || x); }).join(" · "));

@@ -1,6 +1,7 @@
 """The Atlas tab's code plane on the invented PL-1: strip marks at the whole-floor zoom, short names from the feature
 zoom, driver cards, the API chip that lands on a card, a state that highlights the rows it starts, and the notice on a
-tile whose calls the image does not follow. Read-only: the tab writes nothing."""
+tile whose calls the image does not follow, the two reach lenses; then, on a rebuilt atlas with a base, the Changed since
+lens on added, renamed and removed activities and threads. Read-only: the tab writes nothing."""
 import json, os, shutil, subprocess, sys, tempfile, time, urllib.request
 import addr
 from pathlib import Path
@@ -15,6 +16,7 @@ PORT = addr.ui_port(4899)
 UI = "http://127.0.0.1:" + PORT
 BASE = addr.gecko_url()
 FIXTURE = REPO / "tests" / "fixtures" / "atlas" / "pl1-code"
+FIXTURE_CHANGED = REPO / "tests" / "fixtures" / "atlas" / "pl1-code-changed"
 
 rq = drive_atlas.rq
 fails = []
@@ -43,7 +45,7 @@ def check(name, cond, extra=""):
         fails.append(name)
 
 
-def project(tmp: Path) -> tuple[Path, str, dict]:
+def project(tmp: Path, fixture: Path) -> tuple[Path, str, dict]:
     fw = tmp / "pl1-fw"
     fw.mkdir(parents=True)
     (fw / "README").write_text("pl1\n")
@@ -54,16 +56,16 @@ def project(tmp: Path) -> tuple[Path, str, dict]:
     head = git("rev-parse", "HEAD")
     aid = "pl1@" + head[:12]
     atl = fw / "embarch" / "atlas" / "atlases" / aid
-    shutil.copytree(FIXTURE, atl)
+    shutil.copytree(fixture, atl)
     g = json.loads((atl / "graph.json").read_text())
     (atl / "atlas.json").write_text(json.dumps({"id": aid, "target": "pl1", "board": "pl1", "commit": head,
                                                 "created": "2026-01-01T00:00:00Z", "build": {}}))
     return fw, aid, g
 
 
-def main() -> int:
+def main(fixture: Path, phase: str) -> int:
     tmp = Path(tempfile.mkdtemp(prefix="atlas-planes-drive-"))
-    fw, aid, g = project(tmp)
+    fw, aid, g = project(tmp, fixture)
     cfg = tmp / "ui.toml"
     cfg.write_text('[core]\nbase_url = "http://127.0.0.1:1"\ntoken = "x"\n'
                    f'[study_designer]\nfirmware_repo_path = "{fw}"\n')
@@ -101,96 +103,125 @@ def main() -> int:
         wait("return window.__atlas && window.__atlas.map() ? window.__atlas.map() : null")
         time.sleep(0.75)
         js("window.__writes = []; var f = window.fetch; window.fetch = function (u, o) { if (o && o.method && o.method !== 'GET') window.__writes.push(o.method + ' ' + u); return f.apply(window, arguments); };")
-        check("the map opens on the feature plane though the code plane is drawn", state()["plane"] == "feat" and
-              js("return !!document.querySelector('.mp-slab[data-plane=\"code\"]:not(.off)')"), state()["plane"])
-        js(f"window.__atlas.go('{g['map']['origin']['tile']}')")
-        time.sleep(0.8)
-        title = js("var t = document.querySelector('.mp-p[data-id=\"periph:ADC1\"] > title'); return t ? t.textContent : ''")
-        names = js("return [...document.querySelectorAll('.mp-pl-name')].filter(e => getComputedStyle(e.parentNode).display !== 'none').map(e => e.textContent)")
-        check("a peripheral block shows its devicetree node's label and class", title.startswith("adc1 · ADC") and any(n.startswith("adc1 ") for n in names),
-              (title, names[:4]))
-        js("window.__atlas.select(null)")
-        js("document.querySelector('.mp-slab[data-plane=\"code\"]').click()")
-        time.sleep(0.4)
-        js("window.__atlas.fit()")
-        time.sleep(0.8)
-        st = state()
-        check("the code plane is in view at the whole-floor zoom", st["plane"] == "code" and st["level"] == "Z0", (st["plane"], st["level"]))
-        first = js("var s = document.querySelector('#atlas-inspector .at-sec'); return s ? s.textContent : ''")
-        check("switching to the code plane opens the panel on what the firmware does", first.startswith("What the firmware does"), first[:60])
-        rows = g["map"]["rows"]["code"]["feat:ph-measurement"]
-        marks = js("return [...document.querySelectorAll('.mp-cmarks.d-strip-mark .mp-cmark')].map(e => e.getAttribute('data-id'))")
-        ph = [m for m in marks if m in rows["ids"]]
-        check("pH measurement shows its two activities as two marks at Z0", len(ph) == 2 == len(rows["ids"]), ph)
-        named = js("return [...document.querySelectorAll('.mp-crow')].filter(e => getComputedStyle(e).display !== 'none').length")
-        check("no row name is drawn at the whole-floor zoom", named == 0, named)
-        scan = js(TEXT_SCAN)
-        check("at Z0 no text on the map is under 10 px or cut mid-word without an ellipsis", scan["nbad"] == 0, scan)
-        js("window.__atlas.go('feat:ph-measurement')")
-        time.sleep(1.0)
-        st = state()
-        shown = js("return [...document.querySelectorAll('.mp-crow')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.textContent)")
-        ph_rows = [t for t in shown if "pH" in t or "ph" in t.lower()]
-        check("at the feature zoom pH measurement shows two short names", st["level"] == "Z1" and len(ph_rows) == 2, (st["level"], shown))
-        scan = js(TEXT_SCAN)
-        check("at Z1 no text on the map is under 10 px or cut mid-word without an ellipsis", scan["nbad"] == 0, scan)
-        cards = js("return [...document.querySelectorAll('.mp-ccard')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.getAttribute('data-id'))")
-        check("driver cards are drawn from the feature zoom", "dt:ph_afe" in cards, cards)
-        js("window.__atlas.go('act:ph-sample')")
-        time.sleep(0.8)
-        text = js("return document.getElementById('atlas-inspector').textContent")
-        check("an activity's panel says it is reached from a product entry, its reaches carry no order, and it ends on the disclaimer",
-              "reached from a product entry" in text and "Reaches, in no stated order" in text and text.strip().endswith(g["vocab"]["disclaimer"]), text[:160])
-        route = js("return [...document.querySelectorAll('.mp-croute.on')].length")
-        check("the selected row's route is drawn", route >= 1, route)
-        js("document.querySelector('#atlas-inspector .mp-capi[data-go=\"dt:ph_afe\"]').click()")
-        time.sleep(0.8)
-        st = state()
-        holder = g["map"]["pos"]["code"]["dt:ph_afe"]["in"]
-        lit = js("return [...document.querySelectorAll('.mp-ccard.on')].map(e => e.getAttribute('data-id'))")
-        check("clicking the API chip lands on the card in Gain and filter", st["sel"] == "dt:ph_afe" and holder == "grp:main:gain-filter" and lit == ["dt:ph_afe"],
-              (st["sel"], holder, lit))
-        js("window.__atlas.go('st:pl1_sm:LOGGING')")
-        time.sleep(0.6)
-        on = js("return [...document.querySelectorAll('.mp-crow.on')].length")
-        check("selecting the LOGGING state highlights one row and hides nothing", on == 1 and
-              js("return [...document.querySelectorAll('.mp-crow')].filter(e => getComputedStyle(e).display !== 'none').length") > 1, on)
-        js("window.__atlas.go('feat:ble-link')")
-        time.sleep(0.6)
-        first = js("var s = document.querySelector('#atlas-inspector .at-sec'); return s ? s.textContent : ''")
-        check("on a tile with calls the image does not follow, the panel's first line is the incomplete notice",
-              first.startswith("The picture is incomplete here"), first[:80])
-        origin = g["map"]["origin"]["tile"]
-        js(f"window.__atlas.go('{origin}')")
-        time.sleep(0.6)
-        text = js("return document.getElementById('atlas-inspector').textContent")
-        check("the origin's panel lists the threads with a read priority apart from those without",
-              "Threads, priority read" in text and "Threads, priority not read" in text and g["map"]["roster"]["coverage"] in text, text[:120])
-        own = g["map"]["roster"]["objects"]
-        check("the origin lists only the firmware's own objects", all(js(f"return !!document.querySelector('#atlas-inspector [data-go=\"{o}\"]')") for o in own) and
-              ("in the SDK" in text) == bool(g["map"]["roster"].get("sdk_objects")), own)
-        cards_ok = js("var bad = []; document.querySelectorAll('.mp-ccard').forEach(function (c) { var r = c.querySelector('rect'); var id = c.getAttribute('data-id'); bad.push([id, +r.getAttribute('y')]); }); return bad")
-        pos = g["map"]["pos"]["code"]
-        fpx = {f["id"]: f for f in g["map"]["footprints"]}
-        low = [c for c, y in cards_ok if c in pos and fpx[pos[c]["in"]]["kind"] == "group" and y < fpx[pos[c]["in"]]["y"] + 24]
-        check("a driver card starts under its group's name row", not low, low)
-        lens_probe = ("var id = arguments[0], out = {}; out.wrap = document.querySelector('.atlas-map-wrap').classList.contains('lens-' + id);"
-                      "out.marked = [...document.querySelectorAll('#atlas-map [data-id].lm-' + id + ', #atlas-map .mp-cmark.lm-' + id)].map(e => e.getAttribute('data-id'));"
-                      "out.strokes = [...document.querySelectorAll('#atlas-map .mp-ccard.lm-' + id + ' > rect, #atlas-map .mp-g.lm-' + id + ' > rect')].map(e => getComputedStyle(e).strokeWidth);"
-                      "out.dim = [...document.querySelectorAll('#atlas-map .mp-code .mp-ccard:not(.lm-' + id + ')')].map(e => getComputedStyle(e).opacity);"
-                      "return out;")
-        for lid in ("bench-only", "unreached"):
-            lens = next(x for x in g["map"]["lenses"] if x["id"] == lid)
-            js(f"document.querySelector('[data-lens=\"{lid}\"]').click()")
+        if phase == "plain":
+            check("the map opens on the feature plane though the code plane is drawn", state()["plane"] == "feat" and
+                  js("return !!document.querySelector('.mp-slab[data-plane=\"code\"]:not(.off)')"), state()["plane"])
+            js(f"window.__atlas.go('{g['map']['origin']['tile']}')")
+            time.sleep(0.8)
+            title = js("var t = document.querySelector('.mp-p[data-id=\"periph:ADC1\"] > title'); return t ? t.textContent : ''")
+            names = js("return [...document.querySelectorAll('.mp-pl-name')].filter(e => getComputedStyle(e.parentNode).display !== 'none').map(e => e.textContent)")
+            check("a peripheral block shows its devicetree node's label and class", title.startswith("adc1 · ADC") and any(n.startswith("adc1 ") for n in names),
+                  (title, names[:4]))
+            js("window.__atlas.select(null)")
+            js("document.querySelector('.mp-slab[data-plane=\"code\"]').click()")
             time.sleep(0.4)
-            got = js(lens_probe, [lid])
-            drawn = [c["id"] for c in g["cards"] if c["id"] in lens["marks"] and c["id"] in g["map"]["pos"]["code"]]
-            holders = sorted({g["map"]["pos"]["code"][c]["in"] for c in drawn})
-            check(f"the {lens['name']} lens marks its cards, their footprints and its rows, and dims the other cards",
-                  got["wrap"] and drawn and set(drawn + holders) <= set(got["marked"]) and all(s == "2.6px" for s in got["strokes"]) and
-                  got["strokes"] and all(float(o) < 1 for o in got["dim"]), (lid, drawn, holders, got))
-            js(f"document.querySelector('[data-lens=\"{lid}\"]').click()")
-            time.sleep(0.3)
+            js("window.__atlas.fit()")
+            time.sleep(0.8)
+            st = state()
+            check("the code plane is in view at the whole-floor zoom", st["plane"] == "code" and st["level"] == "Z0", (st["plane"], st["level"]))
+            first = js("var s = document.querySelector('#atlas-inspector .at-sec'); return s ? s.textContent : ''")
+            check("switching to the code plane opens the panel on what the firmware does", first.startswith("What the firmware does"), first[:60])
+            rows = g["map"]["rows"]["code"]["feat:ph-measurement"]
+            marks = js("return [...document.querySelectorAll('.mp-cmarks.d-strip-mark .mp-cmark')].map(e => e.getAttribute('data-id'))")
+            ph = [m for m in marks if m in rows["ids"]]
+            check("pH measurement shows its two activities as two marks at Z0", len(ph) == 2 == len(rows["ids"]), ph)
+            named = js("return [...document.querySelectorAll('.mp-crow')].filter(e => getComputedStyle(e).display !== 'none').length")
+            check("no row name is drawn at the whole-floor zoom", named == 0, named)
+            scan = js(TEXT_SCAN)
+            check("at Z0 no text on the map is under 10 px or cut mid-word without an ellipsis", scan["nbad"] == 0, scan)
+            js("window.__atlas.go('feat:ph-measurement')")
+            time.sleep(1.0)
+            st = state()
+            shown = js("return [...document.querySelectorAll('.mp-crow')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.textContent)")
+            ph_rows = [t for t in shown if "pH" in t or "ph" in t.lower()]
+            check("at the feature zoom pH measurement shows two short names", st["level"] == "Z1" and len(ph_rows) == 2, (st["level"], shown))
+            scan = js(TEXT_SCAN)
+            check("at Z1 no text on the map is under 10 px or cut mid-word without an ellipsis", scan["nbad"] == 0, scan)
+            cards = js("return [...document.querySelectorAll('.mp-ccard')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.getAttribute('data-id'))")
+            check("driver cards are drawn from the feature zoom", "dt:ph_afe" in cards, cards)
+            js("window.__atlas.go('act:ph-sample')")
+            time.sleep(0.8)
+            text = js("return document.getElementById('atlas-inspector').textContent")
+            check("an activity's panel says it is reached from a product entry, its reaches carry no order, and it ends on the disclaimer",
+                  "reached from a product entry" in text and "Reaches, in no stated order" in text and text.strip().endswith(g["vocab"]["disclaimer"]), text[:160])
+            route = js("return [...document.querySelectorAll('.mp-croute.on')].length")
+            check("the selected row's route is drawn", route >= 1, route)
+            js("document.querySelector('#atlas-inspector .mp-capi[data-go=\"dt:ph_afe\"]').click()")
+            time.sleep(0.8)
+            st = state()
+            holder = g["map"]["pos"]["code"]["dt:ph_afe"]["in"]
+            lit = js("return [...document.querySelectorAll('.mp-ccard.on')].map(e => e.getAttribute('data-id'))")
+            check("clicking the API chip lands on the card in Gain and filter", st["sel"] == "dt:ph_afe" and holder == "grp:main:gain-filter" and lit == ["dt:ph_afe"],
+                  (st["sel"], holder, lit))
+            js("window.__atlas.go('st:pl1_sm:LOGGING')")
+            time.sleep(0.6)
+            on = js("return [...document.querySelectorAll('.mp-crow.on')].length")
+            check("selecting the LOGGING state highlights one row and hides nothing", on == 1 and
+                  js("return [...document.querySelectorAll('.mp-crow')].filter(e => getComputedStyle(e).display !== 'none').length") > 1, on)
+            js("window.__atlas.go('feat:ble-link')")
+            time.sleep(0.6)
+            first = js("var s = document.querySelector('#atlas-inspector .at-sec'); return s ? s.textContent : ''")
+            check("on a tile with calls the image does not follow, the panel's first line is the incomplete notice",
+                  first.startswith("The picture is incomplete here"), first[:80])
+            origin = g["map"]["origin"]["tile"]
+            js(f"window.__atlas.go('{origin}')")
+            time.sleep(0.6)
+            text = js("return document.getElementById('atlas-inspector').textContent")
+            check("the origin's panel lists the threads with a read priority apart from those without",
+                  "Threads, priority read" in text and "Threads, priority not read" in text and g["map"]["roster"]["coverage"] in text, text[:120])
+            own = g["map"]["roster"]["objects"]
+            check("the origin lists only the firmware's own objects", all(js(f"return !!document.querySelector('#atlas-inspector [data-go=\"{o}\"]')") for o in own) and
+                  ("in the SDK" in text) == bool(g["map"]["roster"].get("sdk_objects")), own)
+            cards_ok = js("var bad = []; document.querySelectorAll('.mp-ccard').forEach(function (c) { var r = c.querySelector('rect'); var id = c.getAttribute('data-id'); bad.push([id, +r.getAttribute('y')]); }); return bad")
+            pos = g["map"]["pos"]["code"]
+            fpx = {f["id"]: f for f in g["map"]["footprints"]}
+            low = [c for c, y in cards_ok if c in pos and fpx[pos[c]["in"]]["kind"] == "group" and y < fpx[pos[c]["in"]]["y"] + 24]
+            check("a driver card starts under its group's name row", not low, low)
+            lens_probe = ("var id = arguments[0], out = {}; out.wrap = document.querySelector('.atlas-map-wrap').classList.contains('lens-' + id);"
+                          "out.marked = [...document.querySelectorAll('#atlas-map [data-id].lm-' + id + ', #atlas-map .mp-cmark.lm-' + id)].map(e => e.getAttribute('data-id'));"
+                          "out.strokes = [...document.querySelectorAll('#atlas-map .mp-ccard.lm-' + id + ' > rect, #atlas-map .mp-g.lm-' + id + ' > rect')].map(e => getComputedStyle(e).strokeWidth);"
+                          "out.dim = [...document.querySelectorAll('#atlas-map .mp-code .mp-ccard:not(.lm-' + id + ')')].map(e => getComputedStyle(e).opacity);"
+                          "return out;")
+            for lid in ("bench-only", "unreached"):
+                lens = next(x for x in g["map"]["lenses"] if x["id"] == lid)
+                js(f"document.querySelector('[data-lens=\"{lid}\"]').click()")
+                time.sleep(0.4)
+                got = js(lens_probe, [lid])
+                drawn = [c["id"] for c in g["cards"] if c["id"] in lens["marks"] and c["id"] in g["map"]["pos"]["code"]]
+                holders = sorted({g["map"]["pos"]["code"][c]["in"] for c in drawn})
+                check(f"the {lens['name']} lens marks its cards, their footprints and its rows, and dims the other cards",
+                      got["wrap"] and drawn and set(drawn + holders) <= set(got["marked"]) and all(s == "2.6px" for s in got["strokes"]) and
+                      got["strokes"] and all(float(o) < 1 for o in got["dim"]), (lid, drawn, holders, got))
+                js(f"document.querySelector('[data-lens=\"{lid}\"]').click()")
+                time.sleep(0.3)
+        if phase == "changed":
+            origin = g["map"]["origin"]["tile"]
+            js("document.querySelector('.mp-slab[data-plane=\"code\"]').click()")
+            time.sleep(0.4)
+            js("window.__atlas.fit()")
+            time.sleep(0.8)
+            ents = g["changes"]["entities"]
+            moved = sorted(i for i, e in ents.items() if i.startswith("act:") and e["kind"] != "removed")
+            gone = sorted(i for i, e in ents.items() if i.startswith("act:") and e["kind"] == "removed")
+            js("document.querySelector('[data-lens=\"changed\"]').click()")
+            time.sleep(0.4)
+            got = js("var out = {}; out.show = document.querySelector('.atlas-map-wrap').classList.contains('show-changed');"
+                     "out.marked = [...document.querySelectorAll('#atlas-map .mp-cmark.lm-changed')].map(e => [e.getAttribute('data-id'), getComputedStyle(e).strokeWidth]);"
+                     "out.chips = [...document.querySelectorAll('.mp-crow.lm-changed .mp-chg')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.title);"
+                     "out.ghosts = [...document.querySelectorAll('#atlas-map .mp-cghost')].map(e => [e.getAttribute('data-id'), getComputedStyle(e).display, e.querySelector('title').textContent]);"
+                     "return out;")
+            check("the Changed since lens marks the added and renamed activities, says the rename in the row's change mark, and draws a removed one as a struck mark in its strip",
+                  got["show"] and moved and {m[0] for m in got["marked"]} >= set(moved) and all(m[1] == "2px" for m in got["marked"]) and
+                  any("renamed from act:power-mon" in t for t in got["chips"]) and gone and [x[0] for x in got["ghosts"]] == gone and
+                  all(x[1] != "none" and "removed since" in x[2] for x in got["ghosts"]), (moved, gone, got))
+            js(f"window.__atlas.go('{origin}')")
+            time.sleep(0.6)
+            roster = js("var p = document.getElementById('atlas-inspector'); return {text: p.textContent, chips: [...p.querySelectorAll('.mp-chg')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.title)};")
+            thr_moved = sorted(i for i, e in ents.items() if i.startswith("thr:") and e["kind"] == "renamed")
+            check("the origin's roster marks a renamed thread and lists the removed activities",
+                  thr_moved and any("renamed from " + ents[t]["was"] in c for t in thr_moved for c in roster["chips"]) and
+                  "Removed since" in roster["text"], (thr_moved, roster["chips"], roster["text"][-200:]))
+            js("document.querySelector('[data-lens=\"changed\"]').click()")
         check("the tab wrote nothing", js("return window.__writes") == [], js("return window.__writes"))
     finally:
         if sid:
@@ -200,9 +231,11 @@ def main() -> int:
                 pass
         ui.terminate()
         ui.wait(timeout=10)
-    print(f"\n{'ALL PASS' if not fails else str(len(fails)) + ' FAIL'}")
     return 1 if fails else 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main(FIXTURE, "plain")
+    main(FIXTURE_CHANGED, "changed")
+    print(f"\n{'ALL PASS' if not fails else str(len(fails)) + ' FAIL'}")
+    sys.exit(1 if fails else 0)

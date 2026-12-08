@@ -3087,6 +3087,12 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .lens-changed .at-part.lm-changed .at-sym { stroke: var(--mp-changed); }
 .lens-changed .mp-gl.lm-changed .mp-gl-tab { border-color: var(--mp-changed); }
 .mp-lens.on.lens-k-changed { border-color: var(--mp-changed); background: color-mix(in oklch, var(--mp-changed) 14%, transparent); }
+.lens-changed .mp-crow.lm-changed, .lens-changed .mp-ccard-l.lm-changed { outline: 2px solid var(--mp-changed); outline-offset: -2px; }
+.lens-changed .mp-cmark.lm-changed { stroke: var(--mp-changed); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.mp-cghost { display: none; fill: none; stroke: var(--mp-changed); stroke-width: 1.4; stroke-dasharray: 2 2; vector-effect: non-scaling-stroke; }
+.show-changed .mp-cghost { display: inline; }
+.mp-cgone { color: var(--mp-changed); text-decoration: line-through; }
+.mp-chg.on { display: inline-block; margin-left: 4px; }
 .mp-lens.on.lens-k-bench-only, .mp-lens.on.lens-k-unreached { border-color: var(--warning); background: color-mix(in oklch, var(--warning) 14%, transparent); }
 .lens-bench-only .lm-bench-only > rect, .lens-bench-only .mp-f.lm-bench-only > .mp-f-rect, .lens-bench-only .mp-p.lm-bench-only > .mp-p-rect,
 .lens-unreached .lm-unreached > rect, .lens-unreached .mp-f.lm-unreached > .mp-f-rect, .lens-unreached .mp-p.lm-unreached > .mp-p-rect { stroke: var(--warning); stroke-width: 2.6; stroke-dasharray: none; }

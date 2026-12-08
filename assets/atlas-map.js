@@ -616,6 +616,7 @@
       return String(f.id).replace(/^[a-z]+:([^:]+:)?/, "");
     }
     ghostFps.forEach(function (f) {
+      if (f.kind === "activity") return;
       var ch = CHANGED[f.id];
       var g = tokEl(el("g", { "class": "mp-ghost k-" + f.kind, "data-id": f.id }, gGhosts), tierOf[f.id]);
       el("rect", { "class": "mp-ghost-rect", x: fx(f.x), y: fx(f.y), width: fx(f.w), height: fx(f.h), rx: 5 }, g);
@@ -2442,7 +2443,9 @@
       if (!planeById[p] || !planeById[p].drawn) return;
       PLX[p] = PLANES[p]({ G: G, MAP: MAP, VOC: VOC, fp: fp, el: el, esc: esc, fx: fx, pathD: pathD, tokEl: tokEl, tierOf: tierOf, labels: labels,
                            root: gOver.parentNode, nameOf: nameOf, tagHTML: tagHTML, originTile: function () { return ORIGIN ? ORIGIN.tile : null; },
-                           lensOf: function (a) { return lensMarks[a] || []; } });
+                           lensOf: function (a) { return lensMarks[a] || []; }, changeOf: function (a) { return CHANGED[a] || null; }, changes: CHANGED,
+                           changeBase: CHANGES ? CHANGES.base || null : null,
+                           ghosts: ghostFps.filter(function (gh) { return gh.kind === "activity"; }) });
     });
     drawLensChips();
     setHideUnc(false);
