@@ -51466,6 +51466,18 @@
      "class": "no-device",
      "words": "reaches no device the image names"
     }
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ble-link",
+      "BLE link",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
    }
   ],
   "act:ble-svc-init": [
@@ -51501,6 +51513,18 @@
      "class": "no-device",
      "words": "reaches no device the image names"
     }
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ble-link",
+      "BLE link",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
    }
   ],
   "act:button-isr": [
@@ -51533,6 +51557,18 @@
      "class": "no-device",
      "words": "reaches no device the image names"
     }
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
    }
   ],
   "act:drift-check": [
@@ -51583,6 +51619,11 @@
     "plane": "feat",
     "chips": [
      [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ],
+     [
       "feat:charging",
       "Charging",
       "?"
@@ -51591,14 +51632,9 @@
       "feat:ph-measurement",
       "pH measurement",
       "?"
-     ],
-     [
-      "feat:ph-temp-comp",
-      "Temperature compensation",
-      "?"
      ]
     ],
-    "more": 1,
+    "more": 2,
     "break": null
    },
    {
@@ -51657,6 +51693,18 @@
      "class": "no-device",
      "words": "reaches no device the image names"
     }
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ble-link",
+      "BLE link",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
    }
   ],
   "act:log-fetch": [
@@ -51692,6 +51740,18 @@
      "class": "no-device",
      "words": "reaches no device the image names"
     }
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ble-link",
+      "BLE link",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
    }
   ],
   "act:logstore-flush": [
@@ -51730,6 +51790,21 @@
     ],
     "more": 0,
     "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:log-storage",
+      "Log storage",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "hop",
+     "words": "the image shows a break: Log storage to BLE link"
+    }
    }
   ],
   "act:logstore-init": [
@@ -51764,6 +51839,21 @@
     "break": {
      "class": "no-device",
      "words": "reaches no device the image names"
+    }
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:log-storage",
+      "Log storage",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "hop",
+     "words": "the image shows a break: Log storage to BLE link"
     }
    }
   ],
@@ -51800,6 +51890,18 @@
      "class": "no-device",
      "words": "reaches no device the image names"
     }
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
    }
   ],
   "act:ph-sample": [
@@ -51853,13 +51955,13 @@
     "plane": "feat",
     "chips": [
      [
-      "feat:charging",
-      "Charging",
-      "?"
-     ],
-     [
       "feat:ph-measurement",
       "pH measurement",
+      ""
+     ],
+     [
+      "feat:charging",
+      "Charging",
       "?"
      ],
      [
@@ -51924,6 +52026,18 @@
      "class": "no-device",
      "words": "reaches no device the image names"
     }
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
    }
   ],
   "act:pl1-sm-boot": [
@@ -51956,6 +52070,18 @@
      "class": "no-device",
      "words": "reaches no device the image names"
     }
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
    }
   ],
   "act:pl1-sm-idle": [
@@ -51988,6 +52114,18 @@
      "class": "no-device",
      "words": "reaches no device the image names"
     }
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
    }
   ],
   "act:pl1-sm-logging": [
@@ -52020,6 +52158,18 @@
      "class": "no-device",
      "words": "reaches no device the image names"
     }
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
    }
   ],
   "act:pl1-sm-low-batt": [
@@ -52052,6 +52202,18 @@
      "class": "no-device",
      "words": "reaches no device the image names"
     }
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
    }
   ],
   "act:pl1-sm-sync": [
@@ -52084,6 +52246,18 @@
      "class": "no-device",
      "words": "reaches no device the image names"
     }
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
    }
   ],
   "act:power-watch": [
@@ -52139,7 +52313,7 @@
      [
       "feat:charging",
       "Charging",
-      "?"
+      ""
      ],
      [
       "feat:ph-measurement",
@@ -52226,7 +52400,7 @@
      [
       "feat:charging",
       "Charging",
-      "?"
+      ""
      ]
     ],
     "more": 0,
@@ -52285,6 +52459,18 @@
      "class": "no-device",
      "words": "reaches no device the image names"
     }
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
    }
   ],
   "act:soak": [
@@ -52335,6 +52521,11 @@
     "plane": "feat",
     "chips": [
      [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ],
+     [
       "feat:charging",
       "Charging",
       "?"
@@ -52343,14 +52534,9 @@
       "feat:ph-measurement",
       "pH measurement",
       "?"
-     ],
-     [
-      "feat:ph-temp-comp",
-      "Temperature compensation",
-      "?"
      ]
     ],
-    "more": 1,
+    "more": 2,
     "break": null
    },
    {
@@ -52770,6 +52956,18 @@
     ],
     "more": 0,
     "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
    }
   ],
   "cfg:AFE_OVERSAMPLE": [
@@ -52805,6 +53003,18 @@
      [
       "cfg:AFE_OVERSAMPLE",
       "AFE_OVERSAMPLE",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
       ""
      ]
     ],
@@ -52850,6 +53060,18 @@
     ],
     "more": 0,
     "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
    }
   ],
   "cfg:ISENSE_AVG": [
@@ -52890,6 +53112,18 @@
     ],
     "more": 0,
     "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
    }
   ],
   "cfg:LOGSTORE_DAYS": [
@@ -52925,6 +53159,21 @@
     ],
     "more": 0,
     "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:log-storage",
+      "Log storage",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "hop",
+     "words": "the image shows a break: Log storage to BLE link"
+    }
    }
   ],
   "cfg:LOGSTORE_FLUSH_MS": [
@@ -52960,6 +53209,21 @@
     ],
     "more": 0,
     "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:log-storage",
+      "Log storage",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "hop",
+     "words": "the image shows a break: Log storage to BLE link"
+    }
    }
   ],
   "cfg:PH_CAL_POINTS": [
@@ -52990,6 +53254,18 @@
      [
       "cfg:PH_CAL_POINTS",
       "PH_CAL_POINTS",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
       ""
      ]
     ],
@@ -53216,7 +53492,7 @@
      [
       "feat:ph-measurement",
       "pH measurement",
-      "?"
+      ""
      ],
      [
       "feat:ph-temp-comp",
@@ -53305,7 +53581,7 @@
      [
       "feat:charging",
       "Charging",
-      "?"
+      ""
      ]
     ],
     "more": 0,
@@ -53389,7 +53665,7 @@
      [
       "feat:charging",
       "Charging",
-      "?"
+      ""
      ],
      [
       "feat:power-tree",
@@ -53472,7 +53748,10 @@
      ]
     ],
     "more": 0,
-    "break": null
+    "break": {
+     "class": "hop",
+     "words": "the image shows a break: Log storage to BLE link"
+    }
    }
   ],
   "code:fw:lib/ph_cal": [
@@ -53614,7 +53893,7 @@
      [
       "feat:charging",
       "Charging",
-      "?"
+      ""
      ],
      [
       "feat:ph-measurement",
@@ -53844,7 +54123,10 @@
      ]
     ],
     "more": 0,
-    "break": null
+    "break": {
+     "class": "hop",
+     "words": "the image shows a break: Log storage to BLE link"
+    }
    },
    {
     "plane": "sch",
@@ -53984,7 +54266,7 @@
      [
       "feat:charging",
       "Charging",
-      "?"
+      ""
      ],
      [
       "feat:ph-measurement",
@@ -54081,7 +54363,7 @@
      [
       "feat:charging",
       "Charging",
-      "?"
+      ""
      ]
     ],
     "more": 0,
@@ -54223,7 +54505,7 @@
      [
       "feat:charging",
       "Charging",
-      "?"
+      ""
      ],
      [
       "feat:power-tree",
@@ -54363,7 +54645,7 @@
      [
       "feat:ph-measurement",
       "pH measurement",
-      "?"
+      ""
      ],
      [
       "feat:ph-temp-comp",
@@ -54451,7 +54733,10 @@
      ]
     ],
     "more": 0,
-    "break": null
+    "break": {
+     "class": "hop",
+     "words": "the image shows a break: Log storage to BLE link"
+    }
    },
    {
     "plane": "sch",
@@ -54521,7 +54806,7 @@
      [
       "feat:power-tree",
       "Power tree",
-      "?"
+      ""
      ]
     ],
     "more": 0,
@@ -55758,9 +56043,9 @@
     "plane": "feat",
     "chips": [
      [
-      "feat:ph-measurement",
-      "pH measurement",
-      ""
+      "feat:ph-temp-comp",
+      "Temperature compensation",
+      "?"
      ]
     ],
     "more": 0,
@@ -57612,9 +57897,9 @@
     "plane": "feat",
     "chips": [
      [
-      "feat:ph-measurement",
-      "pH measurement",
-      ""
+      "feat:ph-temp-comp",
+      "Temperature compensation",
+      "?"
      ]
     ],
     "more": 0,
@@ -60422,9 +60707,9 @@
     "plane": "feat",
     "chips": [
      [
-      "feat:ph-measurement",
-      "pH measurement",
-      ""
+      "feat:ph-temp-comp",
+      "Temperature compensation",
+      "?"
      ]
     ],
     "more": 0,
@@ -60673,9 +60958,9 @@
     "plane": "feat",
     "chips": [
      [
-      "feat:ph-measurement",
-      "pH measurement",
-      ""
+      "feat:ph-temp-comp",
+      "Temperature compensation",
+      "?"
      ]
     ],
     "more": 0,
@@ -61982,6 +62267,18 @@
     "break": null
    },
    {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
     "plane": "sch",
     "chips": [
      [
@@ -62043,6 +62340,18 @@
       "pin:PA8",
       "PA8",
       "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
      ]
     ],
     "more": 0,
@@ -62116,6 +62425,18 @@
     "break": null
    },
    {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
     "plane": "sch",
     "chips": [
      [
@@ -62165,6 +62486,18 @@
       "pin:PA9",
       "PA9",
       "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
      ]
     ],
     "more": 0,
@@ -62226,6 +62559,18 @@
     ],
     "more": 0,
     "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ble-link",
+      "BLE link",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
    }
   ],
   "periph:RCC": [
@@ -62256,6 +62601,18 @@
      [
       "periph:RCC",
       "RCC",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
       ""
      ]
     ],
@@ -62306,6 +62663,21 @@
     ],
     "more": 1,
     "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:log-storage",
+      "Log storage",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "hop",
+     "words": "the image shows a break: Log storage to BLE link"
+    }
    },
    {
     "plane": "sch",
@@ -63315,7 +63687,7 @@
      [
       "feat:ph-measurement",
       "pH measurement",
-      "?"
+      ""
      ],
      [
       "feat:charging",
@@ -63412,7 +63784,7 @@
      [
       "feat:charging",
       "Charging",
-      "?"
+      ""
      ],
      [
       "feat:ph-measurement",
@@ -63560,7 +63932,10 @@
      ]
     ],
     "more": 0,
-    "break": null
+    "break": {
+     "class": "hop",
+     "words": "the image shows a break: Log storage to BLE link"
+    }
    }
   ],
   "req:PL-006": [
@@ -63613,6 +63988,18 @@
     ],
     "more": 0,
     "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
    }
   ],
   "st:pl1_sm:LOGGING": [
@@ -63634,6 +64021,18 @@
      [
       "st:pl1_sm:LOGGING",
       "pl1_sm LOGGING",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
       ""
      ]
     ],
@@ -63665,6 +64064,18 @@
     ],
     "more": 0,
     "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
    }
   ],
   "st:pl1_sm:SYNC": [
@@ -63686,6 +64097,18 @@
      [
       "st:pl1_sm:SYNC",
       "pl1_sm SYNC",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
       ""
      ]
     ],
