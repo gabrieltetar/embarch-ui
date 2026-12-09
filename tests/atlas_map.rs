@@ -240,6 +240,18 @@ fn the_binding_and_product_planes_draw_every_token_their_built_graph_names_from_
 }
 
 #[test]
+fn the_core_sample_draws_the_served_cells_and_computes_no_cut() {
+    let g: Value = serde_json::from_str(FIXTURE_CODE).expect("the PL-1 code-plane fixture parses");
+    let cells = g["sample"]["hw:main:U6"].as_array().expect("U6 has a core sample");
+    assert!(cells.iter().any(|c| c["break"].is_object()), "the U6 sample carries a break");
+    for c in cells {
+        assert!(FIRMWARE_PLANES.contains(&c["plane"].as_str().unwrap()) || ["feat", "sch"].contains(&c["plane"].as_str().unwrap()));
+    }
+    assert!(MAP_JS.contains("G.sample") && MAP_JS.contains("SAMPLE[cur]"), "the core strip reads the served sample");
+    assert!(STYLE_CSS.contains(".mp-core-sbreak") && STYLE_CSS.contains(".mp-sghost"), "break chips and the hover ghost are styled");
+}
+
+#[test]
 fn a_strip_footprint_is_never_drawn_as_a_tile_or_a_block() {
     for f in graph_v4()["map"]["footprints"].as_array().unwrap() {
         let kind = f["kind"].as_str().unwrap();

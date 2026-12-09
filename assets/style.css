@@ -3349,3 +3349,8 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .mp-ptag { flex-shrink: 0; margin-left: 4px; padding: 0 4px; border: 1px dashed var(--mp-proposed); border-radius: 4px; color: var(--mp-proposed); font-size: 10px; }
 .mp-pbar i.meter { width: 40px; position: relative; overflow: hidden; }
 .mp-pbar i.meter b { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); }
+.mp-core-cell { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.mp-core-sbreak { flex-shrink: 0; max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px dashed var(--warning); color: var(--warning); border-radius: 6px; padding: 2px 8px; font: 650 11.5px var(--font-ui); }
+.mp-core-sbreak.brk-hop { border-color: var(--danger); color: var(--danger); }
+.mp-core-sbreak.brk-no-requirement, .mp-core-sbreak.brk-no-activity { border-color: var(--text-tertiary); color: var(--text-secondary); }
+.mp-sghost { fill: color-mix(in oklch, var(--accent) 12%, transparent); stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; pointer-events: none; }

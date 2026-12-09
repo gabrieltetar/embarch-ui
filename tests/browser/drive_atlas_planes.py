@@ -281,6 +281,36 @@ def main(fixture: Path, phase: str) -> int:
                 time.sleep(0.3)
                 tiles[p] = js("return [...document.querySelectorAll('.mp-out[data-id=\"ext:phone-app\"]')].filter(e => getComputedStyle(e).display !== 'none').length + ':' + [...document.querySelectorAll('[data-id=\"ext:phone-app\"]')].length")
             check("ext:phone-app is one tile on every plane", all(v == "1:1" for v in tiles.values()), tiles)
+            cells_js = "return [...document.querySelectorAll('#atlas-core .mp-core-cell')].map(c => [c.getAttribute('data-cell'), [...c.querySelectorAll('[data-core]')].map(b => b.getAttribute('data-core')), [...c.querySelectorAll('.mp-core-sbreak')].map(b => b.title)])"
+            js("window.__atlas.select(null)")
+            js("window.__atlas.go('hw:main:R17')")
+            time.sleep(1.0)
+            cells = js(cells_js)
+            want = [[c["plane"], [x[0] for x in c["chips"]], ([c["break"]["class"] + ": " + c["break"]["words"]] if c["break"] else [])] for c in g["sample"]["hw:main:R17"]]
+            check("the core sample of R17 draws the served cells, top plane first", cells == want and [c[0] for c in cells][:3] == ["prod", "code", "bind"], (cells, want))
+            walk, at, near_walk = [], "hw:main:R17", []
+            for _ in range(3):
+                at = g["near"][at]["above"][0][0]
+                near_walk.append(at)
+                js("window.__atlas.key(']')")
+                time.sleep(0.6)
+                walk.append(state()["sel"])
+            check("the scripted ] walk from R17 equals q near's plane-up pointers, and each stop is a chip of the R17 sample",
+                  walk == near_walk and all(any(w in c[1] for c in want) for w in walk), (walk, near_walk))
+            js("window.__atlas.go('hw:main:U6')")
+            time.sleep(1.0)
+            cells = js(cells_js)
+            brk = [b for c in cells for b in c[2]]
+            check("the U6 sample shows its break chips, by class", any(b.startswith("hop: ") and "Log storage to BLE link" in b for b in brk) and
+                  any(b.startswith("no-requirement: ") for b in brk) and js("return document.querySelectorAll('#atlas-core .mp-core-sbreak.brk-hop').length") == 1, brk)
+            js("var c = document.querySelector('#atlas-core .mp-core-cell[data-cell=\"bind\"] [data-core]'); c.dispatchEvent(new MouseEvent('mouseover', {bubbles: true}))")
+            time.sleep(0.3)
+            ghost = js("return [...document.querySelectorAll('#atlas-map .mp-sghost')].map(e => e.getAttribute('data-of'))")
+            bind_cell = next(c for c in cells if c[0] == "bind")
+            check("hovering a cell ghosts that plane's part of the cut on the map", ghost and set(ghost) <= set(bind_cell[1]), (ghost, bind_cell))
+            js("var c = document.querySelector('#atlas-core .mp-core-cell[data-cell=\"bind\"]'); c.dispatchEvent(new MouseEvent('mouseout', {bubbles: true, relatedTarget: document.body}))")
+            time.sleep(0.2)
+            check("leaving the cell clears the ghost", js("return document.querySelectorAll('#atlas-map .mp-sghost').length") == 0)
         if phase == "changed":
             js("window.__atlas.select(null)")
             js("document.querySelector('.mp-slab[data-plane=\"prod\"]').click()")

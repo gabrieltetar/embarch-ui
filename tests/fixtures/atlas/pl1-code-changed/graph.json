@@ -51431,5 +51431,12267 @@
    "reach": "product",
    "in": "periph:RADIO"
   }
- ]
+ ],
+ "sample": {
+  "act:advertise-handler": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-003",
+      "PL-003",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "act:advertise-handler",
+      "work advertise_work",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-device",
+     "words": "reaches no device the image names"
+    }
+   }
+  ],
+  "act:ble-svc-init": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-003",
+      "PL-003",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "act:ble-svc-init",
+      "ble svc init",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-device",
+     "words": "reaches no device the image names"
+    }
+   }
+  ],
+  "act:button-isr": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "act:button-isr",
+      "irq 4, 5",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-device",
+     "words": "reaches no device the image names"
+    }
+   }
+  ],
+  "act:drift-check": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ],
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ],
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ]
+    ],
+    "more": 3,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      "?"
+     ],
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      "?"
+     ],
+     [
+      "feat:ph-temp-comp",
+      "Temperature compensation",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:gain-filter",
+      "Gain and anti-alias filter",
+      "?"
+     ],
+     [
+      "grp:main:probe-buffer",
+      "Probe input buffer",
+      "?"
+     ],
+     [
+      "grp:main:rt1",
+      "Probe temperature divider",
+      "?"
+     ]
+    ],
+    "more": 39,
+    "break": null
+   }
+  ],
+  "act:log-erase": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-003",
+      "PL-003",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "act:log-erase",
+      "GATT write log_erase",
+      "Δ"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-device",
+     "words": "reaches no device the image names"
+    }
+   }
+  ],
+  "act:log-fetch": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-003",
+      "PL-003",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "act:log-fetch",
+      "log fetch",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-device",
+     "words": "reaches no device the image names"
+    }
+   }
+  ],
+  "act:logstore-flush": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-004",
+      "PL-004",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "act:logstore-flush",
+      "work flush_work",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:logflash",
+      "logflash",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "act:logstore-init": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-004",
+      "PL-004",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "act:logstore-init",
+      "logstore init",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-device",
+     "words": "reaches no device the image names"
+    }
+   }
+  ],
+  "act:ph-logger-init": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "act:ph-logger-init",
+      "ph logger init",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-device",
+     "words": "reaches no device the image names"
+    }
+   }
+  ],
+  "act:ph-sample": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "act:ph-sample",
+      "Sample pH",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ],
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ],
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ]
+    ],
+    "more": 3,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      "?"
+     ],
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      "?"
+     ],
+     [
+      "feat:ph-temp-comp",
+      "Temperature compensation",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:gain-filter",
+      "Gain and anti-alias filter",
+      "?"
+     ],
+     [
+      "grp:main:probe-buffer",
+      "Probe input buffer",
+      "?"
+     ],
+     [
+      "grp:main:rt1",
+      "Probe temperature divider",
+      "?"
+     ]
+    ],
+    "more": 39,
+    "break": null
+   }
+  ],
+  "act:pl1-sm-batt-listener": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "act:pl1-sm-batt-listener",
+      "pl1 sm batt listener",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-device",
+     "words": "reaches no device the image names"
+    }
+   }
+  ],
+  "act:pl1-sm-boot": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "act:pl1-sm-boot",
+      "state BOOT",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-device",
+     "words": "reaches no device the image names"
+    }
+   }
+  ],
+  "act:pl1-sm-idle": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "act:pl1-sm-idle",
+      "state IDLE",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-device",
+     "words": "reaches no device the image names"
+    }
+   }
+  ],
+  "act:pl1-sm-logging": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "act:pl1-sm-logging",
+      "state LOGGING",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-device",
+     "words": "reaches no device the image names"
+    }
+   }
+  ],
+  "act:pl1-sm-low-batt": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "act:pl1-sm-low-batt",
+      "state LOW_BATT",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-device",
+     "words": "reaches no device the image names"
+    }
+   }
+  ],
+  "act:pl1-sm-sync": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "act:pl1-sm-sync",
+      "state SYNC",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-device",
+     "words": "reaches no device the image names"
+    }
+   }
+  ],
+  "act:power-watch": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "act:power-watch",
+      "power_mon thread",
+      "Δ"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ],
+     [
+      "dt:isense",
+      "isense",
+      "!"
+     ],
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ]
+    ],
+    "more": 3,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      "?"
+     ],
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      "?"
+     ],
+     [
+      "feat:ph-temp-comp",
+      "Temperature compensation",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:gain-filter",
+      "Gain and anti-alias filter",
+      "?"
+     ],
+     [
+      "grp:main:probe-buffer",
+      "Probe input buffer",
+      "?"
+     ],
+     [
+      "grp:main:rt1",
+      "Probe temperature divider",
+      "?"
+     ]
+    ],
+    "more": 39,
+    "break": null
+   }
+  ],
+  "act:shell-charger": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "act:shell-charger",
+      "bench: charger",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:charger",
+      "charger",
+      "?"
+     ],
+     [
+      "pin:PB2",
+      "PB2",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:charger",
+      "Charger",
+      "?"
+     ],
+     [
+      "hw:main:C10",
+      "C10 CC0402-4u7",
+      "?"
+     ],
+     [
+      "hw:main:C9",
+      "C9 CC0402-4u7",
+      "?"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   }
+  ],
+  "act:shell-factory": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "act:shell-factory",
+      "bench: factory",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-device",
+     "words": "reaches no device the image names"
+    }
+   }
+  ],
+  "act:soak": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "act:soak",
+      "soak thread",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ],
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ],
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ]
+    ],
+    "more": 3,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      "?"
+     ],
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      "?"
+     ],
+     [
+      "feat:ph-temp-comp",
+      "Temperature compensation",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:gain-filter",
+      "Gain and anti-alias filter",
+      "?"
+     ],
+     [
+      "grp:main:probe-buffer",
+      "Probe input buffer",
+      "?"
+     ],
+     [
+      "grp:main:rt1",
+      "Probe temperature divider",
+      "?"
+     ]
+    ],
+    "more": 39,
+    "break": null
+   }
+  ],
+  "api:adc_afe_driver_api": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "api:adc_afe_driver_api",
+      "adc_afe_driver_api",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ],
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      "?"
+     ],
+     [
+      "feat:ph-temp-comp",
+      "Temperature compensation",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:gain-filter",
+      "Gain and anti-alias filter",
+      "?"
+     ],
+     [
+      "grp:main:probe-buffer",
+      "Probe input buffer",
+      "?"
+     ],
+     [
+      "grp:main:rt1",
+      "Probe temperature divider",
+      "?"
+     ]
+    ],
+    "more": 17,
+    "break": null
+   }
+  ],
+  "api:adc_driver_api": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "api:adc_driver_api",
+      "adc_driver_api",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ],
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ],
+     [
+      "pin:PA1",
+      "PA1",
+      "?"
+     ]
+    ],
+    "more": 2,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      "?"
+     ],
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      "?"
+     ],
+     [
+      "feat:ph-temp-comp",
+      "Temperature compensation",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:gain-filter",
+      "Gain and anti-alias filter",
+      "?"
+     ],
+     [
+      "grp:main:probe-buffer",
+      "Probe input buffer",
+      "?"
+     ],
+     [
+      "grp:main:rt1",
+      "Probe temperature divider",
+      "?"
+     ]
+    ],
+    "more": 39,
+    "break": null
+   }
+  ],
+  "api:charger_driver_api": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "api:charger_driver_api",
+      "charger_driver_api",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:charger",
+      "charger",
+      "?"
+     ],
+     [
+      "pin:PB2",
+      "PB2",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:charger",
+      "Charger",
+      "?"
+     ],
+     [
+      "hw:main:C10",
+      "C10 CC0402-4u7",
+      "?"
+     ],
+     [
+      "hw:main:C9",
+      "C9 CC0402-4u7",
+      "?"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   }
+  ],
+  "api:flash_driver_api": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "api:flash_driver_api",
+      "flash_driver_api",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:logflash",
+      "logflash",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "api:isense_driver_api": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "api:isense_driver_api",
+      "isense_driver_api",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:isense",
+      "isense",
+      "!"
+     ],
+     [
+      "pin:PA1",
+      "PA1",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      "?"
+     ],
+     [
+      "feat:power-tree",
+      "Power tree",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:battery",
+      "Battery connector",
+      "?"
+     ],
+     [
+      "grp:main:charge-sense",
+      "Charge-current sense amplifier",
+      "?"
+     ],
+     [
+      "hw:main:C15",
+      "C15 CC0402-10u",
+      "?"
+     ]
+    ],
+    "more": 13,
+    "break": null
+   }
+  ],
+  "cfg:AFE_GAIN": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/adc_afe",
+      "drivers/adc_afe",
+      "?"
+     ],
+     [
+      "code:fw:lib/ph_cal",
+      "lib/ph_cal",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "cfg:AFE_GAIN",
+      "AFE_GAIN",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "cfg:AFE_OVERSAMPLE": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/adc_afe",
+      "drivers/adc_afe",
+      "?"
+     ],
+     [
+      "code:fw:lib/ph_cal",
+      "lib/ph_cal",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "cfg:AFE_OVERSAMPLE",
+      "AFE_OVERSAMPLE",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "cfg:CHARGER_LIMIT_MA": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/charger",
+      "drivers/charger",
+      "?"
+     ],
+     [
+      "code:fw:apps/pl1/src/power_mgr.c",
+      "apps/pl1/src/power_mgr.c",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "cfg:CHARGER_LIMIT_MA",
+      "CHARGER_LIMIT_MA",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "cfg:ISENSE_AVG": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/isense",
+      "drivers/isense",
+      "?"
+     ],
+     [
+      "code:fw:apps/pl1/src/power_mgr.c",
+      "apps/pl1/src/power_mgr.c",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "cfg:ISENSE_AVG",
+      "ISENSE_AVG",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "cfg:LOGSTORE_DAYS": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:lib/logstore",
+      "lib/logstore",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "cfg:LOGSTORE_DAYS",
+      "LOGSTORE_DAYS",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "cfg:LOGSTORE_FLUSH_MS": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:lib/logstore",
+      "lib/logstore",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "cfg:LOGSTORE_FLUSH_MS",
+      "LOGSTORE_FLUSH_MS",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "cfg:PH_CAL_POINTS": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:lib/ph_cal",
+      "lib/ph_cal",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "cfg:PH_CAL_POINTS",
+      "PH_CAL_POINTS",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "code:fw:apps/pl1/src/ble_svc.c": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:apps/pl1/src/ble_svc.c",
+      "apps/pl1/src/ble_svc.c",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ble-link",
+      "BLE link",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "code:fw:apps/pl1/src/ph_logger.c": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:apps/pl1/src/ph_logger.c",
+      "apps/pl1/src/ph_logger.c",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "code:fw:apps/pl1/src/power_mgr.c": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:apps/pl1/src/power_mgr.c",
+      "apps/pl1/src/power_mgr.c",
+      ""
+     ],
+     [
+      "code:fw:drivers/charger",
+      "drivers/charger",
+      "?"
+     ],
+     [
+      "code:fw:drivers/isense",
+      "drivers/isense",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:charger",
+      "charger",
+      "?"
+     ],
+     [
+      "cfg:CHARGER_LIMIT_MA",
+      "CHARGER_LIMIT_MA",
+      "?"
+     ],
+     [
+      "dt:isense",
+      "isense",
+      "!"
+     ]
+    ],
+    "more": 3,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ],
+     [
+      "feat:power-tree",
+      "Power tree",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:charger",
+      "Charger",
+      "?"
+     ],
+     [
+      "hw:main:C10",
+      "C10 CC0402-4u7",
+      "?"
+     ],
+     [
+      "hw:main:C9",
+      "C9 CC0402-4u7",
+      "?"
+     ]
+    ],
+    "more": 21,
+    "break": null
+   }
+  ],
+  "code:fw:drivers/adc_afe": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/adc_afe",
+      "drivers/adc_afe",
+      ""
+     ],
+     [
+      "code:fw:lib/ph_cal",
+      "lib/ph_cal",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ],
+     [
+      "cfg:AFE_GAIN",
+      "AFE_GAIN",
+      "?"
+     ],
+     [
+      "cfg:AFE_OVERSAMPLE",
+      "AFE_OVERSAMPLE",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      "?"
+     ],
+     [
+      "feat:ph-temp-comp",
+      "Temperature compensation",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:gain-filter",
+      "Gain and anti-alias filter",
+      "?"
+     ],
+     [
+      "grp:main:probe-buffer",
+      "Probe input buffer",
+      "?"
+     ],
+     [
+      "grp:main:rt1",
+      "Probe temperature divider",
+      "?"
+     ]
+    ],
+    "more": 17,
+    "break": null
+   }
+  ],
+  "code:fw:drivers/charger": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/charger",
+      "drivers/charger",
+      ""
+     ],
+     [
+      "code:fw:apps/pl1/src/power_mgr.c",
+      "apps/pl1/src/power_mgr.c",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:charger",
+      "charger",
+      "?"
+     ],
+     [
+      "cfg:CHARGER_LIMIT_MA",
+      "CHARGER_LIMIT_MA",
+      "?"
+     ],
+     [
+      "pin:PB2",
+      "PB2",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:charger",
+      "Charger",
+      "?"
+     ],
+     [
+      "hw:main:C10",
+      "C10 CC0402-4u7",
+      "?"
+     ],
+     [
+      "hw:main:C9",
+      "C9 CC0402-4u7",
+      "?"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   }
+  ],
+  "code:fw:drivers/isense": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/isense",
+      "drivers/isense",
+      ""
+     ],
+     [
+      "code:fw:apps/pl1/src/power_mgr.c",
+      "apps/pl1/src/power_mgr.c",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:isense",
+      "isense",
+      "!"
+     ],
+     [
+      "cfg:ISENSE_AVG",
+      "ISENSE_AVG",
+      "?"
+     ],
+     [
+      "pin:PA1",
+      "PA1",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      "?"
+     ],
+     [
+      "feat:power-tree",
+      "Power tree",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:battery",
+      "Battery connector",
+      "?"
+     ],
+     [
+      "grp:main:charge-sense",
+      "Charge-current sense amplifier",
+      "?"
+     ],
+     [
+      "hw:main:C15",
+      "C15 CC0402-10u",
+      "?"
+     ]
+    ],
+    "more": 13,
+    "break": null
+   }
+  ],
+  "code:fw:lib/logstore": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:lib/logstore",
+      "lib/logstore",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "cfg:LOGSTORE_DAYS",
+      "LOGSTORE_DAYS",
+      "?"
+     ],
+     [
+      "cfg:LOGSTORE_FLUSH_MS",
+      "LOGSTORE_FLUSH_MS",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:log-storage",
+      "Log storage",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "code:fw:lib/ph_cal": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:lib/ph_cal",
+      "lib/ph_cal",
+      ""
+     ],
+     [
+      "code:fw:drivers/adc_afe",
+      "drivers/adc_afe",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "cfg:PH_CAL_POINTS",
+      "PH_CAL_POINTS",
+      "?"
+     ],
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ],
+     [
+      "cfg:AFE_GAIN",
+      "AFE_GAIN",
+      "?"
+     ]
+    ],
+    "more": 2,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ],
+     [
+      "feat:ph-temp-comp",
+      "Temperature compensation",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:gain-filter",
+      "Gain and anti-alias filter",
+      "?"
+     ],
+     [
+      "grp:main:probe-buffer",
+      "Probe input buffer",
+      "?"
+     ],
+     [
+      "grp:main:rt1",
+      "Probe temperature divider",
+      "?"
+     ]
+    ],
+    "more": 17,
+    "break": null
+   }
+  ],
+  "code:zephyr:drivers/adc/adc_stm32": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/adc/adc_stm32",
+      "drivers/adc/adc_stm32",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ],
+     [
+      "dt:vbat",
+      "vbat",
+      "?"
+     ],
+     [
+      "periph:ADC1",
+      "ADC1",
+      "?"
+     ]
+    ],
+    "more": 4,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      "?"
+     ],
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      "?"
+     ],
+     [
+      "feat:ph-temp-comp",
+      "Temperature compensation",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:gain-filter",
+      "Gain and anti-alias filter",
+      "?"
+     ],
+     [
+      "grp:main:probe-buffer",
+      "Probe input buffer",
+      "?"
+     ],
+     [
+      "grp:main:rt1",
+      "Probe temperature divider",
+      "?"
+     ]
+    ],
+    "more": 39,
+    "break": null
+   }
+  ],
+  "code:zephyr:drivers/clock_control/clock_stm32": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/clock_control/clock_stm32",
+      "drivers/clock_control/clock_stm32",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "periph:RCC",
+      "RCC",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "code:zephyr:drivers/flash/spi_nor": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/flash/spi_nor",
+      "drivers/flash/spi_nor",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:logflash",
+      "logflash",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "code:zephyr:drivers/gpio/gpio_stm32": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/gpio/gpio_stm32",
+      "drivers/gpio/gpio_stm32",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "periph:GPIOA",
+      "GPIOA",
+      "?"
+     ],
+     [
+      "periph:GPIOB",
+      "GPIOB",
+      "?"
+     ],
+     [
+      "pin:PA4",
+      "PA4",
+      "?"
+     ]
+    ],
+    "more": 3,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:log-flash",
+      "SPI flash",
+      "?"
+     ],
+     [
+      "hw:main:C34",
+      "C34 CC0402-100n",
+      "?"
+     ],
+     [
+      "hw:main:R26",
+      "R26 RC0402-100k",
+      "?"
+     ]
+    ],
+    "more": 18,
+    "break": null
+   }
+  ],
+  "code:zephyr:drivers/spi/spi_ll_stm32": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/spi/spi_ll_stm32",
+      "drivers/spi/spi_ll_stm32",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:spi1",
+      "spi1",
+      "?"
+     ],
+     [
+      "periph:SPI1",
+      "SPI1",
+      "?"
+     ],
+     [
+      "pin:PA4",
+      "PA4",
+      "?"
+     ]
+    ],
+    "more": 3,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:log-storage",
+      "Log storage",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:log-flash",
+      "SPI flash",
+      "?"
+     ],
+     [
+      "hw:main:C34",
+      "C34 CC0402-100n",
+      "?"
+     ],
+     [
+      "hw:main:R26",
+      "R26 RC0402-100k",
+      "?"
+     ]
+    ],
+    "more": 4,
+    "break": null
+   }
+  ],
+  "code:zephyr:subsys/bluetooth": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:subsys/bluetooth",
+      "subsys/bluetooth",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "periph:RADIO",
+      "RADIO",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ble-link",
+      "BLE link",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "dt:adc1": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/adc/adc_stm32",
+      "drivers/adc/adc_stm32",
+      "?"
+     ],
+     [
+      "api:adc_driver_api",
+      "adc_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 3,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:adc1",
+      "adc1",
+      ""
+     ],
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ],
+     [
+      "pin:PA1",
+      "PA1",
+      "?"
+     ]
+    ],
+    "more": 2,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      "?"
+     ],
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      "?"
+     ],
+     [
+      "feat:ph-temp-comp",
+      "Temperature compensation",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:gain-filter",
+      "Gain and anti-alias filter",
+      "?"
+     ],
+     [
+      "grp:main:probe-buffer",
+      "Probe input buffer",
+      "?"
+     ],
+     [
+      "grp:main:rt1",
+      "Probe temperature divider",
+      "?"
+     ]
+    ],
+    "more": 39,
+    "break": null
+   }
+  ],
+  "dt:charger": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/charger",
+      "drivers/charger",
+      "?"
+     ],
+     [
+      "api:charger_driver_api",
+      "charger_driver_api",
+      "?"
+     ],
+     [
+      "act:shell-charger",
+      "bench: charger",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:charger",
+      "charger",
+      ""
+     ],
+     [
+      "pin:PB2",
+      "PB2",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:charger",
+      "Charger",
+      "?"
+     ],
+     [
+      "hw:main:C10",
+      "C10 CC0402-4u7",
+      "?"
+     ],
+     [
+      "hw:main:C9",
+      "C9 CC0402-4u7",
+      "?"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   }
+  ],
+  "dt:i2c1": [
+   {
+    "plane": "code",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-driver",
+     "words": "no driver serves the node"
+    }
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:i2c1",
+      "i2c1",
+      ""
+     ],
+     [
+      "pin:PA10",
+      "PA10",
+      "?"
+     ],
+     [
+      "pin:PA9",
+      "PA9",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:j5",
+      "Storage and debug · HDR-1X5-2MM (J5)",
+      "?"
+     ],
+     [
+      "hw:main:C36",
+      "C36 CC0402-100n",
+      "?"
+     ],
+     [
+      "hw:main:J5",
+      "J5 HDR-1X5-2MM",
+      "?"
+     ]
+    ],
+    "more": 3,
+    "break": null
+   }
+  ],
+  "dt:isense": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/isense",
+      "drivers/isense",
+      "?"
+     ],
+     [
+      "api:isense_driver_api",
+      "isense_driver_api",
+      "?"
+     ],
+     [
+      "act:power-watch",
+      "power_mon thread",
+      "Δ"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:isense",
+      "isense",
+      "!"
+     ],
+     [
+      "pin:PA1",
+      "PA1",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      "?"
+     ],
+     [
+      "feat:power-tree",
+      "Power tree",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:battery",
+      "Battery connector",
+      "?"
+     ],
+     [
+      "grp:main:charge-sense",
+      "Charge-current sense amplifier",
+      "?"
+     ],
+     [
+      "hw:main:C15",
+      "C15 CC0402-10u",
+      "?"
+     ]
+    ],
+    "more": 13,
+    "break": null
+   }
+  ],
+  "dt:logflash": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-004",
+      "PL-004",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/flash/spi_nor",
+      "drivers/flash/spi_nor",
+      "?"
+     ],
+     [
+      "api:flash_driver_api",
+      "flash_driver_api",
+      "?"
+     ],
+     [
+      "act:logstore-flush",
+      "work flush_work",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:logflash",
+      "logflash",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "dt:ph_afe": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/adc_afe",
+      "drivers/adc_afe",
+      "?"
+     ],
+     [
+      "api:adc_afe_driver_api",
+      "adc_afe_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 3,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      ""
+     ],
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      "?"
+     ],
+     [
+      "feat:ph-temp-comp",
+      "Temperature compensation",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:gain-filter",
+      "Gain and anti-alias filter",
+      "?"
+     ],
+     [
+      "grp:main:probe-buffer",
+      "Probe input buffer",
+      "?"
+     ],
+     [
+      "grp:main:rt1",
+      "Probe temperature divider",
+      "?"
+     ]
+    ],
+    "more": 17,
+    "break": null
+   }
+  ],
+  "dt:spi1": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/spi/spi_ll_stm32",
+      "drivers/spi/spi_ll_stm32",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:spi1",
+      "spi1",
+      ""
+     ],
+     [
+      "pin:PA4",
+      "PA4",
+      "?"
+     ],
+     [
+      "pin:PA5",
+      "PA5",
+      "?"
+     ]
+    ],
+    "more": 2,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:log-storage",
+      "Log storage",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:log-flash",
+      "SPI flash",
+      "?"
+     ],
+     [
+      "hw:main:C34",
+      "C34 CC0402-100n",
+      "?"
+     ],
+     [
+      "hw:main:R26",
+      "R26 RC0402-100k",
+      "?"
+     ]
+    ],
+    "more": 4,
+    "break": null
+   }
+  ],
+  "dt:vbat": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/adc/adc_stm32",
+      "drivers/adc/adc_stm32",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:vbat",
+      "vbat",
+      ""
+     ],
+     [
+      "pin:PA3",
+      "PA3",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:power-tree",
+      "Power tree",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:vbat-divider",
+      "Battery voltage divider",
+      "?"
+     ],
+     [
+      "hw:main:C16",
+      "C16 CC0402-100n",
+      "?"
+     ],
+     [
+      "hw:main:R14",
+      "R14 RC0402-1M",
+      "?"
+     ]
+    ],
+    "more": 2,
+    "break": null
+   }
+  ],
+  "feat:ble-link": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-003",
+      "PL-003",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:apps/pl1/src/ble_svc.c",
+      "apps/pl1/src/ble_svc.c",
+      "?"
+     ],
+     [
+      "code:zephyr:subsys/bluetooth",
+      "subsys/bluetooth",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ble-link",
+      "BLE link",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "feat:charging": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:apps/pl1/src/power_mgr.c",
+      "apps/pl1/src/power_mgr.c",
+      ""
+     ],
+     [
+      "code:fw:drivers/charger",
+      "drivers/charger",
+      "?"
+     ],
+     [
+      "code:fw:drivers/isense",
+      "drivers/isense",
+      "?"
+     ]
+    ],
+    "more": 9,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ],
+     [
+      "dt:charger",
+      "charger",
+      "?"
+     ],
+     [
+      "dt:isense",
+      "isense",
+      "!"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "feat:log-storage": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-004",
+      "PL-004",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:lib/logstore",
+      "lib/logstore",
+      "?"
+     ],
+     [
+      "code:zephyr:drivers/spi/spi_ll_stm32",
+      "drivers/spi/spi_ll_stm32",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:spi1",
+      "spi1",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:log-storage",
+      "Log storage",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "hop",
+     "words": "the image shows a break: Log storage to BLE link"
+    }
+   }
+  ],
+  "feat:ph-measurement": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:apps/pl1/src/ph_logger.c",
+      "apps/pl1/src/ph_logger.c",
+      ""
+     ],
+     [
+      "code:fw:drivers/adc_afe",
+      "drivers/adc_afe",
+      "?"
+     ],
+     [
+      "code:fw:lib/ph_cal",
+      "lib/ph_cal",
+      ""
+     ]
+    ],
+    "more": 7,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ],
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "feat:ph-temp-comp": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-006",
+      "PL-006",
+      "?"
+     ],
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/adc_afe",
+      "drivers/adc_afe",
+      "?"
+     ],
+     [
+      "code:fw:lib/ph_cal",
+      "lib/ph_cal",
+      "?"
+     ],
+     [
+      "code:zephyr:drivers/adc/adc_stm32",
+      "drivers/adc/adc_stm32",
+      "?"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ],
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-temp-comp",
+      "Temperature compensation",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "feat:power-tree": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:apps/pl1/src/power_mgr.c",
+      "apps/pl1/src/power_mgr.c",
+      "?"
+     ],
+     [
+      "code:fw:drivers/isense",
+      "drivers/isense",
+      "?"
+     ],
+     [
+      "code:zephyr:drivers/adc/adc_stm32",
+      "drivers/adc/adc_stm32",
+      "?"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ],
+     [
+      "dt:isense",
+      "isense",
+      "!"
+     ],
+     [
+      "dt:vbat",
+      "vbat",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:power-tree",
+      "Power tree",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "grp:main:ant1": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ble-link",
+      "BLE link",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:ant1",
+      "Antenna matching network",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "grp:main:battery": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ],
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/isense",
+      "drivers/isense",
+      "?"
+     ],
+     [
+      "api:isense_driver_api",
+      "isense_driver_api",
+      "?"
+     ],
+     [
+      "act:power-watch",
+      "power_mon thread",
+      "Δ"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA1",
+      "PA1",
+      "?"
+     ],
+     [
+      "dt:isense",
+      "isense",
+      "!"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:power-tree",
+      "Power tree",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:battery",
+      "Battery connector",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "grp:main:charge-sense": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ],
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/isense",
+      "drivers/isense",
+      "?"
+     ],
+     [
+      "api:isense_driver_api",
+      "isense_driver_api",
+      "?"
+     ],
+     [
+      "act:power-watch",
+      "power_mon thread",
+      "Δ"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA1",
+      "PA1",
+      "?"
+     ],
+     [
+      "dt:isense",
+      "isense",
+      "!"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:charge-sense",
+      "Charge-current sense amplifier",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "grp:main:charger": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/charger",
+      "drivers/charger",
+      "?"
+     ],
+     [
+      "api:charger_driver_api",
+      "charger_driver_api",
+      "?"
+     ],
+     [
+      "act:shell-charger",
+      "bench: charger",
+      "?"
+     ]
+    ],
+    "more": 2,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PB2",
+      "PB2",
+      "?"
+     ],
+     [
+      "dt:charger",
+      "charger",
+      "?"
+     ],
+     [
+      "periph:GPIOB",
+      "GPIOB",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:charger",
+      "Charger",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "grp:main:d4": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/gpio/gpio_stm32",
+      "drivers/gpio/gpio_stm32",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA8",
+      "PA8",
+      "?"
+     ],
+     [
+      "periph:GPIOA",
+      "GPIOA",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:d4",
+      "MCU · LED-0402-GRN (D4)",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "grp:main:gain-filter": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/adc_afe",
+      "drivers/adc_afe",
+      "?"
+     ],
+     [
+      "api:adc_afe_driver_api",
+      "adc_afe_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ],
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:gain-filter",
+      "Gain and anti-alias filter",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "grp:main:hse-crystal": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:hse-crystal",
+      "32 MHz crystal",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "grp:main:j5": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/gpio/gpio_stm32",
+      "drivers/gpio/gpio_stm32",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA10",
+      "PA10",
+      "?"
+     ],
+     [
+      "pin:PA9",
+      "PA9",
+      "?"
+     ],
+     [
+      "pin:PB0",
+      "PB0",
+      "?"
+     ]
+    ],
+    "more": 3,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:j5",
+      "Storage and debug · HDR-1X5-2MM (J5)",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "grp:main:ldo-3v3": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:power-tree",
+      "Power tree",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:ldo-3v3",
+      "3.3 V LDO",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "grp:main:log-flash": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/spi/spi_ll_stm32",
+      "drivers/spi/spi_ll_stm32",
+      "?"
+     ],
+     [
+      "code:zephyr:drivers/gpio/gpio_stm32",
+      "drivers/gpio/gpio_stm32",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA4",
+      "PA4",
+      "?"
+     ],
+     [
+      "pin:PA5",
+      "PA5",
+      "?"
+     ],
+     [
+      "pin:PA6",
+      "PA6",
+      "?"
+     ]
+    ],
+    "more": 4,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:log-storage",
+      "Log storage",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "hop",
+     "words": "the image shows a break: Log storage to BLE link"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:log-flash",
+      "SPI flash",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "grp:main:lse-crystal": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:lse-crystal",
+      "32.768 kHz crystal",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "grp:main:mcu-core": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:mcu-core",
+      "MCU decoupling and reset",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "grp:main:probe-buffer": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/adc_afe",
+      "drivers/adc_afe",
+      "?"
+     ],
+     [
+      "api:adc_afe_driver_api",
+      "adc_afe_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ],
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:probe-buffer",
+      "Probe input buffer",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "grp:main:rt1": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/adc_afe",
+      "drivers/adc_afe",
+      "?"
+     ],
+     [
+      "api:adc_afe_driver_api",
+      "adc_afe_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ],
+     [
+      "pin:PA2",
+      "PA2",
+      "?"
+     ],
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ]
+    ],
+    "more": 2,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:rt1",
+      "Probe temperature divider",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "grp:main:swd": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:debug",
+      "Storage and debug",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:swd",
+      "SWD header",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "grp:main:u5": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:u5",
+      "pH front end · REF3025 (U5)",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "grp:main:usb-input": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:usb-input",
+      "USB-C input and protection",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "grp:main:vbat-divider": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/adc/adc_stm32",
+      "drivers/adc/adc_stm32",
+      "?"
+     ],
+     [
+      "api:adc_driver_api",
+      "adc_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 3,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA3",
+      "PA3",
+      "?"
+     ],
+     [
+      "dt:vbat",
+      "vbat",
+      "?"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:power-tree",
+      "Power tree",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:vbat-divider",
+      "Battery voltage divider",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:ANT1": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ble-link",
+      "BLE link",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:ANT1",
+      "ANT1 2450AT18",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C1": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/adc_afe",
+      "drivers/adc_afe",
+      "?"
+     ],
+     [
+      "api:adc_afe_driver_api",
+      "adc_afe_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ],
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C1",
+      "C1 CC0402-100p",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C10": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/charger",
+      "drivers/charger",
+      "?"
+     ],
+     [
+      "api:charger_driver_api",
+      "charger_driver_api",
+      "?"
+     ],
+     [
+      "act:shell-charger",
+      "bench: charger",
+      "?"
+     ]
+    ],
+    "more": 2,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PB2",
+      "PB2",
+      "?"
+     ],
+     [
+      "dt:charger",
+      "charger",
+      "?"
+     ],
+     [
+      "periph:GPIOB",
+      "GPIOB",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C10",
+      "C10 CC0402-4u7",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C11": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C11",
+      "C11 CC0402-10u",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C12": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:power-tree",
+      "Power tree",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C12",
+      "C12 CC0402-1u",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C13": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:power-tree",
+      "Power tree",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C13",
+      "C13 CC0402-1u",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C14": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:power-tree",
+      "Power tree",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C14",
+      "C14 CC0402-10u",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C15": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ],
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/isense",
+      "drivers/isense",
+      "?"
+     ],
+     [
+      "api:isense_driver_api",
+      "isense_driver_api",
+      "?"
+     ],
+     [
+      "act:power-watch",
+      "power_mon thread",
+      "Δ"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA1",
+      "PA1",
+      "?"
+     ],
+     [
+      "dt:isense",
+      "isense",
+      "!"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:power-tree",
+      "Power tree",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C15",
+      "C15 CC0402-10u",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C16": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/adc/adc_stm32",
+      "drivers/adc/adc_stm32",
+      "?"
+     ],
+     [
+      "api:adc_driver_api",
+      "adc_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 3,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA3",
+      "PA3",
+      "?"
+     ],
+     [
+      "dt:vbat",
+      "vbat",
+      "?"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:power-tree",
+      "Power tree",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C16",
+      "C16 CC0402-100n",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C17": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C17",
+      "C17 CC0402-100n",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C18": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C18",
+      "C18 CC0402-100n",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C19": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C19",
+      "C19 CC0402-100n",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C2": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/adc_afe",
+      "drivers/adc_afe",
+      "?"
+     ],
+     [
+      "api:adc_afe_driver_api",
+      "adc_afe_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ],
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C2",
+      "C2 CC0402-100n",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C20": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C20",
+      "C20 CC0402-100n",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C21": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C21",
+      "C21 CC0402-100n",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C22": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ],
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/isense",
+      "drivers/isense",
+      "?"
+     ],
+     [
+      "api:isense_driver_api",
+      "isense_driver_api",
+      "?"
+     ],
+     [
+      "act:power-watch",
+      "power_mon thread",
+      "Δ"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA1",
+      "PA1",
+      "?"
+     ],
+     [
+      "dt:isense",
+      "isense",
+      "!"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C22",
+      "C22 CC0402-100n",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C23": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C23",
+      "C23 CC0402-100n",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C24": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C24",
+      "C24 CC0402-4u7",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C25": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C25",
+      "C25 CC0402-4u7",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C26": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C26",
+      "C26 CC0402-100n",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C28": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C28",
+      "C28 CC0402-8p",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C29": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C29",
+      "C29 CC0402-8p",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C3": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/adc_afe",
+      "drivers/adc_afe",
+      "?"
+     ],
+     [
+      "api:adc_afe_driver_api",
+      "adc_afe_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ],
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C3",
+      "C3 CC0402-100n",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C30": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C30",
+      "C30 CC0402-10p",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C31": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ble-link",
+      "BLE link",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C31",
+      "C31 CC0402-0p8",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C32": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ble-link",
+      "BLE link",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C32",
+      "C32 CC0402-0p5",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C33": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C33",
+      "C33 CC0402-10p",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C34": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/spi/spi_ll_stm32",
+      "drivers/spi/spi_ll_stm32",
+      "?"
+     ],
+     [
+      "code:zephyr:drivers/gpio/gpio_stm32",
+      "drivers/gpio/gpio_stm32",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA4",
+      "PA4",
+      "?"
+     ],
+     [
+      "pin:PA5",
+      "PA5",
+      "?"
+     ],
+     [
+      "pin:PA6",
+      "PA6",
+      "?"
+     ]
+    ],
+    "more": 4,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:log-storage",
+      "Log storage",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "hop",
+     "words": "the image shows a break: Log storage to BLE link"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C34",
+      "C34 CC0402-100n",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C35": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:debug",
+      "Storage and debug",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C35",
+      "C35 CC0402-100n",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C36": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/gpio/gpio_stm32",
+      "drivers/gpio/gpio_stm32",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA10",
+      "PA10",
+      "?"
+     ],
+     [
+      "pin:PA9",
+      "PA9",
+      "?"
+     ],
+     [
+      "pin:PB0",
+      "PB0",
+      "?"
+     ]
+    ],
+    "more": 3,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C36",
+      "C36 CC0402-100n",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C37": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C37",
+      "C37 CC0402-100n",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C4": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/adc_afe",
+      "drivers/adc_afe",
+      "?"
+     ],
+     [
+      "api:adc_afe_driver_api",
+      "adc_afe_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ],
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C4",
+      "C4 CC0402-100n",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C5": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/adc_afe",
+      "drivers/adc_afe",
+      "?"
+     ],
+     [
+      "api:adc_afe_driver_api",
+      "adc_afe_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ],
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C5",
+      "C5 CC0402-1n",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C6": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C6",
+      "C6 CC0402-1u",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C7": [
+   {
+    "plane": "feat",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C7",
+      "C7 CC0402-10u",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C8": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/adc/adc_stm32",
+      "drivers/adc/adc_stm32",
+      "?"
+     ],
+     [
+      "api:adc_driver_api",
+      "adc_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 3,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA2",
+      "PA2",
+      "?"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ],
+     [
+      "periph:ADC1",
+      "ADC1",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C8",
+      "C8 CC0402-100n",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:C9": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/charger",
+      "drivers/charger",
+      "?"
+     ],
+     [
+      "api:charger_driver_api",
+      "charger_driver_api",
+      "?"
+     ],
+     [
+      "act:shell-charger",
+      "bench: charger",
+      "?"
+     ]
+    ],
+    "more": 2,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PB2",
+      "PB2",
+      "?"
+     ],
+     [
+      "dt:charger",
+      "charger",
+      "?"
+     ],
+     [
+      "periph:GPIOB",
+      "GPIOB",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:C9",
+      "C9 CC0402-4u7",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:D1": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/adc_afe",
+      "drivers/adc_afe",
+      "?"
+     ],
+     [
+      "api:adc_afe_driver_api",
+      "adc_afe_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ],
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:D1",
+      "D1 ESD5V0-D1",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:D2": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:D2",
+      "D2 SMF5V0",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:D3": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/charger",
+      "drivers/charger",
+      "?"
+     ],
+     [
+      "api:charger_driver_api",
+      "charger_driver_api",
+      "?"
+     ],
+     [
+      "act:shell-charger",
+      "bench: charger",
+      "?"
+     ]
+    ],
+    "more": 2,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PB2",
+      "PB2",
+      "?"
+     ],
+     [
+      "dt:charger",
+      "charger",
+      "?"
+     ],
+     [
+      "periph:GPIOB",
+      "GPIOB",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:D3",
+      "D3 LED-0402-AMB",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:D4": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/gpio/gpio_stm32",
+      "drivers/gpio/gpio_stm32",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA8",
+      "PA8",
+      "?"
+     ],
+     [
+      "periph:GPIOA",
+      "GPIOA",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:D4",
+      "D4 LED-0402-GRN",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:F1": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:F1",
+      "F1 PTC-500MA",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:FB1": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:FB1",
+      "FB1 BLM15-120R",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:FB2": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:FB2",
+      "FB2 BLM15-600R",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:J1": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:J1",
+      "J1 USB4105",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:J2": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ],
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/isense",
+      "drivers/isense",
+      "?"
+     ],
+     [
+      "api:isense_driver_api",
+      "isense_driver_api",
+      "?"
+     ],
+     [
+      "act:power-watch",
+      "power_mon thread",
+      "Δ"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA1",
+      "PA1",
+      "?"
+     ],
+     [
+      "dt:isense",
+      "isense",
+      "!"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:power-tree",
+      "Power tree",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:J2",
+      "J2 JST-PH-2",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:J3": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:debug",
+      "Storage and debug",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:J3",
+      "J3 FTSH-105",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:J4": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/adc_afe",
+      "drivers/adc_afe",
+      "?"
+     ],
+     [
+      "api:adc_afe_driver_api",
+      "adc_afe_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ],
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:J4",
+      "J4 BNC-RA-50",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:J5": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/gpio/gpio_stm32",
+      "drivers/gpio/gpio_stm32",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA10",
+      "PA10",
+      "?"
+     ],
+     [
+      "pin:PA9",
+      "PA9",
+      "?"
+     ],
+     [
+      "pin:PB0",
+      "PB0",
+      "?"
+     ]
+    ],
+    "more": 3,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:J5",
+      "J5 HDR-1X5-2MM",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:L1": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:L1",
+      "L1 LQM21-10UH",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:L2": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:L2",
+      "L2 LQM18-10NH",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:L3": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ble-link",
+      "BLE link",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:L3",
+      "L3 LQP03-2N7",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:L4": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ble-link",
+      "BLE link",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:L4",
+      "L4 LQP03-1N5",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:Q1": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ],
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/isense",
+      "drivers/isense",
+      "?"
+     ],
+     [
+      "api:isense_driver_api",
+      "isense_driver_api",
+      "?"
+     ],
+     [
+      "act:power-watch",
+      "power_mon thread",
+      "Δ"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA1",
+      "PA1",
+      "?"
+     ],
+     [
+      "dt:isense",
+      "isense",
+      "!"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:power-tree",
+      "Power tree",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:Q1",
+      "Q1 DMG2305UX",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R1": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/adc_afe",
+      "drivers/adc_afe",
+      "?"
+     ],
+     [
+      "api:adc_afe_driver_api",
+      "adc_afe_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ],
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R1",
+      "R1 RC0402-10k",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R10": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/charger",
+      "drivers/charger",
+      "?"
+     ],
+     [
+      "api:charger_driver_api",
+      "charger_driver_api",
+      "?"
+     ],
+     [
+      "act:shell-charger",
+      "bench: charger",
+      "?"
+     ]
+    ],
+    "more": 2,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PB2",
+      "PB2",
+      "?"
+     ],
+     [
+      "dt:charger",
+      "charger",
+      "?"
+     ],
+     [
+      "periph:GPIOB",
+      "GPIOB",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R10",
+      "R10 RC0402-100k",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R11": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R11",
+      "R11 RC0402-5k1",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R12": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R12",
+      "R12 RC0402-5k1",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R13": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ],
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/isense",
+      "drivers/isense",
+      "?"
+     ],
+     [
+      "api:isense_driver_api",
+      "isense_driver_api",
+      "?"
+     ],
+     [
+      "act:power-watch",
+      "power_mon thread",
+      "Δ"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA1",
+      "PA1",
+      "?"
+     ],
+     [
+      "dt:isense",
+      "isense",
+      "!"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:power-tree",
+      "Power tree",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R13",
+      "R13 RC0402-0R",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R14": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/adc/adc_stm32",
+      "drivers/adc/adc_stm32",
+      "?"
+     ],
+     [
+      "api:adc_driver_api",
+      "adc_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 3,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA3",
+      "PA3",
+      "?"
+     ],
+     [
+      "dt:vbat",
+      "vbat",
+      "?"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:power-tree",
+      "Power tree",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R14",
+      "R14 RC0402-1M",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R15": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/adc/adc_stm32",
+      "drivers/adc/adc_stm32",
+      "?"
+     ],
+     [
+      "api:adc_driver_api",
+      "adc_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 3,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA3",
+      "PA3",
+      "?"
+     ],
+     [
+      "dt:vbat",
+      "vbat",
+      "?"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:power-tree",
+      "Power tree",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R15",
+      "R15 RC0402-1M",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R16": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R16",
+      "R16 RC0402-10k",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R17": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ],
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/isense",
+      "drivers/isense",
+      "?"
+     ],
+     [
+      "api:isense_driver_api",
+      "isense_driver_api",
+      "?"
+     ],
+     [
+      "act:power-watch",
+      "power_mon thread",
+      "Δ"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA1",
+      "PA1",
+      "?"
+     ],
+     [
+      "dt:isense",
+      "isense",
+      "!"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R17",
+      "R17 RC0402-10m",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R18": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ],
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/isense",
+      "drivers/isense",
+      "?"
+     ],
+     [
+      "api:isense_driver_api",
+      "isense_driver_api",
+      "?"
+     ],
+     [
+      "act:power-watch",
+      "power_mon thread",
+      "Δ"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA1",
+      "PA1",
+      "?"
+     ],
+     [
+      "dt:isense",
+      "isense",
+      "!"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R18",
+      "R18 RC0402-1k",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R19": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ],
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/isense",
+      "drivers/isense",
+      "?"
+     ],
+     [
+      "api:isense_driver_api",
+      "isense_driver_api",
+      "?"
+     ],
+     [
+      "act:power-watch",
+      "power_mon thread",
+      "Δ"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA1",
+      "PA1",
+      "?"
+     ],
+     [
+      "dt:isense",
+      "isense",
+      "!"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R19",
+      "R19 RC0402-1k",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R2": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/adc_afe",
+      "drivers/adc_afe",
+      "?"
+     ],
+     [
+      "api:adc_afe_driver_api",
+      "adc_afe_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ],
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R2",
+      "R2 RC0402-1G",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R20": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ],
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/isense",
+      "drivers/isense",
+      "?"
+     ],
+     [
+      "api:isense_driver_api",
+      "isense_driver_api",
+      "?"
+     ],
+     [
+      "act:power-watch",
+      "power_mon thread",
+      "Δ"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA1",
+      "PA1",
+      "?"
+     ],
+     [
+      "dt:isense",
+      "isense",
+      "!"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R20",
+      "R20 RC0402-50k",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R21": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ],
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/isense",
+      "drivers/isense",
+      "?"
+     ],
+     [
+      "api:isense_driver_api",
+      "isense_driver_api",
+      "?"
+     ],
+     [
+      "act:power-watch",
+      "power_mon thread",
+      "Δ"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA1",
+      "PA1",
+      "?"
+     ],
+     [
+      "dt:isense",
+      "isense",
+      "!"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R21",
+      "R21 RC0402-50k",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R22": [
+   {
+    "plane": "code",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-driver",
+     "words": "no driver serves the node"
+    }
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA9",
+      "PA9",
+      "?"
+     ],
+     [
+      "dt:i2c1",
+      "i2c1",
+      "?"
+     ],
+     [
+      "periph:I2C1",
+      "I2C1",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R22",
+      "R22 RC0402-4k7",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R23": [
+   {
+    "plane": "code",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-driver",
+     "words": "no driver serves the node"
+    }
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA10",
+      "PA10",
+      "?"
+     ],
+     [
+      "dt:i2c1",
+      "i2c1",
+      "?"
+     ],
+     [
+      "periph:I2C1",
+      "I2C1",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R23",
+      "R23 RC0402-4k7",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R24": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R24",
+      "R24 RC0402-10k",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R25": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/gpio/gpio_stm32",
+      "drivers/gpio/gpio_stm32",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA8",
+      "PA8",
+      "?"
+     ],
+     [
+      "periph:GPIOA",
+      "GPIOA",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R25",
+      "R25 RC0402-1k",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R26": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/spi/spi_ll_stm32",
+      "drivers/spi/spi_ll_stm32",
+      "?"
+     ],
+     [
+      "code:zephyr:drivers/gpio/gpio_stm32",
+      "drivers/gpio/gpio_stm32",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA4",
+      "PA4",
+      "?"
+     ],
+     [
+      "dt:spi1",
+      "spi1",
+      "?"
+     ],
+     [
+      "periph:GPIOA",
+      "GPIOA",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:log-storage",
+      "Log storage",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "hop",
+     "words": "the image shows a break: Log storage to BLE link"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R26",
+      "R26 RC0402-100k",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R27": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/spi/spi_ll_stm32",
+      "drivers/spi/spi_ll_stm32",
+      "?"
+     ],
+     [
+      "code:zephyr:drivers/gpio/gpio_stm32",
+      "drivers/gpio/gpio_stm32",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA4",
+      "PA4",
+      "?"
+     ],
+     [
+      "pin:PA5",
+      "PA5",
+      "?"
+     ],
+     [
+      "pin:PA6",
+      "PA6",
+      "?"
+     ]
+    ],
+    "more": 4,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:log-storage",
+      "Log storage",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "hop",
+     "words": "the image shows a break: Log storage to BLE link"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R27",
+      "R27 RC0402-10k",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R28": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/spi/spi_ll_stm32",
+      "drivers/spi/spi_ll_stm32",
+      "?"
+     ],
+     [
+      "code:zephyr:drivers/gpio/gpio_stm32",
+      "drivers/gpio/gpio_stm32",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA4",
+      "PA4",
+      "?"
+     ],
+     [
+      "pin:PA5",
+      "PA5",
+      "?"
+     ],
+     [
+      "pin:PA6",
+      "PA6",
+      "?"
+     ]
+    ],
+    "more": 4,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:log-storage",
+      "Log storage",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "hop",
+     "words": "the image shows a break: Log storage to BLE link"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R28",
+      "R28 RC0402-10k",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R29": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:debug",
+      "Storage and debug",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R29",
+      "R29 RC0402-22R",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R3": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/adc_afe",
+      "drivers/adc_afe",
+      "?"
+     ],
+     [
+      "api:adc_afe_driver_api",
+      "adc_afe_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ],
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R3",
+      "R3 RC0402-47k",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R30": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:debug",
+      "Storage and debug",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R30",
+      "R30 RC0402-100k",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R31": [
+   {
+    "plane": "feat",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R31",
+      "R31 RC0402-0R",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R4": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/adc_afe",
+      "drivers/adc_afe",
+      "?"
+     ],
+     [
+      "api:adc_afe_driver_api",
+      "adc_afe_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ],
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R4",
+      "R4 RC0402-10k",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R5": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/adc_afe",
+      "drivers/adc_afe",
+      "?"
+     ],
+     [
+      "api:adc_afe_driver_api",
+      "adc_afe_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ],
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R5",
+      "R5 RC0402-1k",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R6": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R6",
+      "R6 RC0402-10R",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R7": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/adc/adc_stm32",
+      "drivers/adc/adc_stm32",
+      "?"
+     ],
+     [
+      "api:adc_driver_api",
+      "adc_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 3,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA2",
+      "PA2",
+      "?"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ],
+     [
+      "periph:ADC1",
+      "ADC1",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R7",
+      "R7 RC0402-10k",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R8": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/charger",
+      "drivers/charger",
+      "?"
+     ],
+     [
+      "api:charger_driver_api",
+      "charger_driver_api",
+      "?"
+     ],
+     [
+      "act:shell-charger",
+      "bench: charger",
+      "?"
+     ]
+    ],
+    "more": 2,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PB2",
+      "PB2",
+      "?"
+     ],
+     [
+      "dt:charger",
+      "charger",
+      "?"
+     ],
+     [
+      "periph:GPIOB",
+      "GPIOB",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R8",
+      "R8 RC0402-2k",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:R9": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/charger",
+      "drivers/charger",
+      "?"
+     ],
+     [
+      "api:charger_driver_api",
+      "charger_driver_api",
+      "?"
+     ],
+     [
+      "act:shell-charger",
+      "bench: charger",
+      "?"
+     ]
+    ],
+    "more": 2,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PB2",
+      "PB2",
+      "?"
+     ],
+     [
+      "dt:charger",
+      "charger",
+      "?"
+     ],
+     [
+      "periph:GPIOB",
+      "GPIOB",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:R9",
+      "R9 RC0402-1k",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:RT1": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/adc/adc_stm32",
+      "drivers/adc/adc_stm32",
+      "?"
+     ],
+     [
+      "api:adc_driver_api",
+      "adc_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 3,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA2",
+      "PA2",
+      "?"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ],
+     [
+      "periph:ADC1",
+      "ADC1",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:RT1",
+      "RT1 NTC-10K-B3435",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:TP1": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/adc_afe",
+      "drivers/adc_afe",
+      "?"
+     ],
+     [
+      "api:adc_afe_driver_api",
+      "adc_afe_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ],
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:TP1",
+      "TP1 TP-1MM",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:TP10": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:debug",
+      "Storage and debug",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:TP10",
+      "TP10 TP-1MM",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:TP2": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/adc_afe",
+      "drivers/adc_afe",
+      "?"
+     ],
+     [
+      "api:adc_afe_driver_api",
+      "adc_afe_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ],
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:TP2",
+      "TP2 TP-1MM",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:TP3": [
+   {
+    "plane": "feat",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:TP3",
+      "TP3 TP-1MM",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:TP4": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ],
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/isense",
+      "drivers/isense",
+      "?"
+     ],
+     [
+      "api:isense_driver_api",
+      "isense_driver_api",
+      "?"
+     ],
+     [
+      "act:power-watch",
+      "power_mon thread",
+      "Δ"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA1",
+      "PA1",
+      "?"
+     ],
+     [
+      "dt:isense",
+      "isense",
+      "!"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:TP4",
+      "TP4 TP-1MM",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:TP5": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ],
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/isense",
+      "drivers/isense",
+      "?"
+     ],
+     [
+      "api:isense_driver_api",
+      "isense_driver_api",
+      "?"
+     ],
+     [
+      "act:power-watch",
+      "power_mon thread",
+      "Δ"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA1",
+      "PA1",
+      "?"
+     ],
+     [
+      "dt:isense",
+      "isense",
+      "!"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:power-tree",
+      "Power tree",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:TP5",
+      "TP5 TP-1MM",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:TP6": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:power-tree",
+      "Power tree",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:TP6",
+      "TP6 TP-1MM",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:TP7": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:power-tree",
+      "Power tree",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:TP7",
+      "TP7 TP-1MM",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:TP8": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ble-link",
+      "BLE link",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:TP8",
+      "TP8 TP-1MM",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:TP9": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:debug",
+      "Storage and debug",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:TP9",
+      "TP9 TP-1MM",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:U1": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/adc_afe",
+      "drivers/adc_afe",
+      "?"
+     ],
+     [
+      "api:adc_afe_driver_api",
+      "adc_afe_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 14,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ],
+     [
+      "pin:PA1",
+      "PA1",
+      "?"
+     ],
+     [
+      "pin:PA10",
+      "PA10",
+      "?"
+     ]
+    ],
+    "more": 22,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:U1",
+      "U1 STM32WB55CGU6",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:U2": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/charger",
+      "drivers/charger",
+      "?"
+     ],
+     [
+      "api:charger_driver_api",
+      "charger_driver_api",
+      "?"
+     ],
+     [
+      "act:shell-charger",
+      "bench: charger",
+      "?"
+     ]
+    ],
+    "more": 2,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PB2",
+      "PB2",
+      "?"
+     ],
+     [
+      "dt:charger",
+      "charger",
+      "?"
+     ],
+     [
+      "periph:GPIOB",
+      "GPIOB",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:U2",
+      "U2 MCP73831",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:U3": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/adc_afe",
+      "drivers/adc_afe",
+      "?"
+     ],
+     [
+      "api:adc_afe_driver_api",
+      "adc_afe_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ],
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:U3",
+      "U3 OPA333",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:U4": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ],
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/isense",
+      "drivers/isense",
+      "?"
+     ],
+     [
+      "api:isense_driver_api",
+      "isense_driver_api",
+      "?"
+     ],
+     [
+      "act:power-watch",
+      "power_mon thread",
+      "Δ"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA1",
+      "PA1",
+      "?"
+     ],
+     [
+      "dt:isense",
+      "isense",
+      "!"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:U4",
+      "U4 MCP6001",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:U5": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:U5",
+      "U5 REF3025",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:U6": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/spi/spi_ll_stm32",
+      "drivers/spi/spi_ll_stm32",
+      "?"
+     ],
+     [
+      "code:zephyr:drivers/gpio/gpio_stm32",
+      "drivers/gpio/gpio_stm32",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA4",
+      "PA4",
+      "?"
+     ],
+     [
+      "pin:PA5",
+      "PA5",
+      "?"
+     ],
+     [
+      "pin:PA6",
+      "PA6",
+      "?"
+     ]
+    ],
+    "more": 4,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:log-storage",
+      "Log storage",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "hop",
+     "words": "the image shows a break: Log storage to BLE link"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:U6",
+      "U6 W25Q64JV",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:U7": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:power-tree",
+      "Power tree",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:U7",
+      "U7 AP2112K-3.3",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:U8": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/adc_afe",
+      "drivers/adc_afe",
+      "?"
+     ],
+     [
+      "api:adc_afe_driver_api",
+      "adc_afe_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ],
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:U8",
+      "U8 OPA333",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:Y1": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:Y1",
+      "Y1 NX2016SA-32M",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "hw:main:Y2": [
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:mcu-core",
+      "MCU core",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": {
+     "class": "no-peripheral",
+     "words": "no peripheral reaches this circuit"
+    }
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "hw:main:Y2",
+      "Y2 ABS07-32K768",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "mode:idle": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "mode:idle",
+      "Idle",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "st:pl1_sm:IDLE",
+      "pl1_sm IDLE",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "mode:logging": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "mode:logging",
+      "Logging",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "st:pl1_sm:LOGGING",
+      "pl1_sm LOGGING",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "mode:low-battery": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "mode:low-battery",
+      "Low battery",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "st:pl1_sm:LOW_BATT",
+      "pl1_sm LOW_BATT",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "mode:syncing": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "mode:syncing",
+      "Syncing",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "st:pl1_sm:SYNC",
+      "pl1_sm SYNC",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "periph:ADC1": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/adc/adc_stm32",
+      "drivers/adc/adc_stm32",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "periph:ADC1",
+      "ADC1",
+      ""
+     ],
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ],
+     [
+      "pin:PA1",
+      "PA1",
+      "?"
+     ]
+    ],
+    "more": 2,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:gain-filter",
+      "Gain and anti-alias filter",
+      "?"
+     ],
+     [
+      "grp:main:probe-buffer",
+      "Probe input buffer",
+      "?"
+     ],
+     [
+      "grp:main:rt1",
+      "Probe temperature divider",
+      "?"
+     ]
+    ],
+    "more": 39,
+    "break": null
+   }
+  ],
+  "periph:GPIOA": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/gpio/gpio_stm32",
+      "drivers/gpio/gpio_stm32",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "periph:GPIOA",
+      "GPIOA",
+      ""
+     ],
+     [
+      "pin:PA4",
+      "PA4",
+      "?"
+     ],
+     [
+      "pin:PA8",
+      "PA8",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:log-flash",
+      "SPI flash",
+      "?"
+     ],
+     [
+      "hw:main:C34",
+      "C34 CC0402-100n",
+      "?"
+     ],
+     [
+      "hw:main:R26",
+      "R26 RC0402-100k",
+      "?"
+     ]
+    ],
+    "more": 7,
+    "break": null
+   }
+  ],
+  "periph:GPIOB": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/gpio/gpio_stm32",
+      "drivers/gpio/gpio_stm32",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "periph:GPIOB",
+      "GPIOB",
+      ""
+     ],
+     [
+      "pin:PB0",
+      "PB0",
+      "?"
+     ],
+     [
+      "pin:PB2",
+      "PB2",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:j5",
+      "Storage and debug · HDR-1X5-2MM (J5)",
+      "?"
+     ],
+     [
+      "hw:main:C36",
+      "C36 CC0402-100n",
+      "?"
+     ],
+     [
+      "hw:main:J5",
+      "J5 HDR-1X5-2MM",
+      "?"
+     ]
+    ],
+    "more": 9,
+    "break": null
+   }
+  ],
+  "periph:I2C1": [
+   {
+    "plane": "code",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-driver",
+     "words": "no driver serves the node"
+    }
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "periph:I2C1",
+      "I2C1",
+      ""
+     ],
+     [
+      "pin:PA10",
+      "PA10",
+      "?"
+     ],
+     [
+      "pin:PA9",
+      "PA9",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:j5",
+      "Storage and debug · HDR-1X5-2MM (J5)",
+      "?"
+     ],
+     [
+      "hw:main:C36",
+      "C36 CC0402-100n",
+      "?"
+     ],
+     [
+      "hw:main:J5",
+      "J5 HDR-1X5-2MM",
+      "?"
+     ]
+    ],
+    "more": 3,
+    "break": null
+   }
+  ],
+  "periph:RADIO": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:subsys/bluetooth",
+      "subsys/bluetooth",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "periph:RADIO",
+      "RADIO",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "periph:RCC": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/clock_control/clock_stm32",
+      "drivers/clock_control/clock_stm32",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "periph:RCC",
+      "RCC",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "periph:SPI1": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/spi/spi_ll_stm32",
+      "drivers/spi/spi_ll_stm32",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "periph:SPI1",
+      "SPI1",
+      ""
+     ],
+     [
+      "pin:PA5",
+      "PA5",
+      "?"
+     ],
+     [
+      "pin:PA6",
+      "PA6",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:log-flash",
+      "SPI flash",
+      "?"
+     ],
+     [
+      "hw:main:C34",
+      "C34 CC0402-100n",
+      "?"
+     ],
+     [
+      "hw:main:R27",
+      "R27 RC0402-10k",
+      "?"
+     ]
+    ],
+    "more": 3,
+    "break": null
+   }
+  ],
+  "pin:PA0": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/adc_afe",
+      "drivers/adc_afe",
+      "?"
+     ],
+     [
+      "api:adc_afe_driver_api",
+      "adc_afe_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA0",
+      "PA0",
+      ""
+     ],
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:gain-filter",
+      "Gain and anti-alias filter",
+      "?"
+     ],
+     [
+      "grp:main:probe-buffer",
+      "Probe input buffer",
+      "?"
+     ],
+     [
+      "grp:main:rt1",
+      "Probe temperature divider",
+      "?"
+     ]
+    ],
+    "more": 17,
+    "break": null
+   }
+  ],
+  "pin:PA1": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ],
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/isense",
+      "drivers/isense",
+      "?"
+     ],
+     [
+      "api:isense_driver_api",
+      "isense_driver_api",
+      "?"
+     ],
+     [
+      "act:power-watch",
+      "power_mon thread",
+      "Δ"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA1",
+      "PA1",
+      ""
+     ],
+     [
+      "dt:isense",
+      "isense",
+      "!"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:battery",
+      "Battery connector",
+      "?"
+     ],
+     [
+      "grp:main:charge-sense",
+      "Charge-current sense amplifier",
+      "?"
+     ],
+     [
+      "hw:main:C15",
+      "C15 CC0402-10u",
+      "?"
+     ]
+    ],
+    "more": 13,
+    "break": null
+   }
+  ],
+  "pin:PA10": [
+   {
+    "plane": "code",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-driver",
+     "words": "no driver serves the node"
+    }
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA10",
+      "PA10",
+      ""
+     ],
+     [
+      "dt:i2c1",
+      "i2c1",
+      "?"
+     ],
+     [
+      "periph:I2C1",
+      "I2C1",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:j5",
+      "Storage and debug · HDR-1X5-2MM (J5)",
+      "?"
+     ],
+     [
+      "hw:main:C36",
+      "C36 CC0402-100n",
+      "?"
+     ],
+     [
+      "hw:main:J5",
+      "J5 HDR-1X5-2MM",
+      "?"
+     ]
+    ],
+    "more": 2,
+    "break": null
+   }
+  ],
+  "pin:PA2": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/adc/adc_stm32",
+      "drivers/adc/adc_stm32",
+      "?"
+     ],
+     [
+      "api:adc_driver_api",
+      "adc_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 3,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA2",
+      "PA2",
+      ""
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ],
+     [
+      "periph:ADC1",
+      "ADC1",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:rt1",
+      "Probe temperature divider",
+      "?"
+     ],
+     [
+      "hw:main:C8",
+      "C8 CC0402-100n",
+      "?"
+     ],
+     [
+      "hw:main:R7",
+      "R7 RC0402-10k",
+      "?"
+     ]
+    ],
+    "more": 2,
+    "break": null
+   }
+  ],
+  "pin:PA3": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      "?"
+     ],
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/adc/adc_stm32",
+      "drivers/adc/adc_stm32",
+      "?"
+     ],
+     [
+      "api:adc_driver_api",
+      "adc_driver_api",
+      "?"
+     ],
+     [
+      "act:drift-check",
+      "drift_check thread",
+      "?"
+     ]
+    ],
+    "more": 3,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA3",
+      "PA3",
+      ""
+     ],
+     [
+      "dt:vbat",
+      "vbat",
+      "?"
+     ],
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:vbat-divider",
+      "Battery voltage divider",
+      "?"
+     ],
+     [
+      "hw:main:C16",
+      "C16 CC0402-100n",
+      "?"
+     ],
+     [
+      "hw:main:R14",
+      "R14 RC0402-1M",
+      "?"
+     ]
+    ],
+    "more": 2,
+    "break": null
+   }
+  ],
+  "pin:PA4": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/spi/spi_ll_stm32",
+      "drivers/spi/spi_ll_stm32",
+      "?"
+     ],
+     [
+      "code:zephyr:drivers/gpio/gpio_stm32",
+      "drivers/gpio/gpio_stm32",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA4",
+      "PA4",
+      ""
+     ],
+     [
+      "dt:spi1",
+      "spi1",
+      "?"
+     ],
+     [
+      "periph:GPIOA",
+      "GPIOA",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:log-flash",
+      "SPI flash",
+      "?"
+     ],
+     [
+      "hw:main:C34",
+      "C34 CC0402-100n",
+      "?"
+     ],
+     [
+      "hw:main:R26",
+      "R26 RC0402-100k",
+      "?"
+     ]
+    ],
+    "more": 4,
+    "break": null
+   }
+  ],
+  "pin:PA5": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/spi/spi_ll_stm32",
+      "drivers/spi/spi_ll_stm32",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA5",
+      "PA5",
+      ""
+     ],
+     [
+      "dt:spi1",
+      "spi1",
+      "?"
+     ],
+     [
+      "periph:SPI1",
+      "SPI1",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:log-flash",
+      "SPI flash",
+      "?"
+     ],
+     [
+      "hw:main:C34",
+      "C34 CC0402-100n",
+      "?"
+     ],
+     [
+      "hw:main:R27",
+      "R27 RC0402-10k",
+      "?"
+     ]
+    ],
+    "more": 3,
+    "break": null
+   }
+  ],
+  "pin:PA6": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/spi/spi_ll_stm32",
+      "drivers/spi/spi_ll_stm32",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA6",
+      "PA6",
+      ""
+     ],
+     [
+      "dt:spi1",
+      "spi1",
+      "?"
+     ],
+     [
+      "periph:SPI1",
+      "SPI1",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:log-flash",
+      "SPI flash",
+      "?"
+     ],
+     [
+      "hw:main:C34",
+      "C34 CC0402-100n",
+      "?"
+     ],
+     [
+      "hw:main:R27",
+      "R27 RC0402-10k",
+      "?"
+     ]
+    ],
+    "more": 3,
+    "break": null
+   }
+  ],
+  "pin:PA7": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/spi/spi_ll_stm32",
+      "drivers/spi/spi_ll_stm32",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA7",
+      "PA7",
+      ""
+     ],
+     [
+      "dt:spi1",
+      "spi1",
+      "?"
+     ],
+     [
+      "periph:SPI1",
+      "SPI1",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:log-flash",
+      "SPI flash",
+      "?"
+     ],
+     [
+      "hw:main:C34",
+      "C34 CC0402-100n",
+      "?"
+     ],
+     [
+      "hw:main:R27",
+      "R27 RC0402-10k",
+      "?"
+     ]
+    ],
+    "more": 3,
+    "break": null
+   }
+  ],
+  "pin:PA8": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/gpio/gpio_stm32",
+      "drivers/gpio/gpio_stm32",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA8",
+      "PA8",
+      ""
+     ],
+     [
+      "periph:GPIOA",
+      "GPIOA",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:d4",
+      "MCU · LED-0402-GRN (D4)",
+      "?"
+     ],
+     [
+      "hw:main:D4",
+      "D4 LED-0402-GRN",
+      "?"
+     ],
+     [
+      "hw:main:R25",
+      "R25 RC0402-1k",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   }
+  ],
+  "pin:PA9": [
+   {
+    "plane": "code",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-driver",
+     "words": "no driver serves the node"
+    }
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PA9",
+      "PA9",
+      ""
+     ],
+     [
+      "dt:i2c1",
+      "i2c1",
+      "?"
+     ],
+     [
+      "periph:I2C1",
+      "I2C1",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:j5",
+      "Storage and debug · HDR-1X5-2MM (J5)",
+      "?"
+     ],
+     [
+      "hw:main:C36",
+      "C36 CC0402-100n",
+      "?"
+     ],
+     [
+      "hw:main:J5",
+      "J5 HDR-1X5-2MM",
+      "?"
+     ]
+    ],
+    "more": 2,
+    "break": null
+   }
+  ],
+  "pin:PB0": [
+   {
+    "plane": "prod",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-requirement",
+     "words": "no requirement is linked"
+    }
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:zephyr:drivers/gpio/gpio_stm32",
+      "drivers/gpio/gpio_stm32",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PB0",
+      "PB0",
+      ""
+     ],
+     [
+      "periph:GPIOB",
+      "GPIOB",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:j5",
+      "Storage and debug · HDR-1X5-2MM (J5)",
+      "?"
+     ],
+     [
+      "hw:main:C36",
+      "C36 CC0402-100n",
+      "?"
+     ],
+     [
+      "hw:main:J5",
+      "J5 HDR-1X5-2MM",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   }
+  ],
+  "pin:PB2": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "code:fw:drivers/charger",
+      "drivers/charger",
+      "?"
+     ],
+     [
+      "api:charger_driver_api",
+      "charger_driver_api",
+      "?"
+     ],
+     [
+      "act:shell-charger",
+      "bench: charger",
+      "?"
+     ]
+    ],
+    "more": 2,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "pin:PB2",
+      "PB2",
+      ""
+     ],
+     [
+      "dt:charger",
+      "charger",
+      "?"
+     ],
+     [
+      "periph:GPIOB",
+      "GPIOB",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:charger",
+      "Charger",
+      "?"
+     ],
+     [
+      "hw:main:C10",
+      "C10 CC0402-4u7",
+      "?"
+     ],
+     [
+      "hw:main:C9",
+      "C9 CC0402-4u7",
+      "?"
+     ]
+    ],
+    "more": 6,
+    "break": null
+   }
+  ],
+  "req:PL-001": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-001",
+      "PL-001",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "act:ph-logger-init",
+      "ph logger init",
+      "?"
+     ],
+     [
+      "act:ph-sample",
+      "Sample pH",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ],
+     [
+      "dt:ph_afe",
+      "ph_afe",
+      "?"
+     ],
+     [
+      "pin:PA0",
+      "PA0",
+      "?"
+     ]
+    ],
+    "more": 3,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      "?"
+     ],
+     [
+      "feat:charging",
+      "Charging",
+      "?"
+     ],
+     [
+      "feat:ph-temp-comp",
+      "Temperature compensation",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:gain-filter",
+      "Gain and anti-alias filter",
+      "?"
+     ],
+     [
+      "grp:main:probe-buffer",
+      "Probe input buffer",
+      "?"
+     ],
+     [
+      "grp:main:rt1",
+      "Probe temperature divider",
+      "?"
+     ]
+    ],
+    "more": 39,
+    "break": null
+   }
+  ],
+  "req:PL-002": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-002",
+      "PL-002",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "act:power-watch",
+      "power_mon thread",
+      "Δ"
+     ],
+     [
+      "act:shell-charger",
+      "bench: charger",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:adc1",
+      "adc1",
+      "?"
+     ],
+     [
+      "dt:isense",
+      "isense",
+      "!"
+     ],
+     [
+      "dt:charger",
+      "charger",
+      "?"
+     ]
+    ],
+    "more": 5,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:charging",
+      "Charging",
+      "?"
+     ],
+     [
+      "feat:ph-measurement",
+      "pH measurement",
+      "?"
+     ],
+     [
+      "feat:ph-temp-comp",
+      "Temperature compensation",
+      "?"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "sch",
+    "chips": [
+     [
+      "grp:main:gain-filter",
+      "Gain and anti-alias filter",
+      "?"
+     ],
+     [
+      "grp:main:probe-buffer",
+      "Probe input buffer",
+      "?"
+     ],
+     [
+      "grp:main:rt1",
+      "Probe temperature divider",
+      "?"
+     ]
+    ],
+    "more": 47,
+    "break": null
+   }
+  ],
+  "req:PL-003": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-003",
+      "PL-003",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "act:advertise-handler",
+      "work advertise_work",
+      "?"
+     ],
+     [
+      "act:ble-svc-init",
+      "ble svc init",
+      "?"
+     ],
+     [
+      "act:log-erase",
+      "GATT write log_erase",
+      "Δ"
+     ]
+    ],
+    "more": 1,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [],
+    "more": 0,
+    "break": {
+     "class": "no-device",
+     "words": "reaches no device the image names"
+    }
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ble-link",
+      "BLE link",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "req:PL-004": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-004",
+      "PL-004",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "act:logstore-flush",
+      "work flush_work",
+      "?"
+     ],
+     [
+      "act:logstore-init",
+      "logstore init",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "bind",
+    "chips": [
+     [
+      "dt:logflash",
+      "logflash",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:log-storage",
+      "Log storage",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "req:PL-006": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "req:PL-006",
+      "PL-006",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "feat",
+    "chips": [
+     [
+      "feat:ph-temp-comp",
+      "Temperature compensation",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "st:pl1_sm:IDLE": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "mode:idle",
+      "Idle",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "st:pl1_sm:IDLE",
+      "pl1_sm IDLE",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "st:pl1_sm:LOGGING": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "mode:logging",
+      "Logging",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "st:pl1_sm:LOGGING",
+      "pl1_sm LOGGING",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "st:pl1_sm:LOW_BATT": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "mode:low-battery",
+      "Low battery",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "st:pl1_sm:LOW_BATT",
+      "pl1_sm LOW_BATT",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ],
+  "st:pl1_sm:SYNC": [
+   {
+    "plane": "prod",
+    "chips": [
+     [
+      "mode:syncing",
+      "Syncing",
+      "?"
+     ]
+    ],
+    "more": 0,
+    "break": null
+   },
+   {
+    "plane": "code",
+    "chips": [
+     [
+      "st:pl1_sm:SYNC",
+      "pl1_sm SYNC",
+      ""
+     ]
+    ],
+    "more": 0,
+    "break": null
+   }
+  ]
+ }
 }

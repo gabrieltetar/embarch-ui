@@ -295,6 +295,7 @@
     var gGhosts = el("g", { "class": "mp-ghosts" }, root);
     var gChains = el("g", { "class": "mp-chains" }, root);
     var gOver = el("g", { "class": "mp-over" }, root);
+    var gSample = el("g", { "class": "mp-sghosts" }, root), SAMPLE = G.sample || {};
     var pulse = el("circle", { "class": "at-pulse", r: 10 }, gOver);
     var gRw = el("g", { "class": "mp-rws" }, gOver), HWD = G.hardware || null, RW = {}, selRw = null;
     if (HWD) (HWD.reworks || []).forEach(function (r) { RW[r.id] = r; });
@@ -1726,6 +1727,21 @@
       }
       var by = coreByPlane(), cur = selR ? (selR.kind === "pad" ? selR.part : selR.id) : null, h = '<span class="mp-core-h">core sample</span>', n = 0;
       var probsHere = cur ? (G.problems || []).filter(function (p) { return (p.marks || p.nodes || []).indexOf(cur) >= 0; }) : [];
+      if (cur && SAMPLE[cur]) {
+        SAMPLE[cur].forEach(function (c, i) {
+          var pl = planeById[c.plane] || { name: c.plane };
+          h += (i ? '<span class="mp-core-sep">▸</span>' : "") + '<span class="mp-core-cell" data-cell="' + esc(c.plane) + '"><span class="mp-core-pl' + (pl.drawn ? "" : " off") + '">' + esc(pl.name) + "</span>";
+          c.chips.forEach(function (ch) {
+            h += '<button type="button" class="mp-core-chip' + (ch[0] === cur ? " cur" : "") + '" data-core="' + esc(ch[0]) + '" title="' + esc(ch[0]) + '">' + esc(chipLabel(ch[0]) || ch[1]) + "</button>";
+          });
+          if (c.more) h += '<span class="mp-core-more">+' + c.more + "</span>";
+          if (c["break"]) h += '<span class="mp-core-sbreak brk-' + esc(c["break"]["class"]) + '" title="' + esc(c["break"]["class"] + ": " + c["break"].words) + '">⌿ ' + esc(c["break"].words) + "</span>";
+          h += "</span>";
+        });
+        if (probsHere.length) h += '<button type="button" class="mp-core-break ' + esc(probsHere[0].sev) + '" data-core="prob:' + esc(probsHere[0].id) + '" title="' + esc(probsHere[0].title) + '">✗ ' + esc(probsHere[0].id) + "</button>";
+        coreEl.innerHTML = h;
+        return;
+      }
       var sources = probsHere.length ? probsHere[0].planes || [] : [], cutAfter = null;
       var order = planes.filter(function (p) { return by[p.id]; });
       if (sources.length === 2) {
@@ -2251,8 +2267,24 @@
       var b = ev.target.closest("[data-core]");
       if (b) { peek(b.getAttribute("data-core"), false); go(b.getAttribute("data-core")); }
     };
-    coreEl.onmouseover = function (ev) { var b = ev.target.closest("[data-core]"); if (b) peek(b.getAttribute("data-core"), true); };
-    coreEl.onmouseout = function (ev) { var b = ev.target.closest("[data-core]"); if (b) peek(b.getAttribute("data-core"), false); };
+    function sampleGhost(cell) {
+      while (gSample.firstChild) gSample.removeChild(gSample.firstChild);
+      if (!cell) return;
+      cell.querySelectorAll("[data-core]").forEach(function (b) {
+        var r = rectOf(resolve(b.getAttribute("data-core")));
+        if (r) el("rect", { "class": "mp-sghost", "data-of": b.getAttribute("data-core"), x: fx(r.x), y: fx(r.y), width: fx(r.w), height: fx(r.h), rx: 4 }, gSample);
+      });
+    }
+    coreEl.onmouseover = function (ev) {
+      var b = ev.target.closest("[data-core]"), c = ev.target.closest(".mp-core-cell");
+      if (b) peek(b.getAttribute("data-core"), true);
+      if (c) sampleGhost(c);
+    };
+    coreEl.onmouseout = function (ev) {
+      var b = ev.target.closest("[data-core]"), c = ev.target.closest(".mp-core-cell");
+      if (b) peek(b.getAttribute("data-core"), false);
+      if (c && !c.contains(ev.relatedTarget)) sampleGhost(null);
+    };
     lensEl.onclick = function (ev) {
       var b = ev.target.closest("[data-lens]");
       if (b) setLens(b.getAttribute("data-lens"));
