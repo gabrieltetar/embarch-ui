@@ -205,7 +205,90 @@ def main(fixture: Path, phase: str) -> int:
                       got["strokes"] and all(float(o) < 1 for o in got["dim"]), (lid, drawn, holders, got))
                 js(f"document.querySelector('[data-lens=\"{lid}\"]').click()")
                 time.sleep(0.3)
+        if phase == "plain":
+            visible = "return [...document.querySelectorAll(arguments[0])].filter(e => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0).map(e => e.textContent)"
+            js("window.__atlas.select(null)")
+            js("document.querySelector('.mp-slab[data-plane=\"bind\"]').click()")
+            time.sleep(0.4)
+            js("window.__atlas.fit()")
+            time.sleep(0.8)
+            code_left = js(visible, [".mp-cl-code, .mp-code .mp-cmark"])
+            check("on the binding plane nothing of the code plane is drawn", state()["plane"] == "bind" and not code_left, code_left[:4])
+            scan = js(TEXT_SCAN)
+            check("binding plane at Z0: no text under 10 px or cut mid-word without an ellipsis", scan["nbad"] == 0, scan)
+            mis_marks = js("return [...document.querySelectorAll('.mp-bind .mp-pmarks.d-fw-strip .mp-pmark.mis')].filter(e => getComputedStyle(e.parentNode).display !== 'none').length")
+            check("at Z0 the strip of the tile with the shunt mismatch carries its mark", mis_marks == 1, mis_marks)
+            origin = g["map"]["origin"]["tile"]
+            js(f"window.__atlas.go('{origin}')")
+            time.sleep(1.0)
+            pinout = g["map"]["rows"]["bind"][origin]
+            shown = js(visible, [".mp-bpin"])
+            check("the origin's pinout draws its pins as stand-ins, in the served order",
+                  shown and shown == [p[4:] for p in pinout["ids"][:len(shown)]] and len(shown) == pinout["shown"], (shown, pinout["ids"][:pinout["shown"]]))
+            fpx = {f["id"]: f for f in g["map"]["footprints"]}
+            home = {p: gp["periph"] for gp in pinout["groups"] for p in gp["pins"]}
+            far = next((p for p in pinout["ids"][:pinout["shown"]] if fpx[home[p]]["parent"] != origin), pinout["ids"][0])
+            text = js("return document.getElementById('atlas-inspector').textContent")
+            check("the origin's binding panel lists the pinout by peripheral", "Pinout · " + pinout["count"] in text and all(gp["name"] in text for gp in pinout["groups"]), text[:120])
+            scan = js(TEXT_SCAN)
+            check("binding plane at Z1: no text under 10 px or cut mid-word without an ellipsis", scan["nbad"] == 0, scan)
+            js("var c = document.querySelector('.mp-bpin-hit[data-chip=\"' + arguments[0] + '\"]'); if (c) c.dispatchEvent(new MouseEvent('click', {bubbles: true}))", [home[far]])
+            time.sleep(1.0)
+            st = state()
+            check("a pin stand-in flies to its peripheral block", st["sel"] == home[far] and st["plane"] == "bind", (st["sel"], st["plane"], far, home[far]))
+            js("window.__atlas.go('grp:main:charge-sense')")
+            time.sleep(1.2)
+            st = state()
+            rows = js(visible, [".mp-brow"])
+            m1 = g["problems"][0]
+            both = [r for r in rows if "20000" in r] and [r for r in rows if "10 mΩ" in r]
+            check("at Z2 the shunt mismatch shows both values in its group", st["level"] == "Z2" and bool(both) and rows[0].startswith("✗ " + m1["id"]), (st["level"], rows[:3]))
+            scan = js(TEXT_SCAN.replace("'#atlas-labels *'", "'#atlas-labels .mp-cl-bind, #atlas-labels .mp-cl-bind *'"))
+            check("binding plane at Z2: none of its text is under 10 px or cut mid-word without an ellipsis", scan["n"] > 0 and scan["nbad"] == 0, scan)
+            js("window.__atlas.go('dt:isense')")
+            time.sleep(0.6)
+            text = js("return document.getElementById('atlas-inspector').textContent")
+            check("a node's binding panel gives the mismatch with both sides", "Mismatches, both sides" in text and "20000" in text and "10 mΩ" in text, text[:160])
+            js("window.__atlas.select(null)")
+            js("document.querySelector('.mp-slab[data-plane=\"prod\"]').click()")
+            time.sleep(0.4)
+            js("window.__atlas.fit()")
+            time.sleep(0.8)
+            scan = js(TEXT_SCAN)
+            check("product plane at Z0: no text under 10 px or cut mid-word without an ellipsis", scan["nbad"] == 0, scan)
+            js("window.__atlas.go('feat:ph-measurement')")
+            time.sleep(1.0)
+            bar = js(visible, [".mp-pcount .mp-pc"])
+            cards = js(visible, [".mp-preq"])
+            check("the bar of pH measurement reads 0 of 2 traced with its draft mark, and its card says linked",
+                  "0 of 2 traced" in bar and js("return [...document.querySelectorAll('.mp-pcount')].some(e => getComputedStyle(e).display !== 'none' && e.textContent.indexOf('0 of 2 traced') >= 0 && e.querySelector('.mp-ptag'))") and
+                  any(c.startswith(g["vocab"]["cover"]["linked"]["mark"] + "PL-001") for c in cards), (bar, cards))
+            scan = js(TEXT_SCAN)
+            check("product plane at Z1: no text under 10 px or cut mid-word without an ellipsis", scan["nbad"] == 0, scan)
+            js(f"window.__atlas.go('{origin}')")
+            time.sleep(1.0)
+            modes = js(visible, [".mp-pmode"])
+            want = g["map"]["rows"]["prod"][origin]
+            check("the modes sit at the origin with their draft tag", modes and len(modes) == want["shown"] and all("◇" in m for m in modes) and
+                  js("return [...document.querySelectorAll('.mp-pmode')].filter(e => getComputedStyle(e).display !== 'none').every(e => e.querySelector('.mp-ptag'))"), modes)
+            js("window.__atlas.go('req:PL-001')")
+            time.sleep(0.6)
+            text = js("return document.getElementById('atlas-inspector').textContent")
+            check("a requirement's product panel names its state in the atlas's words", "Traced into the firmware" in text and g["vocab"]["cover"]["linked"]["name"] in text, text[:160])
+            tiles = {}
+            for p in ("feat", "bind", "code", "prod"):
+                js(f"document.querySelector('.mp-slab[data-plane=\"{p}\"]').click()")
+                time.sleep(0.3)
+                tiles[p] = js("return [...document.querySelectorAll('.mp-out[data-id=\"ext:phone-app\"]')].filter(e => getComputedStyle(e).display !== 'none').length + ':' + [...document.querySelectorAll('[data-id=\"ext:phone-app\"]')].length")
+            check("ext:phone-app is one tile on every plane", all(v == "1:1" for v in tiles.values()), tiles)
         if phase == "changed":
+            js("window.__atlas.select(null)")
+            js("document.querySelector('.mp-slab[data-plane=\"prod\"]').click()")
+            time.sleep(0.4)
+            js("window.__atlas.go('feat:ph-measurement')")
+            time.sleep(1.0)
+            bar = js("return [...document.querySelectorAll('.mp-pcount .mp-pc')].filter(e => getComputedStyle(e.parentNode).display !== 'none').map(e => e.textContent)")
+            check("once the engineer confirms the link, the bar of pH measurement reads 1 of 2 traced", "1 of 2 traced" in bar, bar)
             origin = g["map"]["origin"]["tile"]
             js("document.querySelector('.mp-slab[data-plane=\"code\"]').click()")
             time.sleep(0.4)

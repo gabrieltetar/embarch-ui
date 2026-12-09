@@ -204,6 +204,42 @@ fn the_code_plane_draws_every_token_its_built_graph_names_from_served_data_only(
 }
 
 #[test]
+fn the_binding_and_product_planes_draw_every_token_their_built_graph_names_from_served_data_only() {
+    let g: Value = serde_json::from_str(FIXTURE_CODE).expect("the PL-1 code-plane fixture parses");
+    let mut undrawn = BTreeSet::new();
+    let mut seen = HashSet::new();
+    for level in g["map"]["levels"].as_array().unwrap() {
+        for (plane, list, tokens) in plane_token_lists(level) {
+            if plane != "bind" && plane != "prod" {
+                continue;
+            }
+            seen.insert(plane);
+            let prefix = if list == "draw" { "d-" } else { "l-" };
+            for token in tokens {
+                let class = format!("{prefix}{token}");
+                if !STYLE_CSS.contains(&format!(".{class}")) && !MAP_JS.contains(&format!("\"{class}\"")) {
+                    undrawn.insert(format!("{plane}:{class}"));
+                }
+            }
+        }
+    }
+    assert_eq!(seen.len(), 2, "the fixture names tokens for both planes");
+    assert!(undrawn.is_empty(), "binding and product tokens nothing draws: {undrawn:?}");
+    for p in g["planes"].as_array().unwrap() {
+        if p["id"] == "bind" || p["id"] == "prod" {
+            assert_eq!(p["drawn"], true, "plane {} is drawn in the fixture", p["id"]);
+        }
+    }
+    for served in ["VOC.cover", "G.settings", "G.modes", "G.problems", "row.tint", "row.bar", "b.rows", "b.at"] {
+        assert!(PLANES_JS.contains(served), "atlas-planes.js no longer reads {served}");
+    }
+    assert!(PLANES_JS.contains("bind: bind") && PLANES_JS.contains("prod: prod"), "the registry has binding and product entries");
+    for plane in ["code", "bind", "prod"] {
+        assert!(STYLE_CSS.contains(&format!(".atlas-map-wrap:not(.pl-{plane}) .mp-{plane}")), "{plane} draws only on its own plane");
+    }
+}
+
+#[test]
 fn a_strip_footprint_is_never_drawn_as_a_tile_or_a_block() {
     for f in graph_v4()["map"]["footprints"].as_array().unwrap() {
         let kind = f["kind"].as_str().unwrap();

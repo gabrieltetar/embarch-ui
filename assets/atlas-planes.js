@@ -2,7 +2,12 @@
   "use strict";
 
   var ROW_FONT_PX = 11, ROW_MIN_PX = 13, CHAR_PX = 6.4, TAG_PX = 64, MARK_W = 5, MARK_GAP = 3, COUNT_MIN_PX = 12;
-  var CARD_FONT_PX = 10.5, NOTE_FONT_PX = 10.5, BLOCK_MARK_PX = 12;
+  var CARD_FONT_PX = 10.5, NOTE_FONT_PX = 10.5, BLOCK_MARK_PX = 12, DRAFT_MARK_PX = 22;
+
+  function cut(text, chars) {
+    if (chars <= 1) return "";
+    return text.length <= chars ? text : text.slice(0, Math.max(1, chars - 1)).replace(/\s+$/, "") + "…";
+  }
 
   function code(ctx) {
     var G = ctx.G, MAP = ctx.MAP, VOC = ctx.VOC, el = ctx.el, esc = ctx.esc, fx = ctx.fx, fp = ctx.fp;
@@ -37,10 +42,6 @@
         return m.name + " · " + m.count + " states" + (none ? " · " + none + " start nothing" : "") + (m.transitions_read ? "" : " · transitions not read");
       }
       return id;
-    }
-    function cut(text, chars) {
-      if (chars <= 1) return "";
-      return text.length <= chars ? text : text.slice(0, Math.max(1, chars - 1)).replace(/\s+$/, "") + "…";
     }
     function addLabel(cls, html, world, t, extra) {
       var l = ctx.tokEl(document.createElement("div"), t);
@@ -339,5 +340,314 @@
              counts: function () { return { rows: Object.keys(rowEls).length, labels: lbls.length }; } };
   }
 
-  window.EmbarchAtlasPlanes = { code: code };
+  function strips(ctx, plane) {
+    var el = ctx.el, esc = ctx.esc, fx = ctx.fx, fp = ctx.fp;
+    var ROWS = ((ctx.MAP.rows || {})[plane]) || {}, POS = ((ctx.MAP.pos || {})[plane]) || {};
+    var g = el("g", { "class": "mp-" + plane }, ctx.root), lbls = [], hits = {}, tileOfStrip = {};
+    Object.keys(ROWS).forEach(function (fid) { tileOfStrip[ROWS[fid].strip] = fid; });
+    function tier(id) { return ctx.tierOf[id] || null; }
+    function rectIn(p) {
+      var h = p ? fp[p["in"]] : null;
+      return h ? { x: h.x + p.x, y: h.y + p.y, w: p.w, h: p.h } : null;
+    }
+    function addLabel(cls, html, world, t, extra) {
+      var l = ctx.tokEl(document.createElement("div"), t);
+      l.className = "mp-cl-" + plane + " " + cls;
+      l.innerHTML = html;
+      ctx.labels.appendChild(l);
+      var o = { l: l, r: world };
+      Object.keys(extra || {}).forEach(function (k) { o[k] = extra[k]; });
+      lbls.push(o);
+      return o;
+    }
+    function hit(cls, r, t, attrs) {
+      var a = { "class": cls, x: fx(r.x), y: fx(r.y), width: fx(r.w), height: fx(r.h) };
+      Object.keys(attrs).forEach(function (k) { a[k] = attrs[k]; });
+      return el("rect", a, ctx.tokEl(el("g", { "class": "mp-" + plane + "-hit" }, g), t));
+    }
+    function each(fn) {
+      Object.keys(ROWS).forEach(function (fid) {
+        var row = ROWS[fid], s = fp[row.strip], t = tier(fid);
+        if (!s) return;
+        el("rect", { "class": "mp-pstrip", x: fx(s.x), y: fx(s.y), width: fx(s.w), height: fx(s.h) }, ctx.tokEl(el("g", { "class": "mp-ps" }, g), t));
+        fn(fid, row, s, t);
+      });
+    }
+    function layoutRow(o, z, levelIx) {
+      var r = o.r, w = r.w * z, h = r.h * z;
+      o.l.style.left = fx(r.x * z) + "px"; o.l.style.top = fx(r.y * z) + "px"; o.l.style.width = fx(w) + "px"; o.l.style.height = fx(h) + "px";
+      var row = ROWS[o.fid] || {}, budget = (row.chars || {})["Z" + Math.min(levelIx, 2)] || 0;
+      var room = Math.floor((w - 10 - (o.tagPx || (o.tag ? TAG_PX : 0))) / CHAR_PX), chars = o.fixed ? room : Math.min(budget || room, room);
+      var text = cut(o.text, chars), t = o.l.querySelector(".mp-pt") || o.l;
+      if (t.textContent !== text) t.textContent = text;
+      o.l.classList.toggle("nofit", h < ROW_MIN_PX || text.length < 2);
+    }
+    function countRect(s, row) {
+      var cb = row.count_box || { x: 0, y: 0, w: s.w, h: s.h };
+      return { x: s.x + cb.x, y: s.y + cb.y, w: cb.w, h: cb.h };
+    }
+    function marks(s, row, t, kinds) {
+      var r = countRect(s, row), n = kinds.length, mw = Math.min(r.h * 0.5, r.w / Math.max(1, n) - 2);
+      var mg = ctx.tokEl(el("g", { "class": "mp-pmarks" }, g), t);
+      kinds.forEach(function (k, i) {
+        el("rect", { "class": "mp-pmark " + k, x: fx(r.x + r.w - (n - i) * (mw + 2)), y: fx(r.y + r.h * 0.25), width: fx(Math.max(mw, 1)), height: fx(r.h * 0.5) }, mg);
+      });
+      return mg;
+    }
+    function layoutCount(o, z) {
+      var r = o.r, w = r.w * z, h = r.h * z, hh = Math.min(h, 18);
+      o.l.style.left = fx(r.x * z) + "px"; o.l.style.top = fx(r.y * z + 1) + "px";
+      o.l.style.width = fx(w) + "px"; o.l.style.height = fx(hh) + "px";
+      o.l.classList.toggle("nofit", h < COUNT_MIN_PX || w < 60);
+    }
+    function holderOf(id) {
+      var p = POS[id];
+      return p ? p["in"] : null;
+    }
+    function highlight(sel) {
+      lbls.forEach(function (o) { if (o.id) o.l.classList.toggle("on", o.id === sel); });
+    }
+    return { g: g, ROWS: ROWS, POS: POS, lbls: lbls, hits: hits, tileOfStrip: tileOfStrip, tier: tier, rectIn: rectIn, addLabel: addLabel, hit: hit,
+             each: each, layoutRow: layoutRow, layoutCount: layoutCount, holderOf: holderOf, highlight: highlight, countRect: countRect, marks: marks };
+  }
+
+  function sec(esc, title, body) { return '<div class="at-sec"><div class="at-h">' + esc(title) + "</div>" + body + "</div>"; }
+  function goBtnOf(esc) { return function (id, label) { return '<button type="button" class="at-link" data-go="' + esc(id) + '">' + esc(label) + "</button>"; }; }
+
+  function bind(ctx) {
+    var G = ctx.G, MAP = ctx.MAP, esc = ctx.esc, fx = ctx.fx, fp = ctx.fp, el = ctx.el, goBtn = goBtnOf(esc);
+    var S = strips(ctx, "bind"), BLOCKS = (MAP.blocks || {}).bind || {};
+    var sets = {}, ents = {}, pins = {}, probs = {}, home = {}, chips = {};
+    (G.settings || []).forEach(function (s) { sets[s.id] = s; });
+    (G.entities || []).forEach(function (e) { if (e.kind === "dt") ents[e.id] = e; });
+    (G.nodes || []).forEach(function (n) { if (n.kind === "pin") pins[n.id] = n; });
+    (G.problems || []).forEach(function (p) { probs[p.id] = p; });
+    Object.keys(BLOCKS).forEach(function (h) { (BLOCKS[h].items || []).forEach(function (i) { if (!home[i]) home[i] = h; }); });
+    function setText(s) { return s.name + " = " + (s.value == null ? "" : String(s.value)); }
+    function pinText(id) { return (pins[id] || {}).label || id.slice(4); }
+    function featureOf(row, id) { var k = (row.tint || {})[id]; return k == null ? null : (row.tints || [])[k]; }
+
+    S.each(function (fid, row, s, t) {
+      S.addLabel("mp-bcount" + ((row.mis || []).length ? " mis" : ""), '<span class="mp-pc" title="' + esc(row.count) + '">' + esc(row.count + (row.more ? " · +" + row.more : "")) + "</span>", S.countRect(s, row), t, { count: true });
+      S.marks(s, row, t, (row.mis || []).map(function () { return "mis"; }).concat(row.groups ? [] : row.ids.map(function () { return "set"; })))
+        .appendChild(el("title", {})).textContent = row.count;
+      row.ids.slice(0, row.shown).forEach(function (id) {
+        var r = S.rectIn(S.POS[id]);
+        if (!r) return;
+        if (/^pin:/.test(id)) {
+          var k = (row.tint || {})[id], f = featureOf(row, id), title = pinText(id) + " · " + ctx.nameOf(home[id] || "") + (f ? " · " + ctx.nameOf(f) : "");
+          S.hit("mp-bpin-hit", r, t, { "data-chip": home[id] || id }).appendChild(el("title", {})).textContent = title;
+          chips[id] = S.addLabel("mp-bpin" + (k != null ? " t-" + k : ""), '<span class="mp-pt"></span>', r, t, { id: id, fid: fid, text: pinText(id), fixed: true });
+        } else if (sets[id]) {
+          S.hit("mp-bset-hit", r, t, { "data-id": id }).appendChild(el("title", {})).textContent = setText(sets[id]) + " · " + sets[id].rule;
+          chips[id] = S.addLabel("mp-bset", '<span class="mp-pt"></span>', r, t, { id: id, fid: fid, text: setText(sets[id]) });
+        }
+      });
+    });
+    Object.keys(BLOCKS).forEach(function (h) {
+      var b = BLOCKS[h], f = fp[h], t = S.tier(h);
+      if (!f) return;
+      var mis = (b.rows || []).filter(function (x) { return x.mis; }).length;
+      S.addLabel("mp-bblock" + (mis ? " mis" : ""), esc(b.mark + " " + b.count + (mis ? " · " + mis + " ✗" : "")), { x: f.x, y: f.y, w: f.w, h: Math.min(f.h, 30) }, t, { block: true });
+      if (b.rows && b.at) {
+        var html = b.rows.map(function (x) {
+          if (x.mis) return x.sides.map(function (sd, i) {
+            return '<div class="mp-brow mis" title="' + esc(x.title) + '">' + (i ? "≠ " : "✗ " + esc(x.mis) + " ") + esc(sd.src + ": " + sd.says) + "</div>";
+          }).join("");
+          return '<div class="mp-brow">' + esc([x.net, pinText(x.pin), x.func].filter(Boolean).join(" ▸ ") + (x.uses.length ? " ▸ " + x.uses.join(", ") : "")) + "</div>";
+        }).join("");
+        S.addLabel("mp-brows", html, { x: f.x + b.at.x, y: f.y + b.at.y, w: b.at.w, h: b.at.h }, t, { rows: true });
+      }
+    });
+    Object.keys(S.POS).forEach(function (id) {
+      if (!/^dt:/.test(id)) return;
+      var r = S.rectIn(S.POS[id]), e = ents[id], t = S.tier(S.POS[id]["in"]);
+      if (!r) return;
+      var mis = (G.problems || []).some(function (p) { return p.sev === "mis" && (p.marks || []).indexOf(id) >= 0; });
+      var ng = ctx.tokEl(el("g", { "class": "mp-bnode" + (mis ? " mis" : ""), "data-id": id }, S.g), t);
+      el("rect", { x: fx(r.x), y: fx(r.y), width: fx(r.w), height: fx(r.h), rx: 3 }, ng);
+      el("title", {}, ng).textContent = (e ? e.label + " · " + (e.compat || "") + " · " + e.node : id);
+      chips[id] = S.addLabel("mp-bnode-l", '<span class="mp-pt"></span>', r, t, { id: id, text: (mis ? "✗ " : "◈ ") + (e ? e.label : id.slice(3)), fixed: true });
+    });
+
+    function layout(z, levelIx) {
+      S.lbls.forEach(function (o) {
+        if (o.count) { S.layoutCount(o, z); return; }
+        var r = o.r, w = r.w * z, h = r.h * z;
+        if (o.block) {
+          o.l.style.left = fx(r.x * z + w - 150) + "px"; o.l.style.top = fx(r.y * z + 2) + "px"; o.l.style.width = "146px"; o.l.style.height = "16px";
+          o.l.classList.toggle("nofit", w < 170 || h < BLOCK_MARK_PX + 4);
+          return;
+        }
+        if (o.rows) {
+          o.l.style.left = fx(r.x * z) + "px"; o.l.style.top = fx(r.y * z) + "px"; o.l.style.width = fx(w) + "px"; o.l.style.height = fx(h) + "px";
+          o.l.classList.toggle("nofit", w < 140 || h < ROW_MIN_PX + 2);
+          return;
+        }
+        S.layoutRow(o, z, levelIx);
+      });
+    }
+    function resolve(addr, plane) {
+      if (sets[addr]) {
+        var s = sets[addr], tile = s.feature || ctx.originTile(), row = S.ROWS[tile] || {};
+        return { kind: "plane", plane: "bind", sub: "cfg", id: addr, o: s, rect: S.rectIn(S.POS[addr]) || fp[row.strip] || fp[tile] || null, holder: tile };
+      }
+      if (plane === "bind" && ents[addr]) {
+        var h = S.holderOf(addr) || home[addr];
+        if (!h) return null;
+        return { kind: "plane", plane: "bind", sub: "dt", id: addr, o: ents[addr], rect: S.rectIn(S.POS[addr]) || fp[h] || null, holder: h };
+      }
+      return null;
+    }
+    function foot() { return '<div class="at-sec muted">' + esc("Read from the devicetree, Kconfig and the schematic; a mismatch is a candidate for the engineer, never a fact.") + "</div>"; }
+    function misHTML(ids) {
+      return ids.map(function (pid) {
+        var p = probs[pid];
+        return p ? '<div class="mp-bmis"><div class="warn">✗ ' + esc(p.id + " " + p.title) + "</div>" + (p.rows || []).map(function (r) { return "<div>" + esc(r.src + ": " + r.says) + "</div>"; }).join("") + "</div>" : "";
+      }).join("");
+    }
+    function rowsHTML(h) {
+      var b = BLOCKS[h];
+      return b && b.rows ? b.rows.filter(function (x) { return x.pin; }).map(function (x) {
+        return "<div>" + esc([x.net, pinText(x.pin), x.func].filter(Boolean).join(" ▸ ") + (x.uses.length ? " ▸ " + x.uses.join(", ") : "")) + "</div>";
+      }).join("") : "";
+    }
+    function panel(r) {
+      if (r.sub === "cfg") {
+        var s = r.o;
+        return '<div class="at-kicker">Setting · Binding</div><div class="at-title">' + esc(setText(s)) + '</div><div class="at-path">' + esc(s.id) + "</div>" +
+          sec(esc, "Why it is here", "<div>" + esc(s.rule) + "</div>" + (s.feature ? "<div>" + goBtn(s.feature, ctx.nameOf(s.feature)) + "</div>" : '<div class="muted">no one feature owns it</div>')) +
+          (s.gates.length ? sec(esc, "Modules", s.gates.map(function (m) { return esc(m.split(":").slice(2).join(":")); }).join(" · ")) : "") + foot();
+      }
+      var e = r.o, mis = (G.problems || []).filter(function (p) { return (p.marks || []).indexOf(e.id) >= 0; }).map(function (p) { return p.id; });
+      return '<div class="at-kicker">Devicetree node · Binding</div><div class="at-title">' + esc(e.label) + '</div><div class="at-path">' + esc(e.node || e.id) + "</div>" +
+        '<div class="at-sec"><div>' + esc(e.compat || "") + "</div><div>" + (e.okay ? "okay" : "disabled") + "</div><div>on " + goBtn(r.holder, ctx.nameOf(r.holder)) + "</div></div>" +
+        (mis.length ? sec(esc, "Mismatches, both sides", misHTML(mis)) : "") + (rowsHTML(r.holder) ? sec(esc, "Pins that reach it", rowsHTML(r.holder)) : "") + foot();
+    }
+    function tilePanel(fid) {
+      var row = S.ROWS[fid];
+      if (!row) return "";
+      var h = "";
+      if ((row.mis || []).length) h += sec(esc, "Mismatches, both sides", misHTML(row.mis));
+      if (row.groups) {
+        h += sec(esc, "Pinout · " + row.count, row.groups.map(function (gp) {
+          return "<div>" + goBtn(gp.periph, gp.name) + " " + gp.pins.map(function (p) { var f = featureOf(row, p); return goBtn(gp.periph, pinText(p) + (f ? " · " + ctx.nameOf(f) : "")); }).join(" ") + "</div>";
+        }).join(""));
+        var free = (G.settings || []).filter(function (s) { return !s.feature; });
+        if (free.length) h += sec(esc, "Settings no one feature owns", free.map(function (s) { return goBtn(s.id, setText(s)); }).join(" · "));
+      } else {
+        h += sec(esc, "Binding · " + row.count, row.ids.map(function (id) { return sets[id] ? goBtn(id, setText(sets[id])) : ""; }).join(" · ") || '<div class="muted">no setting is homed here</div>');
+      }
+      return h + foot();
+    }
+    function overview() {
+      var h = '<div class="at-sec"><div class="at-h">What binds the firmware to the board</div></div>';
+      G.features.forEach(function (f) {
+        var row = S.ROWS[f.id];
+        if (row && !f.parent) h += '<div class="mp-bline">' + goBtn(f.id, f.name) + ' <span class="muted">' + esc(row.count) + "</span></div>";
+      });
+      return h + foot();
+    }
+    return { layout: layout, resolve: resolve, panel: panel, tilePanel: tilePanel, overview: overview, highlight: S.highlight,
+             counts: function () { return { labels: S.lbls.length, chips: Object.keys(chips).length }; } };
+  }
+
+  function prod(ctx) {
+    var G = ctx.G, VOC = ctx.VOC, esc = ctx.esc, fp = ctx.fp, goBtn = goBtnOf(esc);
+    var S = strips(ctx, "prod"), COVER = VOC.cover || {}, reqs = {}, modes = {}, ifc = {};
+    (G.entities || []).forEach(function (e) { if (e.kind === "req") reqs[e.id] = e; });
+    (G.modes || []).forEach(function (m) { modes[m.id] = m; });
+    (G.ifc || []).forEach(function (x) { (ifc[x.feature] = ifc[x.feature] || []).push(x); });
+    var el = ctx.el;
+    function state(e) { return ((e && e.covered) || {}).code || "no-code"; }
+    function draftWord() { return ((VOC.prov || {})["llm-unverified"] || {}).tag || "proposed"; }
+    function draftMark(row) { return row.drafted ? '<span class="mp-ptag" title="' + esc(draftWord() + ": a link behind this count is a draft") + '">?</span>' : ""; }
+    function word(c) { return (COVER[c] || {}).name || c; }
+    function mark(c) { return (COVER[c] || {}).mark || ""; }
+    function barHTML(row) {
+      var b = row.bar || {}, n = (b.traced || 0) + (b.linked || 0) + (b["no-code"] || 0), h = '<span class="mp-pbar" title="' + esc(word("traced") + " only") + '">';
+      for (var i = 0; i < n; i++) h += '<i class="' + (i < (b.traced || 0) ? "on" : "") + '"></i>';
+      return h + "</span>";
+    }
+    S.each(function (fid, row, s, t) {
+      S.addLabel("mp-pcount", barHTML(row) + '<span class="mp-pc">' + esc(row.count + (row.more ? " · +" + row.more : "")) + "</span>" + draftMark(row), S.countRect(s, row), t, { count: true });
+      var b = row.bar || {}, kinds = [];
+      ["traced", "linked", "no-code"].forEach(function (c) { for (var i = 0; i < (b[c] || 0); i++) kinds.push("c-" + c); });
+      S.marks(s, row, t, kinds).appendChild(el("title", {})).textContent = row.count + (row.drafted ? " · " + draftWord() : "");
+      row.ids.slice(0, row.shown).forEach(function (id) {
+        var r = S.rectIn(S.POS[id]);
+        if (!r) return;
+        S.hit("mp-preq-hit", r, t, { "data-id": id });
+        if (reqs[id]) {
+          var e = reqs[id], c = state(e);
+          S.addLabel("mp-preq c-" + c, '<span class="mp-pm" title="' + esc(word(c)) + '">' + esc(mark(c)) + '</span><span class="mp-pt"></span>', r, t,
+                     { id: id, fid: fid, text: e.label + " " + (e.text || "") });
+        } else if (modes[id]) {
+          var m = modes[id], draft = ((VOC.prov || {})[m.prov] || {}).tag, tag = draft ? '<span class="mp-ptag" title="' + esc(draft) + '">?</span>' : "";
+          S.addLabel("mp-pmode", '<span class="mp-pm">◇</span><span class="mp-pt"></span>' + tag, r, t, { id: id, fid: fid, text: m.name, tagPx: draft ? DRAFT_MARK_PX : 0 });
+        }
+      });
+    });
+    function layout(z, levelIx) {
+      S.lbls.forEach(function (o) {
+        if (o.count) { S.layoutCount(o, z); return; }
+        S.layoutRow(o, z, levelIx);
+      });
+    }
+    function resolve(addr, plane) {
+      var o = modes[addr] || (plane === "prod" ? reqs[addr] : null);
+      if (!o) return null;
+      var h = S.holderOf(addr), tile = h ? S.tileOfStrip[h] : modes[addr] ? ctx.originTile() : (o.features || [])[0] || ctx.originTile();
+      return { kind: "plane", plane: "prod", sub: modes[addr] ? "mode" : "req", id: addr, o: o, rect: S.rectIn(S.POS[addr]) || fp[tile] || null, holder: tile };
+    }
+    function foot() { return '<div class="at-sec muted">' + esc("The bar counts traced requirements only: a confirmed link to an activity " + ((VOC.reach || {}).product || {}).name + ".") + "</div>"; }
+    function reqLine(e) {
+      var c = state(e);
+      return '<div class="mp-pline c-' + esc(c) + '"><span class="mp-pm">' + esc(mark(c)) + "</span> " + goBtn(e.id, e.label) + " " + esc(e.text || "") + ' <span class="muted">' + esc(word(c)) + "</span>" +
+        (e.covered && e.covered.drafted ? ctx.tagHTML("llm-unverified") : "") + "</div>";
+    }
+    function panel(r) {
+      if (r.sub === "mode") {
+        var m = r.o;
+        return '<div class="at-kicker">Mode · Product</div><div class="at-title">' + esc(m.name) + ctx.tagHTML(m.prov) + "</div>" +
+          '<div class="at-sec">' + (m.state ? "<div>state " + goBtn(m.state, m.state.split(":").pop()) + "</div>" : '<div class="muted">no state linked</div>') + "</div>" +
+          (m.requirements.length ? sec(esc, "Requirements", m.requirements.map(function (x) { return reqs[x] ? reqLine(reqs[x]) : esc(x); }).join("")) : "") + foot();
+      }
+      var e = r.o, c = state(e), cv = e.covered || {};
+      return '<div class="at-kicker">Requirement · Product</div><div class="at-title">' + esc(e.label) + "</div>" +
+        '<div class="at-sec"><div>' + esc(e.text || "") + "</div></div>" +
+        sec(esc, "Traced into the firmware", "<div>" + esc(mark(c) + " " + word(c)) + (cv.drafted ? ctx.tagHTML("llm-unverified") : "") + "</div>" +
+            (cv.by ? "<div>by " + goBtn(cv.by, ctx.nameOf(cv.by)) + "</div>" : "") + "<div>" + (cv.circuit ? "a circuit is linked" : "no circuit is linked") + "</div>") +
+        sec(esc, "Features", (e.features || []).map(function (f) { return goBtn(f, ctx.nameOf(f)); }).join(" · ") || "none") + foot();
+    }
+    function family(fid) {
+      var out = [fid];
+      G.features.forEach(function (f) { if (f.parent === fid) out.push(f.id); });
+      return out;
+    }
+    function tilePanel(fid) {
+      var row = S.ROWS[fid];
+      if (!row) return "";
+      var fam = family(fid), mine = Object.keys(reqs).map(function (k) { return reqs[k]; }).filter(function (e) {
+        return (e.features || []).some(function (f) { return fam.indexOf(f) >= 0; });
+      });
+      var h = "";
+      if (fid === ctx.originTile()) h += sec(esc, "Modes", row.ids.filter(function (i) { return modes[i]; }).map(function (i) { return goBtn(i, modes[i].name) + ctx.tagHTML(modes[i].prov); }).join(" · ") || "none");
+      h += sec(esc, "Requirements · " + row.count, mine.map(reqLine).join("") || '<div class="muted">no requirement is linked</div>');
+      if ((ifc[fid] || []).length) h += sec(esc, "Interface items", ifc[fid].map(function (x) { return "<div>◇ " + esc(x.name + " (" + x.kind + ")") + (x.handlers.length ? ' <span class="muted">' + esc(x.handlers.join(", ")) + "</span>" : "") + "</div>"; }).join(""));
+      return h + foot();
+    }
+    function overview() {
+      var h = '<div class="at-sec"><div class="at-h">What was asked of the product</div></div>';
+      G.features.forEach(function (f) {
+        var row = S.ROWS[f.id];
+        if (row && !f.parent) h += '<div class="mp-pline">' + goBtn(f.id, f.name) + " " + barHTML(row) + ' <span class="muted">' + esc(row.count) + "</span></div>";
+      });
+      return h + foot();
+    }
+    return { layout: layout, resolve: resolve, panel: panel, tilePanel: tilePanel, overview: overview, highlight: S.highlight,
+             counts: function () { return { labels: S.lbls.length }; } };
+  }
+
+  window.EmbarchAtlasPlanes = { code: code, bind: bind, prod: prod };
 })();
