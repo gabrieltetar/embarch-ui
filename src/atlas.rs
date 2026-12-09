@@ -195,6 +195,26 @@ pub async fn api_config(State(state): State<AppState>, Path((id, key)): Path<(St
     }
 }
 
+pub async fn api_platform_preview(State(state): State<AppState>, Path((id, key)): Path<(String, String)>) -> Response {
+    let Some((_repo, dir)) = atlas_dir(&state) else {
+        return refuse(StatusCode::NOT_FOUND, NO_PROJECT);
+    };
+    if !valid_atlas_id(&id) {
+        return refuse(StatusCode::BAD_REQUEST, "not an atlas id");
+    }
+    if !valid_key12(&key) {
+        return refuse(StatusCode::BAD_REQUEST, "not a platform key (12 hex digits)");
+    }
+    let path = dir.join("atlases").join(&id).join("platform").join(&key).join("overlay.json");
+    match tokio::fs::read(&path).await {
+        Ok(bytes) => ([(header::CONTENT_TYPE, "application/json")], bytes).into_response(),
+        Err(_) => refuse(
+            StatusCode::NOT_FOUND,
+            format!("{id} has no platform preview {key} — run `embarch-atlas platform preview` for it"),
+        ),
+    }
+}
+
 /// `GET /api/atlas/{id}/flight` — the atlas's `flight.json` (work in flight), byte for byte; 404 when the atlas has none.
 pub async fn api_flight(State(state): State<AppState>, Path(id): Path<String>) -> Response {
     let Some((_repo, dir)) = atlas_dir(&state) else {

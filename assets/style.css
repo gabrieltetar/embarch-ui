@@ -3370,3 +3370,11 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .mp-run.current { border-width: 2px; border-color: #2b6cb0; font-weight: 600; }
 .mp-run.candidate { border-style: dashed; }
 .mp-platform-moved { margin: 4px 0; padding: 4px 6px; border-left: 3px solid #c77c1a; background: rgba(199, 124, 26, 0.14); color: inherit; font-size: 12px; }
+button.mp-run { font: inherit; font-size: 11px; background: transparent; cursor: pointer; padding: 0 4px; color: inherit; }
+.mp-run.candidate.shown { border-color: #2b6cb0; border-width: 2px; font-weight: 600; }
+.mp-preview { padding: 3px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mp-preview > .mp-member-role { flex-basis: 100%; }
+.mp-preview.shown .mono { font-weight: 600; }
+.mp-preview-stale { background: #ececec; color: #555; }
+.at-cfg-state.preview { border-style: dashed; }
+.mp-run.candidate { min-width: 54px; flex-grow: 0; }

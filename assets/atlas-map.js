@@ -1954,13 +1954,35 @@
       var runs = (PLATFORM && PLATFORM.timeline) || [];
       if (!runs.length) return "";
       var total = runs.reduce(function (n, r) { return n + r.commits; }, 0) || 1;
+      var past = runs.filter(function (r) { return !r.candidate; }), cands = runs.length - past.length;
       return '<div class="at-sec"><h4>Timeline</h4><div class="mp-timeline">' + runs.slice().reverse().map(function (r) {
-        return '<span class="mp-run' + (r.current ? " current" : "") + (r.candidate ? " candidate" : "") + '" style="flex-grow:' + r.commits + '" title="' +
+        if (r.candidate) {
+          var shown = PLATFORM.preview && PLATFORM.preview.key12 === r.preview;
+          return '<button type="button" class="mp-run candidate' + (shown ? " shown" : "") + '" data-preview="' + esc(shown ? "" : r.preview) + '" title="' +
+            esc("candidate · preview " + r.preview + " of " + r.newest.slice(0, 7) + " · " + r.date + (shown ? " · shown: click for the atlas as built" : " · click to show its findings")) + '">' + esc(r.zephyr) + "</button>";
+        }
+        return '<span class="mp-run' + (r.current ? " current" : "") + '" style="flex-grow:' + r.commits + '" title="' +
           esc(r.newest.slice(0, 7) + ".." + r.oldest.slice(0, 7) + " · " + r.commits + " commits since " + r.date) + '">' + esc(r.zephyr) + "</span>";
-      }).join("") + '</div><div class="mp-member-role">' + runs.length + " platforms over " + total + " commits, oldest left</div></div>";
+      }).join("") + '</div><div class="mp-member-role">' + past.length + " platforms over " + total + " commits, oldest left" +
+        (cands ? " · " + cands + " candidate" + (cands === 1 ? "" : "s") + " dashed, right" : "") + "</div></div>";
+    }
+    function previewsHTML() {
+      var pv = (PLATFORM && PLATFORM.previews) || [];
+      if (!pv.length) return "";
+      return '<div class="at-sec"><h4>Previews · ' + pv.length + "</h4>" + pv.map(function (p) {
+        var c = p.counts || {}, shown = PLATFORM.preview && PLATFORM.preview.key12 === p.key12, can = p.file && !p.stale;
+        var n = function (k, w) { var v = c[k] || 0; return v + " " + w + (v === 1 ? "" : "s"); };
+        var what = !p.built ? "not built: " + (p.why || "") : n("error", "error") + " · " + n("warning", "warning") + " · " + p.added + " new, " + p.removed + " gone (" + p.findings_from + ")";
+        return '<div class="mp-preview' + (shown ? " shown" : "") + '" data-key="' + esc(p.key12) + '"><span class="mono">' + esc(p.label) + "</span>" +
+          (p.cross ? '<span class="badge badge-neutral">cross build</span>' : '<span class="badge badge-neutral">candidate</span>') +
+          (p.stale ? '<span class="badge mp-preview-stale">stale</span>' : "") +
+          (can ? '<button type="button" class="btn mp-preview-show" data-preview="' + esc(shown ? "" : p.key12) + '">' + (shown ? "As built" : "Show") + "</button>" : "") +
+          '<div class="mp-member-role">' + esc(what) + "</div>" + (p.headline ? '<div class="mp-member-role">' + esc(p.headline.replace(/^Platform: /, "")) + "</div>" : "") + "</div>";
+      }).join("") + "</div>";
     }
     function platformPanel(r) {
-      var P = PLATFORM, s = r.o, h = '<div class="at-kicker">Platform</div><div class="at-title">' + esc(P.headline.replace(/^Platform: /, "")) + "</div>";
+      var P = PLATFORM, s = r.o, h = '<div class="at-kicker">Platform' + (P.preview ? " · preview" : "") + '</div><div class="at-title">' + esc(P.headline.replace(/^Platform: /, "")) + "</div>";
+      if (P.preview) h += '<div class="mp-warn mp-preview-on">A platform preview: this commit built on ' + esc(P.preview.label) + ', not the atlas as built. <button type="button" class="btn" data-preview="">As built</button></div>';
       if (P.warning) h += '<div class="mp-warn mp-platform-warn">' + esc(P.warning.replace(/^> /, "").replace(/\*\*/g, "")) + "</div>";
       var used = (G.sw || []).filter(function (x) { return x.used !== false && x.status !== "inactive"; });
       var unused = (G.sw || []).filter(function (x) { return x.used === false; });
@@ -1972,7 +1994,7 @@
         return '<div class="mp-patch"><span class="mono">' + esc(q.p.path) + '</span><span class="badge badge-neutral">' + esc(q.p["class"]) + '</span><span class="badge badge-neutral">' + esc(q.p.state) + "</span>" +
           (q.p.reason ? '<div class="mp-member-role">' + esc(q.p.reason) + "</div>" : "") + (q.p.drop_when ? '<div class="mp-member-role">' + esc(q.p.drop_when) + "</div>" : "") + "</div>";
       }).join("") + "</div>";
-      h += timelineHTML();
+      h += timelineHTML() + previewsHTML();
       h += '<div class="at-kv"><span class="k">selected</span><span class="mono">' + esc(s.id) + '</span><span class="k">key</span><span class="mono">' + esc(P.key || "none") + "</span></div>";
       return h;
     }
@@ -2267,6 +2289,8 @@
     function insClick(ev) {
       var c = ev.target.closest("[data-copy]");
       if (c) { ev.stopPropagation(); copy(c.getAttribute("data-copy"), c); return; }
+      var pvb = ev.target.closest("[data-preview]");
+      if (pvb && H.platformPreview) { ev.stopPropagation(); H.platformPreview(pvb.getAttribute("data-preview")); return; }
       var vg = ev.target.closest("[data-vgo]");
       if (vg) { ev.stopPropagation(); go(vg.getAttribute("data-vgo")); return; }
       var vc = ev.target.closest("[data-vcls]");

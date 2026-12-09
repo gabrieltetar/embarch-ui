@@ -260,6 +260,7 @@
       gotoProblem: gotoProblem,
       zoomRange: function (lo, hi) { zMin = lo; zMax = hi; },
       atlasId: function () { return atlasId; },
+      platformPreview: platformPreview,
       flight: flight,
       atlases: function () { return index ? index.atlases.map(function (a) { return { id: a.id, graph: a.graph, created: a.created }; }) : []; },
 
@@ -357,6 +358,41 @@
     }).catch(function (e) { cfgNote = e.message; buildConfigBar(G); return false; });
   }
 
+  function previewsOf(g) { return ((g && g.platform && g.platform.previews) || []).filter(function (p) { return p.file && !p.stale; }); }
+  function platformPreview(key) {
+    if (!primaryG) return Promise.resolve(false);
+    var keep = M ? { x: cam.x, y: cam.y, z: cam.z, sel: M.selected() } : null;
+    if (!key) {
+      cfgNote = "";
+      keepCam = keep;
+      build(primaryG);
+      return Promise.resolve(true);
+    }
+    var p = ((primaryG.platform && primaryG.platform.previews) || []).filter(function (x) { return x.key12 === key; })[0];
+    if (!p || !p.file || p.stale) {
+      cfgNote = !p ? "no platform preview " + key : !p.file ? "preview " + key + " has no overlay: " + (p.why || "the atlas had no graph.json") :
+        "preview " + key + " is stale: embarch-atlas platform preview --atlas " + atlasId + (p.set ? " " + Object.keys(p.set).sort().map(function (k) { return "--set " + k + "=" + p.set[k]; }).join(" ") : "");
+      buildConfigBar(G);
+      return Promise.resolve(false);
+    }
+    return api("/api/atlas/" + encodeURIComponent(atlasId) + "/platform/" + encodeURIComponent(key)).then(function (r) { return r.json(); }).then(function (ov) {
+      cfgNote = "";
+      keepCam = keep;
+      build(applyPatch(primaryG, ov));
+      return true;
+    }).catch(function (e) { cfgNote = e.message; buildConfigBar(G); return false; });
+  }
+  function platformBarHTML(g) {
+    var pv = previewsOf(primaryG);
+    if (!pv.length || !g.platform) return "";
+    var on = g.platform.preview ? g.platform.preview.key12 : "", base = (primaryG.platform.row || {}).text || "as built";
+    return '<span class="lbl">Platform</span><select class="at-cfg-platform" title="The atlas as built, or one of its platform previews"><option value=""' + (on ? "" : " selected") + ">as built · " + esc(base) + "</option>" +
+      pv.map(function (p) {
+        var c = p.counts || {};
+        return '<option value="' + esc(p.key12) + '"' + (p.key12 === on ? " selected" : "") + ">" + esc((p.cross ? "cross build · " : "preview · ") + p.label + " · " + (c.error || 0) + "e " + (c.warning || 0) + "w") + "</option>";
+      }).join("") + "</select>" + (on ? '<span class="at-cfg-state preview">' + esc(g.platform.preview.label) + " · platform preview: findings of a build on another platform</span>" : "");
+  }
+
   function wantExpr(hwd, mutate) {
     heldRoute = null;
     var e = parseExpr(hwd.current.expr);
@@ -371,9 +407,9 @@
   }
 
   function buildConfigBar(g) {
-    var hwd = g && g.hardware;
-    cfgBar.hidden = !hwd;
-    if (!hwd) { cfgBar.innerHTML = ""; return; }
+    var hwd = g && g.hardware, plat = g ? platformBarHTML(g) : "";
+    cfgBar.hidden = !hwd && !plat;
+    if (!hwd) { cfgBar.innerHTML = plat + (plat && cfgNote ? '<span class="at-cfg-note"><code>' + esc(cfgNote) + "</code></span>" : ""); return; }
     var cur = hwd.current, e = parseExpr(cur.expr), h = '<span class="lbl">Hardware</span>';
     hwd.boards.forEach(function (b) {
       var at = e.boards[b.label] || {};
@@ -403,6 +439,7 @@
     h += '<span class="at-cfg-state' + (cur.primary ? " primary" : "") + '">' + esc(cur.expr) + " · " + esc(what) + "</span>";
     var mine = cfgByExpr(hwd, cur.expr);
     if (mine) h += '<button type="button" class="btn at-cfg-link" data-copy="' + esc(cfgLink(mine)) + '" title="Copy a link to this configuration">Link</button>';
+    h += plat;
     if (cfgNote) h += '<span class="at-cfg-note"><code>' + esc(cfgNote) + '</code></span>';
     cfgBar.innerHTML = h;
   }
@@ -423,9 +460,10 @@
     });
   });
   cfgBar.addEventListener("change", function (ev) {
+    var t = ev.target;
+    if (t.classList.contains("at-cfg-platform")) { heldRoute = null; platformPreview(t.value); return; }
     var hwd = G && G.hardware;
     if (!hwd) return;
-    var t = ev.target;
     if (t.classList.contains("at-cfg-rev")) wantExpr(hwd, function (e) { var at = e.boards[t.getAttribute("data-board")]; if (at) { at.rev = t.value; at.rw = []; } });
     else if (t.classList.contains("at-cfg-var")) wantExpr(hwd, function (e) { e.variant = t.value || null; });
     else if (t.classList.contains("at-cfg-named")) {
@@ -1481,6 +1519,7 @@
     state: function () { return { atlas: atlasId, nodes: nodes.length, edges: edges.length, sel: sel, net: selNet, z: cam.z, T: T, problems: problems.length, schema: G ? G.schema : null }; },
     map: function () { return M ? M.state() : null; },
     hardware: function () { return G && G.hardware ? { expr: G.hardware.current.expr, id: G.hardware.current.id, primary: G.hardware.current.primary, note: cfgNote } : null; },
+    platform: function () { return G && G.platform ? { preview: G.platform.preview || null, headline: G.platform.headline, note: cfgNote } : null; },
     go: function (a) { return M ? M.go(a) : false; },
     key: function (k) { return M ? M.key({ key: k }) : false; },
     resolve: function (a) { return M ? M.resolves(a) : false; },
