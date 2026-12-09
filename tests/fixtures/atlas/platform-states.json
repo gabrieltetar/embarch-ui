@@ -1,0 +1,373 @@
+{
+ "exact": {
+  "platform": {
+   "key": "5a1c0e9b7d24",
+   "lock_key": "c3f8a0d61e57",
+   "build": "exact",
+   "image": "application",
+   "basis": {
+    "kind": "commit",
+    "firmness": "firm",
+    "manifest_commit": null
+   },
+   "zephyr": {
+    "version": "4.4.2",
+    "describe": "v4.4.2",
+    "fork": null,
+    "distribution": null
+   },
+   "since": null,
+   "counts": {
+    "projects": 5,
+    "used": 3,
+    "patches": 1,
+    "local": 1,
+    "backports": 0
+   },
+   "headline": "Platform: Zephyr 4.4.2 + 1 patch (1 local) · 3 of 5 west projects used · build exact",
+   "warning": null,
+   "row": {
+    "kind": "platform",
+    "text": "Zephyr 4.4.2 · +1 · exact",
+    "tone": "exact",
+    "target": "sw:zephyr"
+   },
+   "timeline": [
+    {
+     "zephyr": "v4.4.2",
+     "newest": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+     "oldest": "b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3",
+     "date": "2026-10-05",
+     "commits": 38,
+     "patches": 1,
+     "current": true
+    },
+    {
+     "zephyr": "v4.3.0",
+     "newest": "c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+     "oldest": "d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5",
+     "date": "2026-07-14",
+     "commits": 120,
+     "patches": 0,
+     "current": false
+    }
+   ]
+  },
+  "sw": [
+   {
+    "id": "sw:cmsis_6",
+    "name": "cmsis_6",
+    "root": "cmsis_6",
+    "version": null,
+    "sha": "2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e",
+    "revision": "2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e",
+    "patches": [],
+    "status": "exact",
+    "used": true,
+    "role": "lib",
+    "code_root": "cmsis_6",
+    "counts": {
+     "tu": 0,
+     "header": 12,
+     "dts": 0,
+     "binding": 0,
+     "kconfig": 0
+    }
+   },
+   {
+    "id": "sw:hal_stm32",
+    "name": "hal_stm32",
+    "root": "stm32",
+    "version": null,
+    "sha": "1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d",
+    "revision": "1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d",
+    "patches": [],
+    "status": "exact",
+    "used": true,
+    "role": "hal",
+    "code_root": "stm32",
+    "counts": {
+     "tu": 9,
+     "header": 40,
+     "dts": 1,
+     "binding": 0,
+     "kconfig": 0
+    }
+   },
+   {
+    "id": "sw:lvgl",
+    "name": "lvgl",
+    "root": "lvgl",
+    "version": null,
+    "sha": null,
+    "revision": "v9.2.0",
+    "patches": [],
+    "status": "exact",
+    "used": false,
+    "role": "lib",
+    "code_root": "lvgl"
+   },
+   {
+    "id": "sw:mcuboot",
+    "name": "mcuboot",
+    "root": "mcuboot",
+    "version": null,
+    "sha": null,
+    "revision": "v2.1.0",
+    "patches": [],
+    "status": "exact",
+    "used": false,
+    "role": "bootloader",
+    "code_root": "mcuboot"
+   },
+   {
+    "id": "sw:zephyr",
+    "name": "zephyr",
+    "root": "zephyr",
+    "version": "4.4.2",
+    "sha": "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c",
+    "revision": "v4.4.2",
+    "patches": [
+     {
+      "path": "zephyr/local/adc-settle.patch",
+      "class": "local",
+      "state": "applied",
+      "reason": "the ADC settles before its first sample",
+      "drop_when": null
+     }
+    ],
+    "status": "exact",
+    "used": true,
+    "role": "kernel",
+    "code_root": "zephyr",
+    "counts": {
+     "tu": 187,
+     "header": 1312,
+     "dts": 33,
+     "binding": 27,
+     "kconfig": 846
+    }
+   }
+  ]
+ },
+ "mixed": {
+  "platform": {
+   "key": "5a1c0e9b7d24",
+   "lock_key": "c3f8a0d61e57",
+   "build": "mixed",
+   "image": "application",
+   "basis": {
+    "kind": "commit",
+    "firmness": "firm",
+    "manifest_commit": null
+   },
+   "zephyr": {
+    "version": "4.4.2",
+    "describe": "v4.4.2",
+    "fork": null,
+    "distribution": null
+   },
+   "since": null,
+   "counts": {
+    "projects": 5,
+    "used": 3,
+    "patches": 1,
+    "local": 1,
+    "backports": 0
+   },
+   "headline": "Platform: Zephyr 4.4.2 + 1 patch (1 local) · 3 of 5 west projects used · build mixed",
+   "warning": "> **Platform mixed:** hal_stm32 differs by revision (pinned 1a2b3c4d). What this atlas says about those projects may not be what the commit shipped with.",
+   "row": {
+    "kind": "platform",
+    "text": "Zephyr 4.4.2 · +1 · mixed",
+    "tone": "mixed",
+    "target": "sw:zephyr"
+   },
+   "timeline": [
+    {
+     "zephyr": "v4.4.2",
+     "newest": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+     "oldest": "b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3",
+     "date": "2026-10-05",
+     "commits": 38,
+     "patches": 1,
+     "current": true
+    },
+    {
+     "zephyr": "v4.3.0",
+     "newest": "c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+     "oldest": "d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5",
+     "date": "2026-07-14",
+     "commits": 120,
+     "patches": 0,
+     "current": false
+    }
+   ]
+  },
+  "sw": [
+   {
+    "id": "sw:cmsis_6",
+    "name": "cmsis_6",
+    "root": "cmsis_6",
+    "version": null,
+    "sha": "2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e",
+    "revision": "2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e",
+    "patches": [],
+    "status": "exact",
+    "used": true,
+    "role": "lib",
+    "code_root": "cmsis_6",
+    "counts": {
+     "tu": 0,
+     "header": 12,
+     "dts": 0,
+     "binding": 0,
+     "kconfig": 0
+    }
+   },
+   {
+    "id": "sw:hal_stm32",
+    "name": "hal_stm32",
+    "root": "stm32",
+    "version": null,
+    "sha": "1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d",
+    "revision": "1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d",
+    "patches": [],
+    "status": "mixed",
+    "used": true,
+    "role": "hal",
+    "code_root": "stm32",
+    "counts": {
+     "tu": 9,
+     "header": 40,
+     "dts": 1,
+     "binding": 0,
+     "kconfig": 0
+    }
+   },
+   {
+    "id": "sw:lvgl",
+    "name": "lvgl",
+    "root": "lvgl",
+    "version": null,
+    "sha": null,
+    "revision": "v9.2.0",
+    "patches": [],
+    "status": "exact",
+    "used": false,
+    "role": "lib",
+    "code_root": "lvgl"
+   },
+   {
+    "id": "sw:mcuboot",
+    "name": "mcuboot",
+    "root": "mcuboot",
+    "version": null,
+    "sha": null,
+    "revision": "v2.1.0",
+    "patches": [],
+    "status": "exact",
+    "used": false,
+    "role": "bootloader",
+    "code_root": "mcuboot"
+   },
+   {
+    "id": "sw:zephyr",
+    "name": "zephyr",
+    "root": "zephyr",
+    "version": "4.4.2",
+    "sha": "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c",
+    "revision": "v4.4.2",
+    "patches": [
+     {
+      "path": "zephyr/local/adc-settle.patch",
+      "class": "local",
+      "state": "applied",
+      "reason": "the ADC settles before its first sample",
+      "drop_when": null
+     }
+    ],
+    "status": "exact",
+    "used": true,
+    "role": "kernel",
+    "code_root": "zephyr",
+    "counts": {
+     "tu": 187,
+     "header": 1312,
+     "dts": 33,
+     "binding": 27,
+     "kconfig": 846
+    }
+   }
+  ],
+  "changes": {
+   "moved": true,
+   "from": "Platform: Zephyr 4.3.0 · 2 of 5 west projects used · build exact",
+   "to": "Platform: Zephyr 4.4.2 + 1 patch (1 local) · 3 of 5 west projects used · build mixed",
+   "projects": [
+    {
+     "name": "zephyr",
+     "from": "v4.3.0",
+     "to": "v4.4.2"
+    },
+    {
+     "name": "hal_stm32",
+     "from": "0aa1b2c3",
+     "to": "1a2b3c4d"
+    }
+   ],
+   "bindings": 2
+  }
+ },
+ "unverified": {
+  "platform": {
+   "key": null,
+   "lock_key": null,
+   "build": "unverified",
+   "image": "application",
+   "basis": {
+    "kind": "none",
+    "firmness": null,
+    "manifest_commit": null
+   },
+   "zephyr": {
+    "version": "4.4.2",
+    "describe": null,
+    "fork": null,
+    "distribution": null
+   },
+   "since": null,
+   "counts": {
+    "projects": 0,
+    "used": 0,
+    "patches": 0,
+    "local": 0,
+    "backports": 0
+   },
+   "headline": "Platform: Zephyr 4.4.2 · build unverified (basis none)",
+   "warning": "> **Platform unverified:** the west manifest is in another repo and nothing pairs this commit with one of its commits (`embarch-atlas platform declare`); nothing says which Zephyr this commit pins.",
+   "row": {
+    "kind": "platform",
+    "text": "Zephyr 4.4.2 · unverified",
+    "tone": "unverified",
+    "target": "sw:zephyr"
+   },
+   "timeline": []
+  },
+  "sw": [
+   {
+    "id": "sw:zephyr",
+    "name": "zephyr",
+    "root": "zephyr",
+    "version": "4.4.2",
+    "sha": null,
+    "revision": "unknown",
+    "patches": [],
+    "status": "unverified",
+    "used": null,
+    "role": "kernel",
+    "code_root": "zephyr"
+   }
+  ]
+ }
+}

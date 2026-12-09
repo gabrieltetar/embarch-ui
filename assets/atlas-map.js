@@ -51,6 +51,8 @@
 
     var fp = {}, kids = {}, feats = {}, groups = {}, alias = {}, ents = {}, trails = {}, probs = {}, tiers = {}, periphUse = {};
     var ORIGIN = MAP.origin || null, STORY = G.story || null, CHANGES = G.changes || null;
+    var PLATFORM = G.platform || null, SW = {};
+    (G.sw || []).forEach(function (s) { SW[s.id] = s; });
     var FLIGHT = H.flight || null, FLIGHT_LENS = "in-flight";
     MAP.footprints.forEach(function (f) {
       fp[f.id] = f;
@@ -240,6 +242,7 @@
       if (/^(dt|req):/.test(addr)) return ents[addr] ? { kind: "entity", id: addr, o: ents[addr] } : null;
       if (/^prob:/.test(addr)) return probs[addr] ? { kind: "problem", id: addr, o: probs[addr] } : null;
       if (/^trail:/.test(addr)) return trails[addr] ? { kind: "trail", id: addr, o: trails[addr] } : null;
+      if (/^sw:/.test(addr)) return SW[addr] && PLATFORM ? { kind: "sw", id: addr, o: SW[addr] } : null;
       return null;
     }
 
@@ -1932,11 +1935,58 @@
         h += '<div class="mp-purpose">' + esc(ORIGIN.reason || "") + "</div>";
         h += '<div class="at-kv"><span class="k">rung</span><span class="mono">' + esc(ORIGIN.rung) + "</span>" + (ORIGIN.entity ? '<span class="k">MCU</span><span>' + goBtn(ORIGIN.entity) + "</span>" : "") + "</div>";
       }
-      return h + actionsHTML(r);
+      return h + platformRowHTML() + actionsHTML(r);
+    }
+    function platformRowHTML() {
+      if (!PLATFORM || !PLATFORM.row) return "";
+      var row = PLATFORM.row;
+      return '<div class="at-sec mp-platform-sec"><h4>Platform</h4><button type="button" class="mp-platform-row tone-' + esc(row.tone) + '" data-go="' + esc(row.target) + '">' +
+        '<span class="mp-platform-chip">' + esc(row.tone) + "</span>" + esc(row.text) + "</button></div>";
+    }
+    function swRowHTML(s) {
+      var c = s.counts || {}, ver = s.version || (/^[0-9a-f]{7,40}$/.test(s.revision) ? s.revision.slice(0, 8) : s.revision);
+      var used = c.tu ? c.tu + " TUs" : c.header ? "headers only" : "";
+      return '<div class="mp-sw-row st-' + esc(s.status) + '" data-sw="' + esc(s.id) + '"><span class="mp-sw-name">' + esc(s.name) + '</span><span class="mono">' + esc(ver) + "</span>" +
+        (s.patches.length ? '<span class="badge badge-neutral">+' + s.patches.length + "</span>" : "") + '<span class="badge mp-sw-status">' + esc(s.status) + "</span>" +
+        (used ? '<span class="mp-member-role">' + esc(used) + "</span>" : "") + "</div>";
+    }
+    function timelineHTML() {
+      var runs = (PLATFORM && PLATFORM.timeline) || [];
+      if (!runs.length) return "";
+      var total = runs.reduce(function (n, r) { return n + r.commits; }, 0) || 1;
+      return '<div class="at-sec"><h4>Timeline</h4><div class="mp-timeline">' + runs.slice().reverse().map(function (r) {
+        return '<span class="mp-run' + (r.current ? " current" : "") + (r.candidate ? " candidate" : "") + '" style="flex-grow:' + r.commits + '" title="' +
+          esc(r.newest.slice(0, 7) + ".." + r.oldest.slice(0, 7) + " · " + r.commits + " commits since " + r.date) + '">' + esc(r.zephyr) + "</span>";
+      }).join("") + '</div><div class="mp-member-role">' + runs.length + " platforms over " + total + " commits, oldest left</div></div>";
+    }
+    function platformPanel(r) {
+      var P = PLATFORM, s = r.o, h = '<div class="at-kicker">Platform</div><div class="at-title">' + esc(P.headline.replace(/^Platform: /, "")) + "</div>";
+      if (P.warning) h += '<div class="mp-warn mp-platform-warn">' + esc(P.warning.replace(/^> /, "").replace(/\*\*/g, "")) + "</div>";
+      var used = (G.sw || []).filter(function (x) { return x.used !== false && x.status !== "inactive"; });
+      var unused = (G.sw || []).filter(function (x) { return x.used === false; });
+      h += '<div class="at-sec"><h4>West projects · ' + used.length + " used</h4>" + used.map(swRowHTML).join("") +
+        (unused.length ? '<details class="mp-sw-unused"><summary>not used · ' + unused.length + "</summary>" + unused.map(swRowHTML).join("") + "</details>" : "") + "</div>";
+      var patches = [];
+      (G.sw || []).forEach(function (x) { x.patches.forEach(function (p) { patches.push({ sw: x, p: p }); }); });
+      if (patches.length) h += '<div class="at-sec"><h4>Patches · ' + patches.length + "</h4>" + patches.map(function (q) {
+        return '<div class="mp-patch"><span class="mono">' + esc(q.p.path) + '</span><span class="badge badge-neutral">' + esc(q.p["class"]) + '</span><span class="badge badge-neutral">' + esc(q.p.state) + "</span>" +
+          (q.p.reason ? '<div class="mp-member-role">' + esc(q.p.reason) + "</div>" : "") + (q.p.drop_when ? '<div class="mp-member-role">' + esc(q.p.drop_when) + "</div>" : "") + "</div>";
+      }).join("") + "</div>";
+      h += timelineHTML();
+      h += '<div class="at-kv"><span class="k">selected</span><span class="mono">' + esc(s.id) + '</span><span class="k">key</span><span class="mono">' + esc(P.key || "none") + "</span></div>";
+      return h;
+    }
+    function platformMovedHTML() {
+      var pm = CHANGES && CHANGES.platform;
+      if (!pm || !pm.moved || !changedOn()) return "";
+      return '<div class="mp-platform-moved"><b>Platform moved</b> since ' + esc(CHANGES.base) + ": " + pm.projects.map(function (x) {
+        return esc(x.name + " " + (x.from || "-") + " → " + (x.to || "-"));
+      }).join(" · ") + (pm.bindings ? " · " + pm.bindings + " binding " + (pm.bindings === 1 ? "difference" : "differences") : "") + "</div>";
     }
 
     function featurePanel(r) {
       var o = r.o, h = '<div class="at-kicker">Feature · ' + esc(o.kind) + '</div><div class="at-title">' + esc(o.name) + tagHTML(o.prov) + "</div>" + badgesHTML(o) + purposeHTML(o) + confirmHTML(o);
+      if (ORIGIN && ORIGIN.tile === o.id) h += platformRowHTML();
       h += '<div class="mp-count-line">' + esc(countsText(o)) + (gapHTML(o) ? " · " + gapHTML(o) : "") + "</div>";
       if (o.variant) h += '<div class="mp-variant-line">' + variantHTML(o) + " " + esc(o.variant.text) + tagHTML(o.variant.prov) + (o.variant.basis ? '<div class="mp-basis">' + esc(o.variant.basis) + "</div>" : "") + "</div>";
       if (fp[o.id] && fp[o.id].card) h += '<div class="mp-warn">No circuit group and no MCU peripheral was found for this feature: the question round asks which part or peripheral carries it.</div>';
@@ -2175,6 +2225,7 @@
       else if (selR.kind === "entity") h += entityPanel(selR);
       else if (selR.kind === "strip") h += stripPanel(selR);
       else if (selR.kind === "origin") h += originPanel(selR);
+      else if (selR.kind === "sw") h += platformPanel(selR);
       else if (selR.kind === "ghost") h += ghostPanel(selR);
       else if (selR.kind === "outside") h += outsidePanel(selR);
       if (selR && selR.id) h += flightPanel(selR.id);
@@ -2412,7 +2463,7 @@
           (base ? " · base, " + (changedLens ? changedLens.count : 0) + " changed" : a.id === G.atlas ? " · on the map" : "") + "</option>";
       }).join("");
       var warn = changedOn() ? (CHANGES.warnings || []).map(function (w) { return '<div class="mp-changed-warn">' + esc(w) + "</div>"; }).join("") : "";
-      return '<div class="mp-changed"><div class="mp-elev-h">Changed since</div>' + warn + '<select class="mp-changed-pick" title="Mark what changed since another atlas">' + opts + "</select>" +
+      return '<div class="mp-changed"><div class="mp-elev-h">Changed since</div>' + platformMovedHTML() + warn + '<select class="mp-changed-pick" title="Mark what changed since another atlas">' + opts + "</select>" +
         (changedMsg() ? '<div class="mp-changed-state' + (changedOn() ? " on" : "") + '">' + esc(changedMsg()) + "</div>" : "") + "</div>";
     }
     function setChangedBase(id) {
