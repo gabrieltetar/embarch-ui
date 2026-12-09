@@ -3347,3 +3347,5 @@ g.bn-dot rect { fill: currentColor; stroke: none; }
 .mp-pmark.c-traced { fill: var(--accent); }
 .mp-pmark.c-linked { fill: none; stroke: var(--accent); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .mp-ptag { flex-shrink: 0; margin-left: 4px; padding: 0 4px; border: 1px dashed var(--mp-proposed); border-radius: 4px; color: var(--mp-proposed); font-size: 10px; }
+.mp-pbar i.meter { width: 40px; position: relative; overflow: hidden; }
+.mp-pbar i.meter b { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); }

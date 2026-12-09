@@ -2,7 +2,7 @@
   "use strict";
 
   var ROW_FONT_PX = 11, ROW_MIN_PX = 13, CHAR_PX = 6.4, TAG_PX = 64, MARK_W = 5, MARK_GAP = 3, COUNT_MIN_PX = 12;
-  var CARD_FONT_PX = 10.5, NOTE_FONT_PX = 10.5, BLOCK_MARK_PX = 12, DRAFT_MARK_PX = 22;
+  var CARD_FONT_PX = 10.5, NOTE_FONT_PX = 10.5, BLOCK_MARK_PX = 12, DRAFT_MARK_PX = 22, BAR_BOXES = 6;
 
   function cut(text, chars) {
     if (chars <= 1) return "";
@@ -566,6 +566,7 @@
     function mark(c) { return (COVER[c] || {}).mark || ""; }
     function barHTML(row) {
       var b = row.bar || {}, n = (b.traced || 0) + (b.linked || 0) + (b["no-code"] || 0), h = '<span class="mp-pbar" title="' + esc(word("traced") + " only") + '">';
+      if (n > BAR_BOXES) return h + '<i class="meter"><b style="width:' + Math.round(100 * (b.traced || 0) / n) + '%"></b></i></span>';
       for (var i = 0; i < n; i++) h += '<i class="' + (i < (b.traced || 0) ? "on" : "") + '"></i>';
       return h + "</span>";
     }
