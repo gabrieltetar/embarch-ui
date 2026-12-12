@@ -170,6 +170,11 @@ def main() -> int:
         check("the inspector names it", js("return document.querySelector('#atlas-inspector .at-title').textContent") == "M:U3")
         check("its chain reaches its driver",
               js("return !!document.querySelector('#atlas-inspector [data-go=\"code:fw:drivers\"]')"))
+        lit = set(js("return [...document.querySelectorAll('#atlas-map [data-id].on, #atlas-map [data-id].sel')].map(e => e.dataset.id)"))
+        want = set(g["walks"]["chain"]["hw:M:U3"]["on"]) | set(g["walks"]["neighbours"].get("hw:M:U3", []))
+        check("selecting a part lights exactly the backend's walk", lit == want, sorted(lit ^ want))
+        lit_e = set(js("return [...document.querySelectorAll('#atlas-map .at-e.on')].map(e => +e.dataset.e)"))
+        check("and exactly its edges", lit_e == set(g["walks"]["chain"]["hw:M:U3"]["eon"]), sorted(lit_e ^ set(g["walks"]["chain"]["hw:M:U3"]["eon"])))
 
         js("window.__atlas.selectNet('M:BUS0_SDA', 'hw:M:U3', 0)")
         time.sleep(0.3)

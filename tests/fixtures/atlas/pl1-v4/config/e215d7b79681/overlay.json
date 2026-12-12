@@ -48,7 +48,8 @@
     "vocab",
     "why",
     "zephyr",
-    "hardware"
+    "hardware",
+    "walks"
   ],
   "patch": {
     "boards": {
@@ -312,297 +313,383 @@
           "a": "ext:main:J1",
           "b": "hw:main:J1",
           "kind": "ext",
-          "status": "ok"
+          "status": "ok",
+          "p": "mates",
+          "claim": "8271bb912fb24214"
         },
         {
           "a": "ext:main:J2",
           "b": "hw:main:J2",
           "kind": "ext",
-          "status": "ok"
+          "status": "ok",
+          "p": "mates",
+          "claim": "93bf0fd20f2dc741"
         },
         {
           "a": "ext:main:J3",
           "b": "hw:main:J3",
           "kind": "ext",
-          "status": "ok"
+          "status": "ok",
+          "p": "mates",
+          "claim": "43600150a0c2b4f5"
         },
         {
           "a": "ext:main:J4",
           "b": "hw:main:J4",
           "kind": "ext",
-          "status": "ok"
+          "status": "ok",
+          "p": "mates",
+          "claim": "ad2fa05631bde435"
         },
         {
           "a": "ext:main:J5",
           "b": "hw:main:J5",
           "kind": "ext",
-          "status": "ok"
+          "status": "ok",
+          "p": "mates",
+          "claim": "6e08b1359268245d"
         },
         {
           "a": "pin:PA0",
           "b": "hw:main:U8",
           "kind": "net",
           "label": "PH_GAIN_OUT",
-          "status": "ok"
+          "status": "ok",
+          "p": "on-net",
+          "claim": "eefef7e85cf9d779"
         },
         {
           "a": "pin:PA1",
           "b": "hw:main:U4",
           "kind": "net",
           "label": "ICHG_SENSE",
-          "status": "ok"
+          "status": "ok",
+          "p": "on-net",
+          "claim": "3b2badd300579a55"
         },
         {
           "a": "pin:PA1",
           "b": "hw:main:U4",
           "kind": "net",
           "label": "ISENSE_INN",
-          "status": "ok"
+          "status": "ok",
+          "p": "on-net",
+          "claim": "1b9d214399a702fd"
         },
         {
           "a": "pin:PA10",
           "b": "hw:main:J5",
           "kind": "net",
           "label": "EXP_I2C_SDA",
-          "status": "ok"
+          "status": "ok",
+          "p": "on-net",
+          "claim": "9e9a18fa07b5ed27"
         },
         {
           "a": "pin:PA13",
           "b": "hw:main:J3",
           "kind": "net",
           "label": "SWDIO",
-          "status": "ok"
+          "status": "ok",
+          "p": "on-net",
+          "claim": "f247be15e1e0bca0"
         },
         {
           "a": "pin:PA14",
           "b": "hw:main:J3",
           "kind": "net",
           "label": "SWCLK",
-          "status": "ok"
+          "status": "ok",
+          "p": "on-net",
+          "claim": "6d837e62b681bfaa"
         },
         {
           "a": "pin:PA4",
           "b": "hw:main:U6",
           "kind": "net",
           "label": "LOG_FLASH_NCS",
-          "status": "ok"
+          "status": "ok",
+          "p": "on-net",
+          "claim": "0aa1dd3b4772c65f"
         },
         {
           "a": "pin:PA5",
           "b": "hw:main:U6",
           "kind": "net",
           "label": "LOG_SPI_SCK",
-          "status": "ok"
+          "status": "ok",
+          "p": "on-net",
+          "claim": "74c6cc2ba69706e7"
         },
         {
           "a": "pin:PA6",
           "b": "hw:main:U6",
           "kind": "net",
           "label": "LOG_SPI_MISO",
-          "status": "ok"
+          "status": "ok",
+          "p": "on-net",
+          "claim": "2de40a9d367a1a21"
         },
         {
           "a": "pin:PA7",
           "b": "hw:main:U6",
           "kind": "net",
           "label": "LOG_SPI_MOSI",
-          "status": "ok"
+          "status": "ok",
+          "p": "on-net",
+          "claim": "8299a17a9778ea30"
         },
         {
           "a": "pin:PA8",
           "b": "hw:main:D4",
           "kind": "net",
           "label": "STAT_LED_A",
-          "status": "ok"
+          "status": "ok",
+          "p": "on-net",
+          "claim": "4fed034ca3014527"
         },
         {
           "a": "pin:PA9",
           "b": "hw:main:J5",
           "kind": "net",
           "label": "EXP_I2C_SCL",
-          "status": "ok"
+          "status": "ok",
+          "p": "on-net",
+          "claim": "2b38c659e01de6ac"
         },
         {
           "a": "pin:PB0",
           "b": "hw:main:J5",
           "kind": "net",
           "label": "EXP_GPIO",
-          "status": "ok"
+          "status": "ok",
+          "p": "on-net",
+          "claim": "09cb9df27aff8993"
         },
         {
           "a": "pin:PB2",
           "b": "hw:main:D3",
           "kind": "net",
           "label": "CHG_LED_K",
-          "status": "ok"
+          "status": "ok",
+          "p": "on-net",
+          "claim": "e6b2390a5fceccd7"
         },
         {
           "a": "pin:PB2",
           "b": "hw:main:U2",
           "kind": "net",
           "label": "CHG_STAT_N",
-          "status": "ok"
+          "status": "ok",
+          "p": "on-net",
+          "claim": "4e9d02d92b8b010d"
         },
         {
           "a": "pin:PB3",
           "b": "hw:main:J3",
           "kind": "net",
           "label": "SWO_HDR",
-          "status": "ok"
+          "status": "ok",
+          "p": "on-net",
+          "claim": "a39ae83bfe51ff09"
         },
         {
           "a": "pin:PC13",
           "b": "hw:main:RT1",
           "kind": "net",
           "label": "PH_TEMP_ADC",
-          "status": "ok"
+          "status": "ok",
+          "p": "on-net",
+          "claim": "4bab9e6b000a1572"
         },
         {
           "a": "pin:PC14",
           "b": "hw:main:Y2",
           "kind": "net",
           "label": "LSE_IN",
-          "status": "ok"
+          "status": "ok",
+          "p": "on-net",
+          "claim": "2791c9d41460a673"
         },
         {
           "a": "pin:PC15",
           "b": "hw:main:Y2",
           "kind": "net",
           "label": "LSE_OUT",
-          "status": "ok"
+          "status": "ok",
+          "p": "on-net",
+          "claim": "099d4aab2fe51cac"
         },
         {
           "a": "pin:PA0",
           "b": "hw:main:U1",
           "kind": "pad",
           "label": "9",
-          "status": "ok"
+          "status": "ok",
+          "p": "has-pin",
+          "claim": "8d732ee51f0c28fb"
         },
         {
           "a": "pin:PA1",
           "b": "hw:main:U1",
           "kind": "pad",
           "label": "10",
-          "status": "ok"
+          "status": "ok",
+          "p": "has-pin",
+          "claim": "dda1c2791a2574a4"
         },
         {
           "a": "pin:PA10",
           "b": "hw:main:U1",
           "kind": "pad",
           "label": "37",
-          "status": "ok"
+          "status": "ok",
+          "p": "has-pin",
+          "claim": "c6d96f7f78627c11"
         },
         {
           "a": "pin:PA13",
           "b": "hw:main:U1",
           "kind": "pad",
           "label": "38",
-          "status": "ok"
+          "status": "ok",
+          "p": "has-pin",
+          "claim": "a9206ca0b075de69"
         },
         {
           "a": "pin:PA14",
           "b": "hw:main:U1",
           "kind": "pad",
           "label": "39",
-          "status": "ok"
+          "status": "ok",
+          "p": "has-pin",
+          "claim": "7a6b16651a45fcf9"
         },
         {
           "a": "pin:PA3",
           "b": "hw:main:U1",
           "kind": "pad",
           "label": "12",
-          "status": "ok"
+          "status": "ok",
+          "p": "has-pin",
+          "claim": "fb0793cea0535c33"
         },
         {
           "a": "pin:PA4",
           "b": "hw:main:U1",
           "kind": "pad",
           "label": "13",
-          "status": "ok"
+          "status": "ok",
+          "p": "has-pin",
+          "claim": "b7edcbdaf0984a2e"
         },
         {
           "a": "pin:PA5",
           "b": "hw:main:U1",
           "kind": "pad",
           "label": "14",
-          "status": "ok"
+          "status": "ok",
+          "p": "has-pin",
+          "claim": "139332c10f1bde43"
         },
         {
           "a": "pin:PA6",
           "b": "hw:main:U1",
           "kind": "pad",
           "label": "15",
-          "status": "ok"
+          "status": "ok",
+          "p": "has-pin",
+          "claim": "6d07abee3adc722e"
         },
         {
           "a": "pin:PA7",
           "b": "hw:main:U1",
           "kind": "pad",
           "label": "16",
-          "status": "ok"
+          "status": "ok",
+          "p": "has-pin",
+          "claim": "f723af5d33956ec0"
         },
         {
           "a": "pin:PA8",
           "b": "hw:main:U1",
           "kind": "pad",
           "label": "17",
-          "status": "ok"
+          "status": "ok",
+          "p": "has-pin",
+          "claim": "ce17ff07967fdc31"
         },
         {
           "a": "pin:PA9",
           "b": "hw:main:U1",
           "kind": "pad",
           "label": "18",
-          "status": "ok"
+          "status": "ok",
+          "p": "has-pin",
+          "claim": "0cfdc35d9dab7c89"
         },
         {
           "a": "pin:PB0",
           "b": "hw:main:U1",
           "kind": "pad",
           "label": "30",
-          "status": "ok"
+          "status": "ok",
+          "p": "has-pin",
+          "claim": "edf36f8ef2dc1166"
         },
         {
           "a": "pin:PB2",
           "b": "hw:main:U1",
           "kind": "pad",
           "label": "19",
-          "status": "ok"
+          "status": "ok",
+          "p": "has-pin",
+          "claim": "7f5044c94fc9ac18"
         },
         {
           "a": "pin:PB3",
           "b": "hw:main:U1",
           "kind": "pad",
           "label": "40",
-          "status": "ok"
+          "status": "ok",
+          "p": "has-pin",
+          "claim": "a14a082fd9cbb102"
         },
         {
           "a": "pin:PC13",
           "b": "hw:main:U1",
           "kind": "pad",
           "label": "6",
-          "status": "ok"
+          "status": "ok",
+          "p": "has-pin",
+          "claim": "dafb4ad7ee1ea95b"
         },
         {
           "a": "pin:PC14",
           "b": "hw:main:U1",
           "kind": "pad",
           "label": "2",
-          "status": "ok"
+          "status": "ok",
+          "p": "has-pin",
+          "claim": "ec5bc0fa0e82f1d7"
         },
         {
           "a": "pin:PC15",
           "b": "hw:main:U1",
           "kind": "pad",
           "label": "3",
-          "status": "ok"
+          "status": "ok",
+          "p": "has-pin",
+          "claim": "90a72ad6b23049a6"
         },
         {
           "a": "pin:PH3",
           "b": "hw:main:U1",
           "kind": "pad",
           "label": "4",
-          "status": "ok"
+          "status": "ok",
+          "p": "has-pin",
+          "claim": "817d1ea144621155"
         }
       ]
     },
@@ -17373,6 +17460,3711 @@
           }
         ]
       }
+    },
+    "walks": {
+      "kind": "dict",
+      "set": {
+        "chain": {
+          "ext:main:J1": {
+            "on": [
+              "ext:main:J1",
+              "hw:main:J1"
+            ],
+            "eon": [
+              0
+            ]
+          },
+          "ext:main:J2": {
+            "on": [
+              "ext:main:J2",
+              "hw:main:J2"
+            ],
+            "eon": [
+              1
+            ]
+          },
+          "ext:main:J3": {
+            "on": [
+              "ext:main:J3",
+              "hw:main:J3"
+            ],
+            "eon": [
+              2
+            ]
+          },
+          "ext:main:J4": {
+            "on": [
+              "ext:main:J4",
+              "hw:main:J4"
+            ],
+            "eon": [
+              3
+            ]
+          },
+          "ext:main:J5": {
+            "on": [
+              "ext:main:J5",
+              "hw:main:J5"
+            ],
+            "eon": [
+              4
+            ]
+          },
+          "periph:ADC1": {
+            "on": [
+              "periph:ADC1"
+            ],
+            "eon": []
+          },
+          "periph:GPIOA": {
+            "on": [
+              "periph:GPIOA"
+            ],
+            "eon": []
+          },
+          "periph:GPIOB": {
+            "on": [
+              "periph:GPIOB"
+            ],
+            "eon": []
+          },
+          "periph:IWDG": {
+            "on": [
+              "periph:IWDG"
+            ],
+            "eon": []
+          },
+          "periph:RADIO": {
+            "on": [
+              "periph:RADIO"
+            ],
+            "eon": []
+          },
+          "periph:RCC": {
+            "on": [
+              "periph:RCC"
+            ],
+            "eon": []
+          },
+          "periph:SPI1": {
+            "on": [
+              "periph:SPI1"
+            ],
+            "eon": []
+          },
+          "pin:PA0": {
+            "on": [
+              "hw:main:U1",
+              "hw:main:U8",
+              "pin:PA0"
+            ],
+            "eon": [
+              5,
+              24
+            ]
+          },
+          "pin:PA1": {
+            "on": [
+              "hw:main:U1",
+              "hw:main:U4",
+              "pin:PA1"
+            ],
+            "eon": [
+              6,
+              7,
+              25
+            ]
+          },
+          "pin:PA10": {
+            "on": [
+              "hw:main:J5",
+              "hw:main:U1",
+              "pin:PA10"
+            ],
+            "eon": [
+              8,
+              26
+            ]
+          },
+          "pin:PA13": {
+            "on": [
+              "hw:main:J3",
+              "hw:main:U1",
+              "pin:PA13"
+            ],
+            "eon": [
+              9,
+              27
+            ]
+          },
+          "pin:PA14": {
+            "on": [
+              "hw:main:J3",
+              "hw:main:U1",
+              "pin:PA14"
+            ],
+            "eon": [
+              10,
+              28
+            ]
+          },
+          "pin:PA3": {
+            "on": [
+              "hw:main:U1",
+              "pin:PA3"
+            ],
+            "eon": [
+              29
+            ]
+          },
+          "pin:PA4": {
+            "on": [
+              "hw:main:U1",
+              "hw:main:U6",
+              "pin:PA4"
+            ],
+            "eon": [
+              11,
+              30
+            ]
+          },
+          "pin:PA5": {
+            "on": [
+              "hw:main:U1",
+              "hw:main:U6",
+              "pin:PA5"
+            ],
+            "eon": [
+              12,
+              31
+            ]
+          },
+          "pin:PA6": {
+            "on": [
+              "hw:main:U1",
+              "hw:main:U6",
+              "pin:PA6"
+            ],
+            "eon": [
+              13,
+              32
+            ]
+          },
+          "pin:PA7": {
+            "on": [
+              "hw:main:U1",
+              "hw:main:U6",
+              "pin:PA7"
+            ],
+            "eon": [
+              14,
+              33
+            ]
+          },
+          "pin:PA8": {
+            "on": [
+              "hw:main:D4",
+              "hw:main:U1",
+              "pin:PA8"
+            ],
+            "eon": [
+              15,
+              34
+            ]
+          },
+          "pin:PA9": {
+            "on": [
+              "hw:main:J5",
+              "hw:main:U1",
+              "pin:PA9"
+            ],
+            "eon": [
+              16,
+              35
+            ]
+          },
+          "pin:PB0": {
+            "on": [
+              "hw:main:J5",
+              "hw:main:U1",
+              "pin:PB0"
+            ],
+            "eon": [
+              17,
+              36
+            ]
+          },
+          "pin:PB2": {
+            "on": [
+              "hw:main:D3",
+              "hw:main:U1",
+              "hw:main:U2",
+              "pin:PB2"
+            ],
+            "eon": [
+              18,
+              19,
+              37
+            ]
+          },
+          "pin:PB3": {
+            "on": [
+              "hw:main:J3",
+              "hw:main:U1",
+              "pin:PB3"
+            ],
+            "eon": [
+              20,
+              38
+            ]
+          },
+          "pin:PC13": {
+            "on": [
+              "hw:main:RT1",
+              "hw:main:U1",
+              "pin:PC13"
+            ],
+            "eon": [
+              21,
+              39
+            ]
+          },
+          "pin:PC14": {
+            "on": [
+              "hw:main:U1",
+              "hw:main:Y2",
+              "pin:PC14"
+            ],
+            "eon": [
+              22,
+              40
+            ]
+          },
+          "pin:PC15": {
+            "on": [
+              "hw:main:U1",
+              "hw:main:Y2",
+              "pin:PC15"
+            ],
+            "eon": [
+              23,
+              41
+            ]
+          },
+          "pin:PH3": {
+            "on": [
+              "hw:main:U1",
+              "pin:PH3"
+            ],
+            "eon": [
+              42
+            ]
+          },
+          "hw:main:ANT1": {
+            "on": [
+              "hw:main:ANT1"
+            ],
+            "eon": []
+          },
+          "hw:main:C1": {
+            "on": [
+              "hw:main:C1"
+            ],
+            "eon": []
+          },
+          "hw:main:C10": {
+            "on": [
+              "hw:main:C10"
+            ],
+            "eon": []
+          },
+          "hw:main:C11": {
+            "on": [
+              "hw:main:C11"
+            ],
+            "eon": []
+          },
+          "hw:main:C12": {
+            "on": [
+              "hw:main:C12"
+            ],
+            "eon": []
+          },
+          "hw:main:C13": {
+            "on": [
+              "hw:main:C13"
+            ],
+            "eon": []
+          },
+          "hw:main:C14": {
+            "on": [
+              "hw:main:C14"
+            ],
+            "eon": []
+          },
+          "hw:main:C15": {
+            "on": [
+              "hw:main:C15"
+            ],
+            "eon": []
+          },
+          "hw:main:C16": {
+            "on": [
+              "hw:main:C16"
+            ],
+            "eon": []
+          },
+          "hw:main:C17": {
+            "on": [
+              "hw:main:C17"
+            ],
+            "eon": []
+          },
+          "hw:main:C18": {
+            "on": [
+              "hw:main:C18"
+            ],
+            "eon": []
+          },
+          "hw:main:C19": {
+            "on": [
+              "hw:main:C19"
+            ],
+            "eon": []
+          },
+          "hw:main:C2": {
+            "on": [
+              "hw:main:C2"
+            ],
+            "eon": []
+          },
+          "hw:main:C20": {
+            "on": [
+              "hw:main:C20"
+            ],
+            "eon": []
+          },
+          "hw:main:C21": {
+            "on": [
+              "hw:main:C21"
+            ],
+            "eon": []
+          },
+          "hw:main:C22": {
+            "on": [
+              "hw:main:C22"
+            ],
+            "eon": []
+          },
+          "hw:main:C23": {
+            "on": [
+              "hw:main:C23"
+            ],
+            "eon": []
+          },
+          "hw:main:C24": {
+            "on": [
+              "hw:main:C24"
+            ],
+            "eon": []
+          },
+          "hw:main:C25": {
+            "on": [
+              "hw:main:C25"
+            ],
+            "eon": []
+          },
+          "hw:main:C26": {
+            "on": [
+              "hw:main:C26"
+            ],
+            "eon": []
+          },
+          "hw:main:C28": {
+            "on": [
+              "hw:main:C28"
+            ],
+            "eon": []
+          },
+          "hw:main:C29": {
+            "on": [
+              "hw:main:C29"
+            ],
+            "eon": []
+          },
+          "hw:main:C3": {
+            "on": [
+              "hw:main:C3"
+            ],
+            "eon": []
+          },
+          "hw:main:C30": {
+            "on": [
+              "hw:main:C30"
+            ],
+            "eon": []
+          },
+          "hw:main:C31": {
+            "on": [
+              "hw:main:C31"
+            ],
+            "eon": []
+          },
+          "hw:main:C32": {
+            "on": [
+              "hw:main:C32"
+            ],
+            "eon": []
+          },
+          "hw:main:C33": {
+            "on": [
+              "hw:main:C33"
+            ],
+            "eon": []
+          },
+          "hw:main:C34": {
+            "on": [
+              "hw:main:C34"
+            ],
+            "eon": []
+          },
+          "hw:main:C35": {
+            "on": [
+              "hw:main:C35"
+            ],
+            "eon": []
+          },
+          "hw:main:C36": {
+            "on": [
+              "hw:main:C36"
+            ],
+            "eon": []
+          },
+          "hw:main:C37": {
+            "on": [
+              "hw:main:C37"
+            ],
+            "eon": []
+          },
+          "hw:main:C4": {
+            "on": [
+              "hw:main:C4"
+            ],
+            "eon": []
+          },
+          "hw:main:C5": {
+            "on": [
+              "hw:main:C5"
+            ],
+            "eon": []
+          },
+          "hw:main:C6": {
+            "on": [
+              "hw:main:C6"
+            ],
+            "eon": []
+          },
+          "hw:main:C7": {
+            "on": [
+              "hw:main:C7"
+            ],
+            "eon": []
+          },
+          "hw:main:C8": {
+            "on": [
+              "hw:main:C8"
+            ],
+            "eon": []
+          },
+          "hw:main:C9": {
+            "on": [
+              "hw:main:C9"
+            ],
+            "eon": []
+          },
+          "hw:main:D1": {
+            "on": [
+              "hw:main:D1"
+            ],
+            "eon": []
+          },
+          "hw:main:D2": {
+            "on": [
+              "hw:main:D2"
+            ],
+            "eon": []
+          },
+          "hw:main:D3": {
+            "on": [
+              "hw:main:D3",
+              "pin:PB2"
+            ],
+            "eon": [
+              18
+            ]
+          },
+          "hw:main:D4": {
+            "on": [
+              "hw:main:D4",
+              "pin:PA8"
+            ],
+            "eon": [
+              15
+            ]
+          },
+          "hw:main:F1": {
+            "on": [
+              "hw:main:F1"
+            ],
+            "eon": []
+          },
+          "hw:main:FB1": {
+            "on": [
+              "hw:main:FB1"
+            ],
+            "eon": []
+          },
+          "hw:main:FB2": {
+            "on": [
+              "hw:main:FB2"
+            ],
+            "eon": []
+          },
+          "hw:main:J1": {
+            "on": [
+              "ext:main:J1",
+              "hw:main:J1"
+            ],
+            "eon": [
+              0
+            ]
+          },
+          "hw:main:J2": {
+            "on": [
+              "ext:main:J2",
+              "hw:main:J2"
+            ],
+            "eon": [
+              1
+            ]
+          },
+          "hw:main:J3": {
+            "on": [
+              "ext:main:J3",
+              "hw:main:J3",
+              "pin:PA13",
+              "pin:PA14",
+              "pin:PB3"
+            ],
+            "eon": [
+              2,
+              9,
+              10,
+              20
+            ]
+          },
+          "hw:main:J4": {
+            "on": [
+              "ext:main:J4",
+              "hw:main:J4"
+            ],
+            "eon": [
+              3
+            ]
+          },
+          "hw:main:J5": {
+            "on": [
+              "ext:main:J5",
+              "hw:main:J5",
+              "pin:PA10",
+              "pin:PA9",
+              "pin:PB0"
+            ],
+            "eon": [
+              4,
+              8,
+              16,
+              17
+            ]
+          },
+          "hw:main:L1": {
+            "on": [
+              "hw:main:L1"
+            ],
+            "eon": []
+          },
+          "hw:main:L2": {
+            "on": [
+              "hw:main:L2"
+            ],
+            "eon": []
+          },
+          "hw:main:L3": {
+            "on": [
+              "hw:main:L3"
+            ],
+            "eon": []
+          },
+          "hw:main:L4": {
+            "on": [
+              "hw:main:L4"
+            ],
+            "eon": []
+          },
+          "hw:main:Q1": {
+            "on": [
+              "hw:main:Q1"
+            ],
+            "eon": []
+          },
+          "hw:main:R1": {
+            "on": [
+              "hw:main:R1"
+            ],
+            "eon": []
+          },
+          "hw:main:R10": {
+            "on": [
+              "hw:main:R10"
+            ],
+            "eon": []
+          },
+          "hw:main:R11": {
+            "on": [
+              "hw:main:R11"
+            ],
+            "eon": []
+          },
+          "hw:main:R12": {
+            "on": [
+              "hw:main:R12"
+            ],
+            "eon": []
+          },
+          "hw:main:R13": {
+            "on": [
+              "hw:main:R13"
+            ],
+            "eon": []
+          },
+          "hw:main:R14": {
+            "on": [
+              "hw:main:R14"
+            ],
+            "eon": []
+          },
+          "hw:main:R15": {
+            "on": [
+              "hw:main:R15"
+            ],
+            "eon": []
+          },
+          "hw:main:R16": {
+            "on": [
+              "hw:main:R16"
+            ],
+            "eon": []
+          },
+          "hw:main:R17": {
+            "on": [
+              "hw:main:R17"
+            ],
+            "eon": []
+          },
+          "hw:main:R18": {
+            "on": [
+              "hw:main:R18"
+            ],
+            "eon": []
+          },
+          "hw:main:R19": {
+            "on": [
+              "hw:main:R19"
+            ],
+            "eon": []
+          },
+          "hw:main:R2": {
+            "on": [
+              "hw:main:R2"
+            ],
+            "eon": []
+          },
+          "hw:main:R20": {
+            "on": [
+              "hw:main:R20"
+            ],
+            "eon": []
+          },
+          "hw:main:R21": {
+            "on": [
+              "hw:main:R21"
+            ],
+            "eon": []
+          },
+          "hw:main:R22": {
+            "on": [
+              "hw:main:R22"
+            ],
+            "eon": []
+          },
+          "hw:main:R23": {
+            "on": [
+              "hw:main:R23"
+            ],
+            "eon": []
+          },
+          "hw:main:R24": {
+            "on": [
+              "hw:main:R24"
+            ],
+            "eon": []
+          },
+          "hw:main:R25": {
+            "on": [
+              "hw:main:R25"
+            ],
+            "eon": []
+          },
+          "hw:main:R26": {
+            "on": [
+              "hw:main:R26"
+            ],
+            "eon": []
+          },
+          "hw:main:R27": {
+            "on": [
+              "hw:main:R27"
+            ],
+            "eon": []
+          },
+          "hw:main:R28": {
+            "on": [
+              "hw:main:R28"
+            ],
+            "eon": []
+          },
+          "hw:main:R29": {
+            "on": [
+              "hw:main:R29"
+            ],
+            "eon": []
+          },
+          "hw:main:R3": {
+            "on": [
+              "hw:main:R3"
+            ],
+            "eon": []
+          },
+          "hw:main:R30": {
+            "on": [
+              "hw:main:R30"
+            ],
+            "eon": []
+          },
+          "hw:main:R31": {
+            "on": [
+              "hw:main:R31"
+            ],
+            "eon": []
+          },
+          "hw:main:R4": {
+            "on": [
+              "hw:main:R4"
+            ],
+            "eon": []
+          },
+          "hw:main:R5": {
+            "on": [
+              "hw:main:R5"
+            ],
+            "eon": []
+          },
+          "hw:main:R6": {
+            "on": [
+              "hw:main:R6"
+            ],
+            "eon": []
+          },
+          "hw:main:R7": {
+            "on": [
+              "hw:main:R7"
+            ],
+            "eon": []
+          },
+          "hw:main:R8": {
+            "on": [
+              "hw:main:R8"
+            ],
+            "eon": []
+          },
+          "hw:main:R9": {
+            "on": [
+              "hw:main:R9"
+            ],
+            "eon": []
+          },
+          "hw:main:RT1": {
+            "on": [
+              "hw:main:RT1",
+              "pin:PC13"
+            ],
+            "eon": [
+              21
+            ]
+          },
+          "hw:main:TP1": {
+            "on": [
+              "hw:main:TP1"
+            ],
+            "eon": []
+          },
+          "hw:main:TP10": {
+            "on": [
+              "hw:main:TP10"
+            ],
+            "eon": []
+          },
+          "hw:main:TP11": {
+            "on": [
+              "hw:main:TP11"
+            ],
+            "eon": []
+          },
+          "hw:main:TP2": {
+            "on": [
+              "hw:main:TP2"
+            ],
+            "eon": []
+          },
+          "hw:main:TP3": {
+            "on": [
+              "hw:main:TP3"
+            ],
+            "eon": []
+          },
+          "hw:main:TP4": {
+            "on": [
+              "hw:main:TP4"
+            ],
+            "eon": []
+          },
+          "hw:main:TP5": {
+            "on": [
+              "hw:main:TP5"
+            ],
+            "eon": []
+          },
+          "hw:main:TP6": {
+            "on": [
+              "hw:main:TP6"
+            ],
+            "eon": []
+          },
+          "hw:main:TP7": {
+            "on": [
+              "hw:main:TP7"
+            ],
+            "eon": []
+          },
+          "hw:main:TP8": {
+            "on": [
+              "hw:main:TP8"
+            ],
+            "eon": []
+          },
+          "hw:main:TP9": {
+            "on": [
+              "hw:main:TP9"
+            ],
+            "eon": []
+          },
+          "hw:main:U1": {
+            "on": [
+              "hw:main:U1",
+              "pin:PA0",
+              "pin:PA1",
+              "pin:PA10",
+              "pin:PA13",
+              "pin:PA14",
+              "pin:PA3",
+              "pin:PA4",
+              "pin:PA5",
+              "pin:PA6",
+              "pin:PA7",
+              "pin:PA8",
+              "pin:PA9",
+              "pin:PB0",
+              "pin:PB2",
+              "pin:PB3",
+              "pin:PC13",
+              "pin:PC14",
+              "pin:PC15",
+              "pin:PH3"
+            ],
+            "eon": [
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42
+            ]
+          },
+          "hw:main:U2": {
+            "on": [
+              "hw:main:U2",
+              "pin:PB2"
+            ],
+            "eon": [
+              19
+            ]
+          },
+          "hw:main:U3": {
+            "on": [
+              "hw:main:U3"
+            ],
+            "eon": []
+          },
+          "hw:main:U4": {
+            "on": [
+              "hw:main:U4",
+              "pin:PA1"
+            ],
+            "eon": [
+              6,
+              7
+            ]
+          },
+          "hw:main:U5": {
+            "on": [
+              "hw:main:U5"
+            ],
+            "eon": []
+          },
+          "hw:main:U6": {
+            "on": [
+              "hw:main:U6",
+              "pin:PA4",
+              "pin:PA5",
+              "pin:PA6",
+              "pin:PA7"
+            ],
+            "eon": [
+              11,
+              12,
+              13,
+              14
+            ]
+          },
+          "hw:main:U7": {
+            "on": [
+              "hw:main:U7"
+            ],
+            "eon": []
+          },
+          "hw:main:U8": {
+            "on": [
+              "hw:main:U8",
+              "pin:PA0"
+            ],
+            "eon": [
+              5
+            ]
+          },
+          "hw:main:Y1": {
+            "on": [
+              "hw:main:Y1"
+            ],
+            "eon": []
+          },
+          "hw:main:Y2": {
+            "on": [
+              "hw:main:Y2",
+              "pin:PC14",
+              "pin:PC15"
+            ],
+            "eon": [
+              22,
+              23
+            ]
+          }
+        },
+        "neighbours": {
+          "hw:main:ANT1": [
+            "hw:main:C32",
+            "hw:main:L3"
+          ],
+          "hw:main:C1": [
+            "hw:main:R1",
+            "hw:main:R2",
+            "hw:main:U3"
+          ],
+          "hw:main:C10": [
+            "hw:main:R17",
+            "hw:main:R18",
+            "hw:main:U2"
+          ],
+          "hw:main:C11": [
+            "hw:main:C9",
+            "hw:main:D3",
+            "hw:main:FB1",
+            "hw:main:U2"
+          ],
+          "hw:main:C16": [
+            "hw:main:R14",
+            "hw:main:R15",
+            "hw:main:U1"
+          ],
+          "hw:main:C25": [
+            "hw:main:L2",
+            "hw:main:U1"
+          ],
+          "hw:main:C26": [
+            "hw:main:J3",
+            "hw:main:R16",
+            "hw:main:TP10",
+            "hw:main:U1"
+          ],
+          "hw:main:C28": [
+            "hw:main:U1",
+            "hw:main:Y1"
+          ],
+          "hw:main:C29": [
+            "hw:main:U1",
+            "hw:main:Y1"
+          ],
+          "hw:main:C3": [
+            "hw:main:R5",
+            "hw:main:TP2",
+            "hw:main:U1"
+          ],
+          "hw:main:C30": [
+            "hw:main:U1",
+            "hw:main:Y2"
+          ],
+          "hw:main:C31": [
+            "hw:main:L3",
+            "hw:main:L4",
+            "hw:main:TP8"
+          ],
+          "hw:main:C32": [
+            "hw:main:ANT1",
+            "hw:main:L3"
+          ],
+          "hw:main:C33": [
+            "hw:main:U1",
+            "hw:main:Y2"
+          ],
+          "hw:main:C5": [
+            "hw:main:R3",
+            "hw:main:R4",
+            "hw:main:R5",
+            "hw:main:U8"
+          ],
+          "hw:main:C7": [
+            "hw:main:R2",
+            "hw:main:R4",
+            "hw:main:R6",
+            "hw:main:RT1",
+            "hw:main:TP3"
+          ],
+          "hw:main:C8": [
+            "hw:main:R7",
+            "hw:main:RT1",
+            "hw:main:U1"
+          ],
+          "hw:main:C9": [
+            "hw:main:C11",
+            "hw:main:D3",
+            "hw:main:FB1",
+            "hw:main:U2"
+          ],
+          "hw:main:D1": [
+            "hw:main:J4",
+            "hw:main:R1"
+          ],
+          "hw:main:D3": [
+            "hw:main:C11",
+            "hw:main:C9",
+            "hw:main:FB1",
+            "hw:main:R9",
+            "hw:main:U2"
+          ],
+          "hw:main:D4": [
+            "hw:main:R25"
+          ],
+          "hw:main:F1": [
+            "hw:main:FB1"
+          ],
+          "hw:main:FB1": [
+            "hw:main:C11",
+            "hw:main:C9",
+            "hw:main:D3",
+            "hw:main:F1",
+            "hw:main:U2"
+          ],
+          "hw:main:J1": [
+            "hw:main:R11",
+            "hw:main:R12"
+          ],
+          "hw:main:J2": [
+            "hw:main:Q1"
+          ],
+          "hw:main:J3": [
+            "hw:main:C26",
+            "hw:main:R16",
+            "hw:main:R29",
+            "hw:main:R30",
+            "hw:main:TP10",
+            "hw:main:TP9",
+            "hw:main:U1"
+          ],
+          "hw:main:J4": [
+            "hw:main:D1",
+            "hw:main:R1"
+          ],
+          "hw:main:J5": [
+            "hw:main:R22",
+            "hw:main:R23",
+            "hw:main:U1"
+          ],
+          "hw:main:L1": [
+            "hw:main:L2",
+            "hw:main:U1"
+          ],
+          "hw:main:L2": [
+            "hw:main:C25",
+            "hw:main:L1",
+            "hw:main:U1"
+          ],
+          "hw:main:L3": [
+            "hw:main:ANT1",
+            "hw:main:C31",
+            "hw:main:C32",
+            "hw:main:L4",
+            "hw:main:TP8"
+          ],
+          "hw:main:L4": [
+            "hw:main:C31",
+            "hw:main:L3",
+            "hw:main:TP8",
+            "hw:main:U1"
+          ],
+          "hw:main:Q1": [
+            "hw:main:J2"
+          ],
+          "hw:main:R1": [
+            "hw:main:C1",
+            "hw:main:D1",
+            "hw:main:J4",
+            "hw:main:R2",
+            "hw:main:U3"
+          ],
+          "hw:main:R10": [
+            "hw:main:R9",
+            "hw:main:U1",
+            "hw:main:U2"
+          ],
+          "hw:main:R11": [
+            "hw:main:J1"
+          ],
+          "hw:main:R12": [
+            "hw:main:J1"
+          ],
+          "hw:main:R13": [
+            "hw:main:R17",
+            "hw:main:R19"
+          ],
+          "hw:main:R14": [
+            "hw:main:C16",
+            "hw:main:R15",
+            "hw:main:U1"
+          ],
+          "hw:main:R15": [
+            "hw:main:C16",
+            "hw:main:R14",
+            "hw:main:U1"
+          ],
+          "hw:main:R16": [
+            "hw:main:C26",
+            "hw:main:J3",
+            "hw:main:TP10",
+            "hw:main:U1"
+          ],
+          "hw:main:R17": [
+            "hw:main:C10",
+            "hw:main:R13",
+            "hw:main:R18",
+            "hw:main:R19",
+            "hw:main:U2"
+          ],
+          "hw:main:R18": [
+            "hw:main:C10",
+            "hw:main:R17",
+            "hw:main:R20",
+            "hw:main:U2",
+            "hw:main:U4"
+          ],
+          "hw:main:R19": [
+            "hw:main:R13",
+            "hw:main:R17",
+            "hw:main:R21",
+            "hw:main:U4"
+          ],
+          "hw:main:R2": [
+            "hw:main:C1",
+            "hw:main:C7",
+            "hw:main:R1",
+            "hw:main:R4",
+            "hw:main:R6",
+            "hw:main:RT1",
+            "hw:main:TP3",
+            "hw:main:U3"
+          ],
+          "hw:main:R20": [
+            "hw:main:R18",
+            "hw:main:U4"
+          ],
+          "hw:main:R21": [
+            "hw:main:R19",
+            "hw:main:TP4",
+            "hw:main:U1",
+            "hw:main:U4"
+          ],
+          "hw:main:R22": [
+            "hw:main:J5",
+            "hw:main:U1"
+          ],
+          "hw:main:R23": [
+            "hw:main:J5",
+            "hw:main:U1"
+          ],
+          "hw:main:R24": [
+            "hw:main:U1"
+          ],
+          "hw:main:R25": [
+            "hw:main:D4",
+            "hw:main:U1"
+          ],
+          "hw:main:R26": [
+            "hw:main:U1",
+            "hw:main:U6"
+          ],
+          "hw:main:R27": [
+            "hw:main:U6"
+          ],
+          "hw:main:R28": [
+            "hw:main:U6"
+          ],
+          "hw:main:R29": [
+            "hw:main:J3",
+            "hw:main:U1"
+          ],
+          "hw:main:R3": [
+            "hw:main:C5",
+            "hw:main:R4",
+            "hw:main:R5",
+            "hw:main:U8"
+          ],
+          "hw:main:R30": [
+            "hw:main:J3",
+            "hw:main:U1"
+          ],
+          "hw:main:R4": [
+            "hw:main:C5",
+            "hw:main:C7",
+            "hw:main:R2",
+            "hw:main:R3",
+            "hw:main:R6",
+            "hw:main:RT1",
+            "hw:main:TP3",
+            "hw:main:U8"
+          ],
+          "hw:main:R5": [
+            "hw:main:C3",
+            "hw:main:C5",
+            "hw:main:R3",
+            "hw:main:TP2",
+            "hw:main:U1",
+            "hw:main:U8"
+          ],
+          "hw:main:R6": [
+            "hw:main:C7",
+            "hw:main:R2",
+            "hw:main:R4",
+            "hw:main:RT1",
+            "hw:main:TP3",
+            "hw:main:U5"
+          ],
+          "hw:main:R7": [
+            "hw:main:C8",
+            "hw:main:RT1",
+            "hw:main:U1"
+          ],
+          "hw:main:R8": [
+            "hw:main:TP11",
+            "hw:main:U2"
+          ],
+          "hw:main:R9": [
+            "hw:main:D3",
+            "hw:main:R10",
+            "hw:main:U1",
+            "hw:main:U2"
+          ],
+          "hw:main:RT1": [
+            "hw:main:C7",
+            "hw:main:C8",
+            "hw:main:R2",
+            "hw:main:R4",
+            "hw:main:R6",
+            "hw:main:R7",
+            "hw:main:TP3",
+            "hw:main:U1"
+          ],
+          "hw:main:TP1": [
+            "hw:main:U3",
+            "hw:main:U8"
+          ],
+          "hw:main:TP10": [
+            "hw:main:C26",
+            "hw:main:J3",
+            "hw:main:R16",
+            "hw:main:U1"
+          ],
+          "hw:main:TP11": [
+            "hw:main:R8",
+            "hw:main:U2"
+          ],
+          "hw:main:TP2": [
+            "hw:main:C3",
+            "hw:main:R5",
+            "hw:main:U1"
+          ],
+          "hw:main:TP3": [
+            "hw:main:C7",
+            "hw:main:R2",
+            "hw:main:R4",
+            "hw:main:R6",
+            "hw:main:RT1"
+          ],
+          "hw:main:TP4": [
+            "hw:main:R21",
+            "hw:main:U1",
+            "hw:main:U4"
+          ],
+          "hw:main:TP8": [
+            "hw:main:C31",
+            "hw:main:L3",
+            "hw:main:L4"
+          ],
+          "hw:main:TP9": [
+            "hw:main:J3",
+            "hw:main:U1"
+          ],
+          "hw:main:U1": [
+            "hw:main:C16",
+            "hw:main:C25",
+            "hw:main:C26",
+            "hw:main:C28",
+            "hw:main:C29",
+            "hw:main:C3",
+            "hw:main:C30",
+            "hw:main:C33",
+            "hw:main:C8",
+            "hw:main:J3",
+            "hw:main:J5",
+            "hw:main:L1",
+            "hw:main:L2",
+            "hw:main:L4",
+            "hw:main:R10",
+            "hw:main:R14",
+            "hw:main:R15",
+            "hw:main:R16",
+            "hw:main:R21",
+            "hw:main:R22",
+            "hw:main:R23",
+            "hw:main:R24",
+            "hw:main:R25",
+            "hw:main:R26",
+            "hw:main:R29",
+            "hw:main:R30",
+            "hw:main:R5",
+            "hw:main:R7",
+            "hw:main:R9",
+            "hw:main:RT1",
+            "hw:main:TP10",
+            "hw:main:TP2",
+            "hw:main:TP4",
+            "hw:main:TP9",
+            "hw:main:U2",
+            "hw:main:U4",
+            "hw:main:U6",
+            "hw:main:Y1",
+            "hw:main:Y2"
+          ],
+          "hw:main:U2": [
+            "hw:main:C10",
+            "hw:main:C11",
+            "hw:main:C9",
+            "hw:main:D3",
+            "hw:main:FB1",
+            "hw:main:R10",
+            "hw:main:R17",
+            "hw:main:R18",
+            "hw:main:R8",
+            "hw:main:R9",
+            "hw:main:TP11",
+            "hw:main:U1"
+          ],
+          "hw:main:U3": [
+            "hw:main:C1",
+            "hw:main:R1",
+            "hw:main:R2",
+            "hw:main:TP1",
+            "hw:main:U8"
+          ],
+          "hw:main:U4": [
+            "hw:main:R18",
+            "hw:main:R19",
+            "hw:main:R20",
+            "hw:main:R21",
+            "hw:main:TP4",
+            "hw:main:U1"
+          ],
+          "hw:main:U5": [
+            "hw:main:R6"
+          ],
+          "hw:main:U6": [
+            "hw:main:R26",
+            "hw:main:R27",
+            "hw:main:R28",
+            "hw:main:U1"
+          ],
+          "hw:main:U8": [
+            "hw:main:C5",
+            "hw:main:R3",
+            "hw:main:R4",
+            "hw:main:R5",
+            "hw:main:TP1",
+            "hw:main:U3"
+          ],
+          "hw:main:Y1": [
+            "hw:main:C28",
+            "hw:main:C29",
+            "hw:main:U1"
+          ],
+          "hw:main:Y2": [
+            "hw:main:C30",
+            "hw:main:C33",
+            "hw:main:U1"
+          ]
+        },
+        "members": {
+          "main:AGND": [
+            [
+              "hw:main:C1",
+              1
+            ],
+            [
+              "hw:main:C2",
+              1
+            ],
+            [
+              "hw:main:C3",
+              1
+            ],
+            [
+              "hw:main:C4",
+              1
+            ],
+            [
+              "hw:main:C6",
+              1
+            ],
+            [
+              "hw:main:C7",
+              1
+            ],
+            [
+              "hw:main:C8",
+              1
+            ],
+            [
+              "hw:main:D1",
+              0
+            ],
+            [
+              "hw:main:J4",
+              1
+            ],
+            [
+              "hw:main:R31",
+              0
+            ],
+            [
+              "hw:main:R7",
+              1
+            ],
+            [
+              "hw:main:U3",
+              1
+            ],
+            [
+              "hw:main:U5",
+              2
+            ],
+            [
+              "hw:main:U8",
+              1
+            ]
+          ],
+          "main:BOOT0": [
+            [
+              "hw:main:R24",
+              0
+            ],
+            [
+              "hw:main:U1",
+              24
+            ]
+          ],
+          "main:CHG_LED_K": [
+            [
+              "hw:main:D3",
+              1
+            ],
+            [
+              "hw:main:R9",
+              0
+            ]
+          ],
+          "main:CHG_PROG": [
+            [
+              "hw:main:R8",
+              0
+            ],
+            [
+              "hw:main:TP11",
+              0
+            ],
+            [
+              "hw:main:U2",
+              1
+            ]
+          ],
+          "main:CHG_STAT_N": [
+            [
+              "hw:main:R10",
+              0
+            ],
+            [
+              "hw:main:R9",
+              1
+            ],
+            [
+              "hw:main:U1",
+              19
+            ],
+            [
+              "hw:main:U2",
+              0
+            ]
+          ],
+          "main:EXP_GPIO": [
+            [
+              "hw:main:J5",
+              3
+            ],
+            [
+              "hw:main:U1",
+              18
+            ]
+          ],
+          "main:EXP_I2C_SCL": [
+            [
+              "hw:main:J5",
+              1
+            ],
+            [
+              "hw:main:R22",
+              0
+            ],
+            [
+              "hw:main:U1",
+              8
+            ]
+          ],
+          "main:EXP_I2C_SDA": [
+            [
+              "hw:main:J5",
+              2
+            ],
+            [
+              "hw:main:R23",
+              0
+            ],
+            [
+              "hw:main:U1",
+              9
+            ]
+          ],
+          "main:GND": [
+            [
+              "hw:main:C10",
+              1
+            ],
+            [
+              "hw:main:C11",
+              1
+            ],
+            [
+              "hw:main:C12",
+              1
+            ],
+            [
+              "hw:main:C13",
+              1
+            ],
+            [
+              "hw:main:C14",
+              1
+            ],
+            [
+              "hw:main:C15",
+              1
+            ],
+            [
+              "hw:main:C16",
+              1
+            ],
+            [
+              "hw:main:C17",
+              1
+            ],
+            [
+              "hw:main:C18",
+              1
+            ],
+            [
+              "hw:main:C19",
+              1
+            ],
+            [
+              "hw:main:C20",
+              1
+            ],
+            [
+              "hw:main:C21",
+              1
+            ],
+            [
+              "hw:main:C22",
+              1
+            ],
+            [
+              "hw:main:C23",
+              1
+            ],
+            [
+              "hw:main:C24",
+              1
+            ],
+            [
+              "hw:main:C25",
+              1
+            ],
+            [
+              "hw:main:C26",
+              1
+            ],
+            [
+              "hw:main:C28",
+              1
+            ],
+            [
+              "hw:main:C29",
+              1
+            ],
+            [
+              "hw:main:C30",
+              1
+            ],
+            [
+              "hw:main:C31",
+              1
+            ],
+            [
+              "hw:main:C32",
+              1
+            ],
+            [
+              "hw:main:C33",
+              1
+            ],
+            [
+              "hw:main:C34",
+              1
+            ],
+            [
+              "hw:main:C35",
+              1
+            ],
+            [
+              "hw:main:C36",
+              1
+            ],
+            [
+              "hw:main:C37",
+              1
+            ],
+            [
+              "hw:main:C9",
+              1
+            ],
+            [
+              "hw:main:D2",
+              0
+            ],
+            [
+              "hw:main:D4",
+              1
+            ],
+            [
+              "hw:main:J1",
+              0
+            ],
+            [
+              "hw:main:J1",
+              4
+            ],
+            [
+              "hw:main:J2",
+              1
+            ],
+            [
+              "hw:main:J3",
+              2
+            ],
+            [
+              "hw:main:J5",
+              4
+            ],
+            [
+              "hw:main:Q1",
+              0
+            ],
+            [
+              "hw:main:R11",
+              1
+            ],
+            [
+              "hw:main:R12",
+              1
+            ],
+            [
+              "hw:main:R15",
+              1
+            ],
+            [
+              "hw:main:R20",
+              1
+            ],
+            [
+              "hw:main:R24",
+              1
+            ],
+            [
+              "hw:main:R30",
+              1
+            ],
+            [
+              "hw:main:R31",
+              1
+            ],
+            [
+              "hw:main:R8",
+              1
+            ],
+            [
+              "hw:main:TP7",
+              0
+            ],
+            [
+              "hw:main:U1",
+              30
+            ],
+            [
+              "hw:main:U1",
+              31
+            ],
+            [
+              "hw:main:U1",
+              32
+            ],
+            [
+              "hw:main:U2",
+              4
+            ],
+            [
+              "hw:main:U4",
+              1
+            ],
+            [
+              "hw:main:U6",
+              7
+            ],
+            [
+              "hw:main:U7",
+              4
+            ],
+            [
+              "hw:main:Y1",
+              2
+            ],
+            [
+              "hw:main:Y1",
+              3
+            ]
+          ],
+          "main:HSE_IN": [
+            [
+              "hw:main:C28",
+              0
+            ],
+            [
+              "hw:main:U1",
+              15
+            ],
+            [
+              "hw:main:Y1",
+              0
+            ]
+          ],
+          "main:HSE_OUT": [
+            [
+              "hw:main:C29",
+              0
+            ],
+            [
+              "hw:main:U1",
+              14
+            ],
+            [
+              "hw:main:Y1",
+              1
+            ]
+          ],
+          "main:ICHG_SENSE": [
+            [
+              "hw:main:R21",
+              0
+            ],
+            [
+              "hw:main:TP4",
+              0
+            ],
+            [
+              "hw:main:U1",
+              1
+            ],
+            [
+              "hw:main:U4",
+              0
+            ]
+          ],
+          "main:ISENSE_INN": [
+            [
+              "hw:main:R19",
+              1
+            ],
+            [
+              "hw:main:R21",
+              1
+            ],
+            [
+              "hw:main:U4",
+              3
+            ]
+          ],
+          "main:ISENSE_INP": [
+            [
+              "hw:main:R18",
+              1
+            ],
+            [
+              "hw:main:R20",
+              0
+            ],
+            [
+              "hw:main:U4",
+              2
+            ]
+          ],
+          "main:LOG_FLASH_HOLD": [
+            [
+              "hw:main:R28",
+              0
+            ],
+            [
+              "hw:main:U6",
+              5
+            ]
+          ],
+          "main:LOG_FLASH_NCS": [
+            [
+              "hw:main:R26",
+              0
+            ],
+            [
+              "hw:main:U1",
+              3
+            ],
+            [
+              "hw:main:U6",
+              0
+            ]
+          ],
+          "main:LOG_FLASH_WP": [
+            [
+              "hw:main:R27",
+              0
+            ],
+            [
+              "hw:main:U6",
+              2
+            ]
+          ],
+          "main:LOG_SPI_MISO": [
+            [
+              "hw:main:U1",
+              5
+            ],
+            [
+              "hw:main:U6",
+              1
+            ]
+          ],
+          "main:LOG_SPI_MOSI": [
+            [
+              "hw:main:U1",
+              6
+            ],
+            [
+              "hw:main:U6",
+              3
+            ]
+          ],
+          "main:LOG_SPI_SCK": [
+            [
+              "hw:main:U1",
+              4
+            ],
+            [
+              "hw:main:U6",
+              4
+            ]
+          ],
+          "main:LSE_IN": [
+            [
+              "hw:main:C30",
+              0
+            ],
+            [
+              "hw:main:U1",
+              22
+            ],
+            [
+              "hw:main:Y2",
+              0
+            ]
+          ],
+          "main:LSE_OUT": [
+            [
+              "hw:main:C33",
+              0
+            ],
+            [
+              "hw:main:U1",
+              23
+            ],
+            [
+              "hw:main:Y2",
+              1
+            ]
+          ],
+          "main:NRST": [
+            [
+              "hw:main:C26",
+              0
+            ],
+            [
+              "hw:main:J3",
+              5
+            ],
+            [
+              "hw:main:R16",
+              0
+            ],
+            [
+              "hw:main:TP10",
+              0
+            ],
+            [
+              "hw:main:U1",
+              12
+            ]
+          ],
+          "main:PH_ADC": [
+            [
+              "hw:main:C3",
+              0
+            ],
+            [
+              "hw:main:R5",
+              1
+            ],
+            [
+              "hw:main:TP2",
+              0
+            ],
+            [
+              "hw:main:U1",
+              0
+            ]
+          ],
+          "main:PH_BUF": [
+            [
+              "hw:main:TP1",
+              0
+            ],
+            [
+              "hw:main:U3",
+              0
+            ],
+            [
+              "hw:main:U3",
+              3
+            ],
+            [
+              "hw:main:U8",
+              2
+            ]
+          ],
+          "main:PH_GAIN_FB": [
+            [
+              "hw:main:C5",
+              1
+            ],
+            [
+              "hw:main:R3",
+              1
+            ],
+            [
+              "hw:main:R4",
+              0
+            ],
+            [
+              "hw:main:U8",
+              3
+            ]
+          ],
+          "main:PH_GAIN_OUT": [
+            [
+              "hw:main:C5",
+              0
+            ],
+            [
+              "hw:main:R3",
+              0
+            ],
+            [
+              "hw:main:R5",
+              0
+            ],
+            [
+              "hw:main:U8",
+              0
+            ]
+          ],
+          "main:PH_GUARD": [
+            [
+              "hw:main:C1",
+              0
+            ],
+            [
+              "hw:main:R1",
+              1
+            ],
+            [
+              "hw:main:R2",
+              0
+            ],
+            [
+              "hw:main:U3",
+              2
+            ]
+          ],
+          "main:PH_PROBE_IN": [
+            [
+              "hw:main:D1",
+              1
+            ],
+            [
+              "hw:main:J4",
+              0
+            ],
+            [
+              "hw:main:R1",
+              0
+            ]
+          ],
+          "main:PH_TEMP_ADC": [
+            [
+              "hw:main:C8",
+              0
+            ],
+            [
+              "hw:main:R7",
+              0
+            ],
+            [
+              "hw:main:RT1",
+              1
+            ],
+            [
+              "hw:main:U1",
+              21
+            ]
+          ],
+          "main:RF_ANT": [
+            [
+              "hw:main:ANT1",
+              0
+            ],
+            [
+              "hw:main:C32",
+              0
+            ],
+            [
+              "hw:main:L3",
+              1
+            ]
+          ],
+          "main:RF_FILT": [
+            [
+              "hw:main:C31",
+              0
+            ],
+            [
+              "hw:main:L3",
+              0
+            ],
+            [
+              "hw:main:L4",
+              1
+            ],
+            [
+              "hw:main:TP8",
+              0
+            ]
+          ],
+          "main:RF_OUT": [
+            [
+              "hw:main:L4",
+              0
+            ],
+            [
+              "hw:main:U1",
+              13
+            ]
+          ],
+          "main:SMPS_FB": [
+            [
+              "hw:main:C25",
+              0
+            ],
+            [
+              "hw:main:L2",
+              1
+            ],
+            [
+              "hw:main:U1",
+              17
+            ]
+          ],
+          "main:SMPS_LX": [
+            [
+              "hw:main:L1",
+              0
+            ],
+            [
+              "hw:main:U1",
+              16
+            ]
+          ],
+          "main:SMPS_L_MID": [
+            [
+              "hw:main:L1",
+              1
+            ],
+            [
+              "hw:main:L2",
+              0
+            ]
+          ],
+          "main:STAT_LED": [
+            [
+              "hw:main:R25",
+              0
+            ],
+            [
+              "hw:main:U1",
+              7
+            ]
+          ],
+          "main:STAT_LED_A": [
+            [
+              "hw:main:D4",
+              0
+            ],
+            [
+              "hw:main:R25",
+              1
+            ]
+          ],
+          "main:SWCLK": [
+            [
+              "hw:main:J3",
+              3
+            ],
+            [
+              "hw:main:R30",
+              0
+            ],
+            [
+              "hw:main:U1",
+              11
+            ]
+          ],
+          "main:SWDIO": [
+            [
+              "hw:main:J3",
+              1
+            ],
+            [
+              "hw:main:TP9",
+              0
+            ],
+            [
+              "hw:main:U1",
+              10
+            ]
+          ],
+          "main:SWO": [
+            [
+              "hw:main:R29",
+              0
+            ],
+            [
+              "hw:main:U1",
+              20
+            ]
+          ],
+          "main:SWO_HDR": [
+            [
+              "hw:main:J3",
+              4
+            ],
+            [
+              "hw:main:R29",
+              1
+            ]
+          ],
+          "main:USB_CC1": [
+            [
+              "hw:main:J1",
+              2
+            ],
+            [
+              "hw:main:R11",
+              0
+            ]
+          ],
+          "main:USB_CC2": [
+            [
+              "hw:main:J1",
+              3
+            ],
+            [
+              "hw:main:R12",
+              0
+            ]
+          ],
+          "main:VBAT": [
+            [
+              "hw:main:C12",
+              0
+            ],
+            [
+              "hw:main:C15",
+              0
+            ],
+            [
+              "hw:main:Q1",
+              2
+            ],
+            [
+              "hw:main:R13",
+              1
+            ],
+            [
+              "hw:main:R14",
+              0
+            ],
+            [
+              "hw:main:TP5",
+              0
+            ],
+            [
+              "hw:main:U7",
+              0
+            ],
+            [
+              "hw:main:U7",
+              3
+            ]
+          ],
+          "main:VBAT_ADC": [
+            [
+              "hw:main:C16",
+              0
+            ],
+            [
+              "hw:main:R14",
+              1
+            ],
+            [
+              "hw:main:R15",
+              0
+            ],
+            [
+              "hw:main:U1",
+              2
+            ]
+          ],
+          "main:VBAT_CONN": [
+            [
+              "hw:main:J2",
+              0
+            ],
+            [
+              "hw:main:Q1",
+              1
+            ]
+          ],
+          "main:VBAT_SENSE_N": [
+            [
+              "hw:main:R13",
+              0
+            ],
+            [
+              "hw:main:R17",
+              1
+            ],
+            [
+              "hw:main:R19",
+              0
+            ]
+          ],
+          "main:VBAT_SENSE_P": [
+            [
+              "hw:main:C10",
+              0
+            ],
+            [
+              "hw:main:R17",
+              0
+            ],
+            [
+              "hw:main:R18",
+              0
+            ],
+            [
+              "hw:main:U2",
+              2
+            ]
+          ],
+          "main:VBUS": [
+            [
+              "hw:main:D2",
+              1
+            ],
+            [
+              "hw:main:F1",
+              0
+            ],
+            [
+              "hw:main:J1",
+              1
+            ]
+          ],
+          "main:VBUS_FUSED": [
+            [
+              "hw:main:F1",
+              1
+            ],
+            [
+              "hw:main:FB1",
+              0
+            ]
+          ],
+          "main:VBUS_PROT": [
+            [
+              "hw:main:C11",
+              0
+            ],
+            [
+              "hw:main:C9",
+              0
+            ],
+            [
+              "hw:main:D3",
+              0
+            ],
+            [
+              "hw:main:FB1",
+              1
+            ],
+            [
+              "hw:main:U2",
+              3
+            ]
+          ],
+          "main:VDD_3V3": [
+            [
+              "hw:main:C13",
+              0
+            ],
+            [
+              "hw:main:C14",
+              0
+            ],
+            [
+              "hw:main:C17",
+              0
+            ],
+            [
+              "hw:main:C18",
+              0
+            ],
+            [
+              "hw:main:C19",
+              0
+            ],
+            [
+              "hw:main:C20",
+              0
+            ],
+            [
+              "hw:main:C22",
+              0
+            ],
+            [
+              "hw:main:C23",
+              0
+            ],
+            [
+              "hw:main:C24",
+              0
+            ],
+            [
+              "hw:main:C34",
+              0
+            ],
+            [
+              "hw:main:C35",
+              0
+            ],
+            [
+              "hw:main:C36",
+              0
+            ],
+            [
+              "hw:main:C37",
+              0
+            ],
+            [
+              "hw:main:FB2",
+              0
+            ],
+            [
+              "hw:main:J3",
+              0
+            ],
+            [
+              "hw:main:J5",
+              0
+            ],
+            [
+              "hw:main:R10",
+              1
+            ],
+            [
+              "hw:main:R16",
+              1
+            ],
+            [
+              "hw:main:R22",
+              1
+            ],
+            [
+              "hw:main:R23",
+              1
+            ],
+            [
+              "hw:main:R26",
+              1
+            ],
+            [
+              "hw:main:R27",
+              1
+            ],
+            [
+              "hw:main:R28",
+              1
+            ],
+            [
+              "hw:main:TP6",
+              0
+            ],
+            [
+              "hw:main:U1",
+              25
+            ],
+            [
+              "hw:main:U1",
+              27
+            ],
+            [
+              "hw:main:U1",
+              28
+            ],
+            [
+              "hw:main:U1",
+              29
+            ],
+            [
+              "hw:main:U4",
+              4
+            ],
+            [
+              "hw:main:U6",
+              6
+            ],
+            [
+              "hw:main:U7",
+              2
+            ]
+          ],
+          "main:VDD_ANA": [
+            [
+              "hw:main:C2",
+              0
+            ],
+            [
+              "hw:main:C21",
+              0
+            ],
+            [
+              "hw:main:C4",
+              0
+            ],
+            [
+              "hw:main:C6",
+              0
+            ],
+            [
+              "hw:main:FB2",
+              1
+            ],
+            [
+              "hw:main:U1",
+              26
+            ],
+            [
+              "hw:main:U3",
+              4
+            ],
+            [
+              "hw:main:U5",
+              0
+            ],
+            [
+              "hw:main:U8",
+              4
+            ]
+          ],
+          "main:VREF_2V5": [
+            [
+              "hw:main:C7",
+              0
+            ],
+            [
+              "hw:main:R2",
+              1
+            ],
+            [
+              "hw:main:R4",
+              1
+            ],
+            [
+              "hw:main:R6",
+              1
+            ],
+            [
+              "hw:main:RT1",
+              0
+            ],
+            [
+              "hw:main:TP3",
+              0
+            ]
+          ],
+          "main:VREF_RAW": [
+            [
+              "hw:main:R6",
+              0
+            ],
+            [
+              "hw:main:U5",
+              1
+            ]
+          ]
+        },
+        "path": {
+          "feat:ble-link": [
+            "feat:ble-link"
+          ],
+          "grp:main:ant1": [
+            "feat:ble-link",
+            "grp:main:ant1"
+          ],
+          "periph:RADIO": [
+            "feat:ble-link",
+            "periph:RADIO"
+          ],
+          "feat:charging": [
+            "feat:charging"
+          ],
+          "grp:main:charge-sense": [
+            "feat:charging",
+            "grp:main:charge-sense"
+          ],
+          "grp:main:charger": [
+            "feat:charging",
+            "grp:main:charger"
+          ],
+          "grp:main:usb-input": [
+            "feat:charging",
+            "grp:main:usb-input"
+          ],
+          "feat:debug": [
+            "feat:debug"
+          ],
+          "grp:main:swd": [
+            "feat:debug",
+            "grp:main:swd"
+          ],
+          "feat:log-storage": [
+            "feat:log-storage"
+          ],
+          "grp:main:log-flash": [
+            "feat:log-storage",
+            "grp:main:log-flash"
+          ],
+          "feat:mcu-core": [
+            "feat:mcu-core"
+          ],
+          "grp:main:hse-crystal": [
+            "feat:mcu-core",
+            "grp:main:hse-crystal"
+          ],
+          "grp:main:lse-crystal": [
+            "feat:mcu-core",
+            "grp:main:lse-crystal"
+          ],
+          "grp:main:mcu-core": [
+            "feat:mcu-core",
+            "grp:main:mcu-core"
+          ],
+          "map:idle": [
+            "feat:mcu-core",
+            "map:idle"
+          ],
+          "periph:GPIOA": [
+            "feat:mcu-core",
+            "periph:GPIOA"
+          ],
+          "periph:GPIOB": [
+            "feat:mcu-core",
+            "periph:GPIOB"
+          ],
+          "periph:RCC": [
+            "feat:mcu-core",
+            "periph:RCC"
+          ],
+          "periph:SPI1": [
+            "feat:mcu-core",
+            "periph:SPI1"
+          ],
+          "feat:ph-measurement": [
+            "feat:ph-measurement"
+          ],
+          "feat:ph-temp-comp": [
+            "feat:ph-measurement",
+            "feat:ph-temp-comp"
+          ],
+          "grp:main:rt1": [
+            "feat:ph-measurement",
+            "feat:ph-temp-comp",
+            "grp:main:rt1"
+          ],
+          "grp:main:gain-filter": [
+            "feat:ph-measurement",
+            "grp:main:gain-filter"
+          ],
+          "grp:main:probe-buffer": [
+            "feat:ph-measurement",
+            "grp:main:probe-buffer"
+          ],
+          "grp:main:u5": [
+            "feat:ph-measurement",
+            "grp:main:u5"
+          ],
+          "periph:ADC1": [
+            "feat:ph-measurement",
+            "periph:ADC1"
+          ],
+          "feat:power-tree": [
+            "feat:power-tree"
+          ],
+          "grp:main:battery": [
+            "feat:power-tree",
+            "grp:main:battery"
+          ],
+          "grp:main:ldo-3v3": [
+            "feat:power-tree",
+            "grp:main:ldo-3v3"
+          ],
+          "grp:main:vbat-divider": [
+            "feat:power-tree",
+            "grp:main:vbat-divider"
+          ],
+          "map:unassigned": [
+            "map:unassigned"
+          ],
+          "grp:main:d4": [
+            "map:unassigned",
+            "grp:main:d4"
+          ],
+          "grp:main:j5": [
+            "map:unassigned",
+            "grp:main:j5"
+          ],
+          "map:no-home": [
+            "map:no-home"
+          ],
+          "map:not-grouped:main": [
+            "map:not-grouped:main"
+          ]
+        },
+        "part_path": {
+          "hw:main:ANT1": [
+            "feat:ble-link",
+            "grp:main:ant1",
+            "hw:main:ANT1"
+          ],
+          "hw:main:C1": [
+            "feat:ph-measurement",
+            "grp:main:probe-buffer",
+            "hw:main:C1"
+          ],
+          "hw:main:C10": [
+            "feat:charging",
+            "grp:main:charger",
+            "hw:main:C10"
+          ],
+          "hw:main:C11": [
+            "feat:charging",
+            "grp:main:usb-input",
+            "hw:main:C11"
+          ],
+          "hw:main:C12": [
+            "feat:power-tree",
+            "grp:main:ldo-3v3",
+            "hw:main:C12"
+          ],
+          "hw:main:C13": [
+            "feat:power-tree",
+            "grp:main:ldo-3v3",
+            "hw:main:C13"
+          ],
+          "hw:main:C14": [
+            "feat:power-tree",
+            "grp:main:ldo-3v3",
+            "hw:main:C14"
+          ],
+          "hw:main:C15": [
+            "feat:power-tree",
+            "grp:main:battery",
+            "hw:main:C15"
+          ],
+          "hw:main:C16": [
+            "feat:power-tree",
+            "grp:main:vbat-divider",
+            "hw:main:C16"
+          ],
+          "hw:main:C17": [
+            "feat:mcu-core",
+            "grp:main:mcu-core",
+            "hw:main:C17"
+          ],
+          "hw:main:C18": [
+            "feat:mcu-core",
+            "grp:main:mcu-core",
+            "hw:main:C18"
+          ],
+          "hw:main:C19": [
+            "feat:mcu-core",
+            "grp:main:mcu-core",
+            "hw:main:C19"
+          ],
+          "hw:main:C2": [
+            "feat:ph-measurement",
+            "grp:main:probe-buffer",
+            "hw:main:C2"
+          ],
+          "hw:main:C20": [
+            "feat:mcu-core",
+            "grp:main:mcu-core",
+            "hw:main:C20"
+          ],
+          "hw:main:C21": [
+            "feat:mcu-core",
+            "grp:main:mcu-core",
+            "hw:main:C21"
+          ],
+          "hw:main:C22": [
+            "feat:charging",
+            "grp:main:charge-sense",
+            "hw:main:C22"
+          ],
+          "hw:main:C23": [
+            "feat:mcu-core",
+            "grp:main:mcu-core",
+            "hw:main:C23"
+          ],
+          "hw:main:C24": [
+            "feat:mcu-core",
+            "grp:main:mcu-core",
+            "hw:main:C24"
+          ],
+          "hw:main:C25": [
+            "feat:mcu-core",
+            "grp:main:mcu-core",
+            "hw:main:C25"
+          ],
+          "hw:main:C26": [
+            "feat:mcu-core",
+            "grp:main:mcu-core",
+            "hw:main:C26"
+          ],
+          "hw:main:C28": [
+            "feat:mcu-core",
+            "grp:main:hse-crystal",
+            "hw:main:C28"
+          ],
+          "hw:main:C29": [
+            "feat:mcu-core",
+            "grp:main:hse-crystal",
+            "hw:main:C29"
+          ],
+          "hw:main:C3": [
+            "feat:ph-measurement",
+            "grp:main:gain-filter",
+            "hw:main:C3"
+          ],
+          "hw:main:C30": [
+            "feat:mcu-core",
+            "grp:main:lse-crystal",
+            "hw:main:C30"
+          ],
+          "hw:main:C31": [
+            "feat:ble-link",
+            "grp:main:ant1",
+            "hw:main:C31"
+          ],
+          "hw:main:C32": [
+            "feat:ble-link",
+            "grp:main:ant1",
+            "hw:main:C32"
+          ],
+          "hw:main:C33": [
+            "feat:mcu-core",
+            "grp:main:lse-crystal",
+            "hw:main:C33"
+          ],
+          "hw:main:C34": [
+            "feat:log-storage",
+            "grp:main:log-flash",
+            "hw:main:C34"
+          ],
+          "hw:main:C35": [
+            "feat:debug",
+            "grp:main:swd",
+            "hw:main:C35"
+          ],
+          "hw:main:C36": [
+            "map:unassigned",
+            "grp:main:j5",
+            "hw:main:C36"
+          ],
+          "hw:main:C37": [
+            "feat:mcu-core",
+            "grp:main:mcu-core",
+            "hw:main:C37"
+          ],
+          "hw:main:C4": [
+            "feat:ph-measurement",
+            "grp:main:gain-filter",
+            "hw:main:C4"
+          ],
+          "hw:main:C5": [
+            "feat:ph-measurement",
+            "grp:main:gain-filter",
+            "hw:main:C5"
+          ],
+          "hw:main:C6": [
+            "feat:ph-measurement",
+            "grp:main:u5",
+            "hw:main:C6"
+          ],
+          "hw:main:C7": [
+            "map:not-grouped:main",
+            "hw:main:C7"
+          ],
+          "hw:main:C8": [
+            "feat:ph-measurement",
+            "feat:ph-temp-comp",
+            "grp:main:rt1",
+            "hw:main:C8"
+          ],
+          "hw:main:C9": [
+            "feat:charging",
+            "grp:main:charger",
+            "hw:main:C9"
+          ],
+          "hw:main:D1": [
+            "feat:ph-measurement",
+            "grp:main:probe-buffer",
+            "hw:main:D1"
+          ],
+          "hw:main:D2": [
+            "feat:charging",
+            "grp:main:usb-input",
+            "hw:main:D2"
+          ],
+          "hw:main:D3": [
+            "feat:charging",
+            "grp:main:charger",
+            "hw:main:D3"
+          ],
+          "hw:main:D4": [
+            "map:unassigned",
+            "grp:main:d4",
+            "hw:main:D4"
+          ],
+          "hw:main:F1": [
+            "feat:charging",
+            "grp:main:usb-input",
+            "hw:main:F1"
+          ],
+          "hw:main:FB1": [
+            "feat:charging",
+            "grp:main:usb-input",
+            "hw:main:FB1"
+          ],
+          "hw:main:FB2": [
+            "feat:ph-measurement",
+            "grp:main:u5",
+            "hw:main:FB2"
+          ],
+          "hw:main:J1": [
+            "feat:charging",
+            "grp:main:usb-input",
+            "hw:main:J1"
+          ],
+          "hw:main:J2": [
+            "feat:power-tree",
+            "grp:main:battery",
+            "hw:main:J2"
+          ],
+          "hw:main:J3": [
+            "feat:debug",
+            "grp:main:swd",
+            "hw:main:J3"
+          ],
+          "hw:main:J4": [
+            "feat:ph-measurement",
+            "grp:main:probe-buffer",
+            "hw:main:J4"
+          ],
+          "hw:main:J5": [
+            "map:unassigned",
+            "grp:main:j5",
+            "hw:main:J5"
+          ],
+          "hw:main:L1": [
+            "feat:mcu-core",
+            "grp:main:mcu-core",
+            "hw:main:L1"
+          ],
+          "hw:main:L2": [
+            "feat:mcu-core",
+            "grp:main:mcu-core",
+            "hw:main:L2"
+          ],
+          "hw:main:L3": [
+            "feat:ble-link",
+            "grp:main:ant1",
+            "hw:main:L3"
+          ],
+          "hw:main:L4": [
+            "feat:ble-link",
+            "grp:main:ant1",
+            "hw:main:L4"
+          ],
+          "hw:main:Q1": [
+            "feat:power-tree",
+            "grp:main:battery",
+            "hw:main:Q1"
+          ],
+          "hw:main:R1": [
+            "feat:ph-measurement",
+            "grp:main:probe-buffer",
+            "hw:main:R1"
+          ],
+          "hw:main:R10": [
+            "feat:charging",
+            "grp:main:charger",
+            "hw:main:R10"
+          ],
+          "hw:main:R11": [
+            "feat:charging",
+            "grp:main:usb-input",
+            "hw:main:R11"
+          ],
+          "hw:main:R12": [
+            "feat:charging",
+            "grp:main:usb-input",
+            "hw:main:R12"
+          ],
+          "hw:main:R13": [
+            "feat:power-tree",
+            "grp:main:battery",
+            "hw:main:R13"
+          ],
+          "hw:main:R14": [
+            "feat:power-tree",
+            "grp:main:vbat-divider",
+            "hw:main:R14"
+          ],
+          "hw:main:R15": [
+            "feat:power-tree",
+            "grp:main:vbat-divider",
+            "hw:main:R15"
+          ],
+          "hw:main:R16": [
+            "feat:mcu-core",
+            "grp:main:mcu-core",
+            "hw:main:R16"
+          ],
+          "hw:main:R17": [
+            "feat:charging",
+            "grp:main:charge-sense",
+            "hw:main:R17"
+          ],
+          "hw:main:R18": [
+            "feat:charging",
+            "grp:main:charge-sense",
+            "hw:main:R18"
+          ],
+          "hw:main:R19": [
+            "feat:charging",
+            "grp:main:charge-sense",
+            "hw:main:R19"
+          ],
+          "hw:main:R2": [
+            "feat:ph-measurement",
+            "grp:main:probe-buffer",
+            "hw:main:R2"
+          ],
+          "hw:main:R20": [
+            "feat:charging",
+            "grp:main:charge-sense",
+            "hw:main:R20"
+          ],
+          "hw:main:R21": [
+            "feat:charging",
+            "grp:main:charge-sense",
+            "hw:main:R21"
+          ],
+          "hw:main:R22": [
+            "map:unassigned",
+            "grp:main:j5",
+            "hw:main:R22"
+          ],
+          "hw:main:R23": [
+            "map:unassigned",
+            "grp:main:j5",
+            "hw:main:R23"
+          ],
+          "hw:main:R24": [
+            "feat:mcu-core",
+            "grp:main:mcu-core",
+            "hw:main:R24"
+          ],
+          "hw:main:R25": [
+            "map:unassigned",
+            "grp:main:d4",
+            "hw:main:R25"
+          ],
+          "hw:main:R26": [
+            "feat:log-storage",
+            "grp:main:log-flash",
+            "hw:main:R26"
+          ],
+          "hw:main:R27": [
+            "feat:log-storage",
+            "grp:main:log-flash",
+            "hw:main:R27"
+          ],
+          "hw:main:R28": [
+            "feat:log-storage",
+            "grp:main:log-flash",
+            "hw:main:R28"
+          ],
+          "hw:main:R29": [
+            "feat:debug",
+            "grp:main:swd",
+            "hw:main:R29"
+          ],
+          "hw:main:R3": [
+            "feat:ph-measurement",
+            "grp:main:gain-filter",
+            "hw:main:R3"
+          ],
+          "hw:main:R30": [
+            "feat:debug",
+            "grp:main:swd",
+            "hw:main:R30"
+          ],
+          "hw:main:R31": [
+            "map:not-grouped:main",
+            "hw:main:R31"
+          ],
+          "hw:main:R4": [
+            "feat:ph-measurement",
+            "grp:main:gain-filter",
+            "hw:main:R4"
+          ],
+          "hw:main:R5": [
+            "feat:ph-measurement",
+            "grp:main:gain-filter",
+            "hw:main:R5"
+          ],
+          "hw:main:R6": [
+            "feat:ph-measurement",
+            "grp:main:u5",
+            "hw:main:R6"
+          ],
+          "hw:main:R7": [
+            "feat:ph-measurement",
+            "feat:ph-temp-comp",
+            "grp:main:rt1",
+            "hw:main:R7"
+          ],
+          "hw:main:R8": [
+            "feat:charging",
+            "grp:main:charger",
+            "hw:main:R8"
+          ],
+          "hw:main:R9": [
+            "feat:charging",
+            "grp:main:charger",
+            "hw:main:R9"
+          ],
+          "hw:main:RT1": [
+            "feat:ph-measurement",
+            "feat:ph-temp-comp",
+            "grp:main:rt1",
+            "hw:main:RT1"
+          ],
+          "hw:main:TP1": [
+            "feat:ph-measurement",
+            "grp:main:probe-buffer",
+            "hw:main:TP1"
+          ],
+          "hw:main:TP10": [
+            "feat:debug",
+            "grp:main:swd",
+            "hw:main:TP10"
+          ],
+          "hw:main:TP11": [
+            "feat:charging",
+            "grp:main:charger",
+            "hw:main:TP11"
+          ],
+          "hw:main:TP2": [
+            "feat:ph-measurement",
+            "grp:main:gain-filter",
+            "hw:main:TP2"
+          ],
+          "hw:main:TP3": [
+            "map:not-grouped:main",
+            "hw:main:TP3"
+          ],
+          "hw:main:TP4": [
+            "feat:charging",
+            "grp:main:charge-sense",
+            "hw:main:TP4"
+          ],
+          "hw:main:TP5": [
+            "feat:power-tree",
+            "grp:main:battery",
+            "hw:main:TP5"
+          ],
+          "hw:main:TP6": [
+            "feat:power-tree",
+            "grp:main:ldo-3v3",
+            "hw:main:TP6"
+          ],
+          "hw:main:TP7": [
+            "feat:power-tree",
+            "grp:main:ldo-3v3",
+            "hw:main:TP7"
+          ],
+          "hw:main:TP8": [
+            "feat:ble-link",
+            "grp:main:ant1",
+            "hw:main:TP8"
+          ],
+          "hw:main:TP9": [
+            "feat:debug",
+            "grp:main:swd",
+            "hw:main:TP9"
+          ],
+          "hw:main:U1": [
+            "feat:mcu-core",
+            "grp:main:mcu-core",
+            "hw:main:U1"
+          ],
+          "hw:main:U2": [
+            "feat:charging",
+            "grp:main:charger",
+            "hw:main:U2"
+          ],
+          "hw:main:U3": [
+            "feat:ph-measurement",
+            "grp:main:probe-buffer",
+            "hw:main:U3"
+          ],
+          "hw:main:U4": [
+            "feat:charging",
+            "grp:main:charge-sense",
+            "hw:main:U4"
+          ],
+          "hw:main:U5": [
+            "feat:ph-measurement",
+            "grp:main:u5",
+            "hw:main:U5"
+          ],
+          "hw:main:U6": [
+            "feat:log-storage",
+            "grp:main:log-flash",
+            "hw:main:U6"
+          ],
+          "hw:main:U7": [
+            "feat:power-tree",
+            "grp:main:ldo-3v3",
+            "hw:main:U7"
+          ],
+          "hw:main:U8": [
+            "feat:ph-measurement",
+            "grp:main:gain-filter",
+            "hw:main:U8"
+          ],
+          "hw:main:Y1": [
+            "feat:mcu-core",
+            "grp:main:hse-crystal",
+            "hw:main:Y1"
+          ],
+          "hw:main:Y2": [
+            "feat:mcu-core",
+            "grp:main:lse-crystal",
+            "hw:main:Y2"
+          ]
+        },
+        "related": {
+          "periph:ADC1": [
+            "feat:ph-measurement"
+          ],
+          "periph:RADIO": [
+            "feat:ble-link"
+          ],
+          "pin:PA0": [
+            "grp:main:gain-filter",
+            "grp:main:mcu-core"
+          ],
+          "pin:PA1": [
+            "grp:main:charge-sense",
+            "grp:main:mcu-core"
+          ],
+          "pin:PA10": [
+            "grp:main:j5",
+            "grp:main:mcu-core"
+          ],
+          "pin:PA13": [
+            "grp:main:mcu-core",
+            "grp:main:swd"
+          ],
+          "pin:PA14": [
+            "grp:main:mcu-core",
+            "grp:main:swd"
+          ],
+          "pin:PA3": [
+            "grp:main:mcu-core",
+            "grp:main:vbat-divider"
+          ],
+          "pin:PA4": [
+            "grp:main:log-flash",
+            "grp:main:mcu-core"
+          ],
+          "pin:PA5": [
+            "grp:main:log-flash",
+            "grp:main:mcu-core"
+          ],
+          "pin:PA6": [
+            "grp:main:log-flash",
+            "grp:main:mcu-core"
+          ],
+          "pin:PA7": [
+            "grp:main:log-flash",
+            "grp:main:mcu-core"
+          ],
+          "pin:PA8": [
+            "grp:main:d4",
+            "grp:main:mcu-core"
+          ],
+          "pin:PA9": [
+            "grp:main:j5",
+            "grp:main:mcu-core"
+          ],
+          "pin:PB0": [
+            "grp:main:j5",
+            "grp:main:mcu-core"
+          ],
+          "pin:PB2": [
+            "grp:main:charger",
+            "grp:main:mcu-core"
+          ],
+          "pin:PB3": [
+            "grp:main:mcu-core",
+            "grp:main:swd"
+          ],
+          "pin:PC13": [
+            "grp:main:mcu-core",
+            "grp:main:rt1"
+          ],
+          "pin:PC14": [
+            "grp:main:lse-crystal",
+            "grp:main:mcu-core"
+          ],
+          "pin:PC15": [
+            "grp:main:lse-crystal",
+            "grp:main:mcu-core"
+          ],
+          "pin:PH3": [
+            "grp:main:mcu-core"
+          ],
+          "dt:adc1": [
+            "feat:ph-measurement"
+          ],
+          "req:PL-001": [
+            "feat:ph-measurement"
+          ],
+          "req:PL-002": [
+            "feat:charging"
+          ],
+          "req:PL-003": [
+            "feat:ble-link"
+          ],
+          "req:PL-004": [
+            "feat:log-storage"
+          ],
+          "req:PL-006": [
+            "feat:ph-temp-comp"
+          ],
+          "net:main:AGND": [
+            "grp:main:gain-filter",
+            "grp:main:probe-buffer",
+            "grp:main:rt1",
+            "grp:main:u5"
+          ],
+          "net:main:BOOT0": [
+            "grp:main:mcu-core"
+          ],
+          "net:main:CHG_LED_K": [
+            "grp:main:charger"
+          ],
+          "net:main:CHG_PROG": [
+            "grp:main:charger"
+          ],
+          "net:main:CHG_STAT_N": [
+            "grp:main:charger",
+            "grp:main:mcu-core"
+          ],
+          "net:main:EXP_GPIO": [
+            "grp:main:j5",
+            "grp:main:mcu-core"
+          ],
+          "net:main:EXP_I2C_SCL": [
+            "grp:main:j5",
+            "grp:main:mcu-core"
+          ],
+          "net:main:EXP_I2C_SDA": [
+            "grp:main:j5",
+            "grp:main:mcu-core"
+          ],
+          "net:main:GND": [
+            "grp:main:ant1",
+            "grp:main:battery",
+            "grp:main:charge-sense",
+            "grp:main:charger",
+            "grp:main:d4",
+            "grp:main:hse-crystal",
+            "grp:main:j5",
+            "grp:main:ldo-3v3",
+            "grp:main:log-flash",
+            "grp:main:lse-crystal",
+            "grp:main:mcu-core",
+            "grp:main:swd",
+            "grp:main:usb-input",
+            "grp:main:vbat-divider"
+          ],
+          "net:main:HSE_IN": [
+            "grp:main:hse-crystal",
+            "grp:main:mcu-core"
+          ],
+          "net:main:HSE_OUT": [
+            "grp:main:hse-crystal",
+            "grp:main:mcu-core"
+          ],
+          "net:main:ICHG_SENSE": [
+            "grp:main:charge-sense",
+            "grp:main:mcu-core"
+          ],
+          "net:main:ISENSE_INN": [
+            "grp:main:charge-sense"
+          ],
+          "net:main:ISENSE_INP": [
+            "grp:main:charge-sense"
+          ],
+          "net:main:LOG_FLASH_HOLD": [
+            "grp:main:log-flash"
+          ],
+          "net:main:LOG_FLASH_NCS": [
+            "grp:main:log-flash",
+            "grp:main:mcu-core"
+          ],
+          "net:main:LOG_FLASH_WP": [
+            "grp:main:log-flash"
+          ],
+          "net:main:LOG_SPI_MISO": [
+            "grp:main:log-flash",
+            "grp:main:mcu-core"
+          ],
+          "net:main:LOG_SPI_MOSI": [
+            "grp:main:log-flash",
+            "grp:main:mcu-core"
+          ],
+          "net:main:LOG_SPI_SCK": [
+            "grp:main:log-flash",
+            "grp:main:mcu-core"
+          ],
+          "net:main:LSE_IN": [
+            "grp:main:lse-crystal",
+            "grp:main:mcu-core"
+          ],
+          "net:main:LSE_OUT": [
+            "grp:main:lse-crystal",
+            "grp:main:mcu-core"
+          ],
+          "net:main:NRST": [
+            "grp:main:mcu-core",
+            "grp:main:swd"
+          ],
+          "net:main:PH_ADC": [
+            "grp:main:gain-filter",
+            "grp:main:mcu-core"
+          ],
+          "net:main:PH_BUF": [
+            "grp:main:gain-filter",
+            "grp:main:probe-buffer"
+          ],
+          "net:main:PH_GAIN_FB": [
+            "grp:main:gain-filter"
+          ],
+          "net:main:PH_GAIN_OUT": [
+            "grp:main:gain-filter"
+          ],
+          "net:main:PH_GUARD": [
+            "grp:main:probe-buffer"
+          ],
+          "net:main:PH_PROBE_IN": [
+            "grp:main:probe-buffer"
+          ],
+          "net:main:PH_TEMP_ADC": [
+            "grp:main:mcu-core",
+            "grp:main:rt1"
+          ],
+          "net:main:RF_ANT": [
+            "grp:main:ant1"
+          ],
+          "net:main:RF_FILT": [
+            "grp:main:ant1"
+          ],
+          "net:main:RF_OUT": [
+            "grp:main:ant1",
+            "grp:main:mcu-core"
+          ],
+          "net:main:SMPS_FB": [
+            "grp:main:mcu-core"
+          ],
+          "net:main:SMPS_LX": [
+            "grp:main:mcu-core"
+          ],
+          "net:main:SMPS_L_MID": [
+            "grp:main:mcu-core"
+          ],
+          "net:main:STAT_LED": [
+            "grp:main:d4",
+            "grp:main:mcu-core"
+          ],
+          "net:main:STAT_LED_A": [
+            "grp:main:d4"
+          ],
+          "net:main:SWCLK": [
+            "grp:main:mcu-core",
+            "grp:main:swd"
+          ],
+          "net:main:SWDIO": [
+            "grp:main:mcu-core",
+            "grp:main:swd"
+          ],
+          "net:main:SWO": [
+            "grp:main:mcu-core",
+            "grp:main:swd"
+          ],
+          "net:main:SWO_HDR": [
+            "grp:main:swd"
+          ],
+          "net:main:USB_CC1": [
+            "grp:main:usb-input"
+          ],
+          "net:main:USB_CC2": [
+            "grp:main:usb-input"
+          ],
+          "net:main:VBAT": [
+            "grp:main:battery",
+            "grp:main:ldo-3v3",
+            "grp:main:vbat-divider"
+          ],
+          "net:main:VBAT_ADC": [
+            "grp:main:mcu-core",
+            "grp:main:vbat-divider"
+          ],
+          "net:main:VBAT_CONN": [
+            "grp:main:battery"
+          ],
+          "net:main:VBAT_SENSE_N": [
+            "grp:main:battery",
+            "grp:main:charge-sense"
+          ],
+          "net:main:VBAT_SENSE_P": [
+            "grp:main:charge-sense",
+            "grp:main:charger"
+          ],
+          "net:main:VBUS": [
+            "grp:main:usb-input"
+          ],
+          "net:main:VBUS_FUSED": [
+            "grp:main:usb-input"
+          ],
+          "net:main:VBUS_PROT": [
+            "grp:main:charger",
+            "grp:main:usb-input"
+          ],
+          "net:main:VDD_3V3": [
+            "grp:main:charge-sense",
+            "grp:main:charger",
+            "grp:main:j5",
+            "grp:main:ldo-3v3",
+            "grp:main:log-flash",
+            "grp:main:mcu-core",
+            "grp:main:probe-buffer",
+            "grp:main:swd"
+          ],
+          "net:main:VDD_ANA": [
+            "grp:main:gain-filter",
+            "grp:main:mcu-core",
+            "grp:main:probe-buffer",
+            "grp:main:u5"
+          ],
+          "net:main:VREF_2V5": [
+            "grp:main:gain-filter",
+            "grp:main:probe-buffer",
+            "grp:main:rt1",
+            "grp:main:u5"
+          ],
+          "net:main:VREF_RAW": [
+            "grp:main:u5"
+          ]
+        }
+      },
+      "del": [],
+      "order": [
+        "schema",
+        "chain",
+        "neighbours",
+        "members",
+        "path",
+        "part_path",
+        "related"
+      ]
     }
   },
   "schema": 1,

@@ -260,7 +260,9 @@
    "label": "mon-a@44",
    "node": "/soc/i2c@40005400/mon-a@44",
    "prov": "strap",
-   "status": "ok"
+   "status": "ok",
+   "p": "represents",
+   "claim": "c2e0df898adcad13"
   },
   {
    "a": "code:fw:drivers",
@@ -269,42 +271,54 @@
    "label": "mon-b@45",
    "node": "/soc/i2c@40005400/mon-b@45",
    "prov": "strap",
-   "status": "mis"
+   "status": "mis",
+   "p": "represents",
+   "claim": "69001dba6901156a"
   },
   {
    "a": "code:fw:drivers",
    "b": "periph:I2C1",
    "kind": "bus",
    "label": "i2c1",
-   "status": "ok"
+   "status": "ok",
+   "p": "on-bus",
+   "claim": "88dab2096741f76f"
   },
   {
    "a": "code:fw:app",
    "b": "code:fw:lib/led",
    "kind": "call",
    "status": "ok",
-   "weight": 1
+   "weight": 1,
+   "p": "calls",
+   "claim": "1a8735ba814e7178"
   },
   {
    "a": "code:fw:app",
    "b": "code:zephyr:subsys/logging",
    "kind": "call",
    "status": "ok",
-   "weight": 1
+   "weight": 1,
+   "p": "calls",
+   "claim": "a32c7b64350cfd4b"
   },
   {
    "a": "code:fw:drivers",
    "b": "code:zephyr:drivers/i2c/i2c_ll_stm32",
    "kind": "call",
    "status": "ok",
-   "weight": 1
+   "weight": 1,
+   "p": "calls",
+   "claim": "69302dcd46fe3847"
   },
   {
    "a": "code:fw:lib/led",
    "b": "code:fw:drivers",
    "kind": "call",
    "status": "ok",
-   "weight": 1
+   "weight": 1,
+   "p": "calls",
+   "claim": "bb25912f8cf31cbc"
   },
   {
    "a": "code:fw:app",
@@ -312,7 +326,9 @@
    "kind": "device",
    "label": "mon_a",
    "node": "/soc/i2c@40005400/mon-a@44",
-   "status": "ok"
+   "status": "ok",
+   "p": "calls",
+   "claim": "2dc5e1e4a58dbfa0"
   },
   {
    "a": "code:fw:drivers",
@@ -320,19 +336,25 @@
    "kind": "device",
    "label": "i2c1",
    "node": "/soc/i2c@40005400",
-   "status": "ok"
+   "status": "ok",
+   "p": "calls",
+   "claim": "69302dcd46fe3847"
   },
   {
    "a": "ext:M:J2",
    "b": "hw:M:J2",
    "kind": "ext",
-   "status": "ok"
+   "status": "ok",
+   "p": "mates",
+   "claim": "d9dc72bc0ee450e6"
   },
   {
    "a": "ext:M:J3",
    "b": "hw:M:J3",
    "kind": "ext",
-   "status": "ok"
+   "status": "ok",
+   "p": "mates",
+   "claim": "c14c8424da297d80"
   },
   {
    "a": "code:fw:drivers",
@@ -341,7 +363,9 @@
    "kind": "gpio",
    "label": "alert-gpios, ACTIVE_LOW",
    "node": "/soc/i2c@40005400/mon-a@44",
-   "status": "ok"
+   "status": "ok",
+   "p": "uses-pin",
+   "claim": "094110ef64e3dad4"
   },
   {
    "a": "hw:M:J1",
@@ -349,182 +373,234 @@
    "kind": "mate",
    "label": "mirror · 5/6 names",
    "prov": "inferred (join fallback)",
-   "status": "unv"
+   "status": "unv",
+   "p": "mates",
+   "claim": "7622d8aefbff1746"
   },
   {
    "a": "pin:PA1",
    "b": "hw:M:J1",
    "kind": "net",
    "label": "nMON_ALERT",
-   "status": "ok"
+   "status": "ok",
+   "p": "on-net",
+   "claim": "a31d26b0007eaab6"
   },
   {
    "a": "pin:PA1",
    "b": "hw:M:U3",
    "kind": "net",
    "label": "nMON_ALERT",
-   "status": "ok"
+   "status": "ok",
+   "p": "on-net",
+   "claim": "a31d26b0007eaab6"
   },
   {
    "a": "pin:PA1",
    "b": "hw:S:U1",
    "kind": "net",
    "label": "MON_ALERT",
-   "status": "ok"
+   "status": "ok",
+   "p": "on-net",
+   "claim": "e4005ef5e9769324"
   },
   {
    "a": "pin:PA13",
    "b": "hw:M:J3",
    "kind": "net",
    "label": "SWDIO",
-   "status": "ok"
+   "status": "ok",
+   "p": "on-net",
+   "claim": "5ec99d9a5b4137a6"
   },
   {
    "a": "pin:PA2",
    "b": "hw:M:U2",
    "kind": "net",
    "label": "AUX_OUT",
-   "status": "ok"
+   "status": "ok",
+   "p": "on-net",
+   "claim": "90967ed552985df8"
   },
   {
    "a": "pin:PA5",
    "b": "hw:M:D1",
    "kind": "net",
    "label": "LED_STATUS",
-   "status": "ok"
+   "status": "ok",
+   "p": "on-net",
+   "claim": "331ca3be37ee84eb"
   },
   {
    "a": "pin:PB1",
    "b": "hw:M:J2",
    "kind": "net",
    "label": "nKEY0",
-   "status": "ok"
+   "status": "ok",
+   "p": "on-net",
+   "claim": "6bcbdce5b674d2bc"
   },
   {
    "a": "pin:PB6",
    "b": "hw:M:J1",
    "kind": "net",
    "label": "BUS0_SCL",
-   "status": "ok"
+   "status": "ok",
+   "p": "on-net",
+   "claim": "b2441562a674015f"
   },
   {
    "a": "pin:PB6",
    "b": "hw:M:U3",
    "kind": "net",
    "label": "BUS0_SCL",
-   "status": "ok"
+   "status": "ok",
+   "p": "on-net",
+   "claim": "b2441562a674015f"
   },
   {
    "a": "pin:PB6",
    "b": "hw:S:U1",
    "kind": "net",
    "label": "BUS0_SCL",
-   "status": "ok"
+   "status": "ok",
+   "p": "on-net",
+   "claim": "f288a35bf8dcbd38"
   },
   {
    "a": "pin:PB7",
    "b": "hw:M:J1",
    "kind": "net",
    "label": "BUS0_SDA",
-   "status": "ok"
+   "status": "ok",
+   "p": "on-net",
+   "claim": "0a69aa443a6d4c1d"
   },
   {
    "a": "pin:PB7",
    "b": "hw:M:U3",
    "kind": "net",
    "label": "BUS0_SDA",
-   "status": "ok"
+   "status": "ok",
+   "p": "on-net",
+   "claim": "0a69aa443a6d4c1d"
   },
   {
    "a": "pin:PB7",
    "b": "hw:S:U1",
    "kind": "net",
    "label": "BUS0_SDA",
-   "status": "ok"
+   "status": "ok",
+   "p": "on-net",
+   "claim": "29b8ef9d51ef20ee"
   },
   {
    "a": "pin:PF2",
    "b": "hw:M:J3",
    "kind": "net",
    "label": "nRST_LINE",
-   "status": "ok"
+   "status": "ok",
+   "p": "on-net",
+   "claim": "b20e51a1b81b4473"
   },
   {
    "a": "pin:PA0",
    "b": "hw:M:U1",
    "kind": "pad",
    "label": "10",
-   "status": "ok"
+   "status": "ok",
+   "p": "has-pin",
+   "claim": "a26c55a28162a7d5"
   },
   {
    "a": "pin:PA1",
    "b": "hw:M:U1",
    "kind": "pad",
    "label": "4",
-   "status": "ok"
+   "status": "ok",
+   "p": "has-pin",
+   "claim": "eee284d32f0760c2"
   },
   {
    "a": "pin:PA13",
    "b": "hw:M:U1",
    "kind": "pad",
    "label": "7",
-   "status": "ok"
+   "status": "ok",
+   "p": "has-pin",
+   "claim": "49025200a9d46a8e"
   },
   {
    "a": "pin:PA2",
    "b": "hw:M:U1",
    "kind": "pad",
    "label": "8",
-   "status": "ok"
+   "status": "ok",
+   "p": "has-pin",
+   "claim": "8a3b4d84e6a9677a"
   },
   {
    "a": "pin:PA5",
    "b": "hw:M:U1",
    "kind": "pad",
    "label": "3",
-   "status": "ok"
+   "status": "ok",
+   "p": "has-pin",
+   "claim": "77ed006acd92a138"
   },
   {
    "a": "pin:PB1",
    "b": "hw:M:U1",
    "kind": "pad",
    "label": "11",
-   "status": "ok"
+   "status": "ok",
+   "p": "has-pin",
+   "claim": "acbb9a2c658362be"
   },
   {
    "a": "pin:PB6",
    "b": "hw:M:U1",
    "kind": "pad",
    "label": "1",
-   "status": "ok"
+   "status": "ok",
+   "p": "has-pin",
+   "claim": "96a4cdeb991ef525"
   },
   {
    "a": "pin:PB7",
    "b": "hw:M:U1",
    "kind": "pad",
    "label": "2",
-   "status": "ok"
+   "status": "ok",
+   "p": "has-pin",
+   "claim": "1ba378250a3034cd"
   },
   {
    "a": "pin:PC6",
    "b": "hw:M:U1",
    "kind": "pad",
    "label": "9",
-   "status": "ok"
+   "status": "ok",
+   "p": "has-pin",
+   "claim": "c9f4eebe81f555c2"
   },
   {
    "a": "pin:PF2",
    "b": "hw:M:U1",
    "kind": "pad",
    "label": "12",
-   "status": "ok"
+   "status": "ok",
+   "p": "has-pin",
+   "claim": "ce2a97799a20dad7"
   },
   {
    "a": "code:zephyr:drivers/i2c/i2c_ll_stm32",
    "b": "periph:I2C1",
    "kind": "periph",
    "label": "i2c1",
-   "status": "ok"
+   "status": "ok",
+   "p": "binds",
+   "claim": "3e018e63de24452f"
   },
   {
    "a": "periph:ADC",
@@ -532,7 +608,9 @@
    "b": "pin:PA0",
    "kind": "pinctrl",
    "label": "adc1_in0",
-   "status": "ok"
+   "status": "ok",
+   "p": "uses-pin",
+   "claim": "951f72c540e12db6"
   },
   {
    "a": "periph:I2C1",
@@ -540,7 +618,9 @@
    "b": "pin:PB6",
    "kind": "pinctrl",
    "label": "i2c1_scl",
-   "status": "ok"
+   "status": "ok",
+   "p": "uses-pin",
+   "claim": "b59093b17637638b"
   },
   {
    "a": "periph:I2C1",
@@ -548,7 +628,9 @@
    "b": "pin:PB7",
    "kind": "pinctrl",
    "label": "i2c1_sda",
-   "status": "ok"
+   "status": "ok",
+   "p": "uses-pin",
+   "claim": "c74d9e037f6f41eb"
   }
  ],
  "fw": null,
@@ -2959,7 +3041,1407 @@
    "testpoint": "Test point",
    "transistor": "Transistor",
    "tvs": "TVS / Zener diode"
+  },
+  "predicates": {
+   "binds": {
+    "family": "binding",
+    "inverse": "bound-by"
+   },
+   "calls": {
+    "family": "code",
+    "inverse": "called-by"
+   },
+   "configures": {
+    "family": "binding",
+    "inverse": "configured-by"
+   },
+   "connects": {
+    "family": "circuit",
+    "inverse": "connected-by"
+   },
+   "contains": {
+    "family": "structure",
+    "inverse": "contained-in"
+   },
+   "decouples": {
+    "family": "circuit",
+    "inverse": "decoupled-by"
+   },
+   "documents": {
+    "family": "knowledge",
+    "inverse": "documented-by"
+   },
+   "drives": {
+    "family": "circuit",
+    "inverse": "driven-by"
+   },
+   "enables": {
+    "family": "circuit",
+    "inverse": "enabled-by"
+   },
+   "has-pin": {
+    "family": "structure",
+    "inverse": "pin-of"
+   },
+   "implements": {
+    "family": "code",
+    "inverse": "implemented-by"
+   },
+   "instance-of": {
+    "family": "binding",
+    "inverse": "instance"
+   },
+   "interrupts": {
+    "family": "circuit",
+    "inverse": "interrupted-by"
+   },
+   "is-a": {
+    "family": "knowledge",
+    "inverse": "kind-of"
+   },
+   "level-shifts": {
+    "family": "circuit",
+    "inverse": "level-shifted-by"
+   },
+   "limits": {
+    "family": "knowledge",
+    "inverse": "limited-by"
+   },
+   "mates": {
+    "family": "structure",
+    "inverse": "mates"
+   },
+   "on-bus": {
+    "family": "structure",
+    "inverse": "bus-of"
+   },
+   "on-net": {
+    "family": "structure",
+    "inverse": "net-of"
+   },
+   "powers": {
+    "family": "circuit",
+    "inverse": "powered-by"
+   },
+   "pulls": {
+    "family": "circuit",
+    "inverse": "pulled-by"
+   },
+   "reads": {
+    "family": "code",
+    "inverse": "read-by"
+   },
+   "regulates": {
+    "family": "circuit",
+    "inverse": "regulated-by"
+   },
+   "represents": {
+    "family": "binding",
+    "inverse": "represented-by"
+   },
+   "requires": {
+    "family": "binding",
+    "inverse": "required-by"
+   },
+   "selects": {
+    "family": "knowledge",
+    "inverse": "selected-by"
+   },
+   "switches": {
+    "family": "circuit",
+    "inverse": "switched-by"
+   },
+   "times": {
+    "family": "binding",
+    "inverse": "timed-by"
+   },
+   "uses-pin": {
+    "family": "binding",
+    "inverse": "pin-used-by"
+   },
+   "writes": {
+    "family": "code",
+    "inverse": "written-by"
+   }
+  },
+  "styles": {
+   "calls": {
+    "class": "k-call",
+    "kinds": [
+     "call",
+     "device"
+    ]
+   },
+   "represents": {
+    "class": "k-bind",
+    "kinds": [
+     "bind"
+    ]
+   },
+   "on-bus": {
+    "class": "k-bus",
+    "kinds": [
+     "bus"
+    ]
+   },
+   "uses-pin": {
+    "class": "k-periph",
+    "kinds": [
+     "periph",
+     "gpio",
+     "pinctrl"
+    ]
+   },
+   "on-net": {
+    "class": "k-net",
+    "kinds": [
+     "net"
+    ]
+   },
+   "has-pin": {
+    "class": "k-pad",
+    "kinds": [
+     "pad"
+    ]
+   },
+   "mates": {
+    "class": "k-mate",
+    "kinds": [
+     "mate",
+     "ext"
+    ]
+   },
+   "binds": {
+    "class": "k-periph",
+    "kinds": [
+     "periph"
+    ]
+   }
   }
  },
- "zephyr": null
+ "zephyr": null,
+ "walks": {
+  "schema": 1,
+  "chain": {
+   "ext:M:J2": {
+    "on": [
+     "ext:M:J2",
+     "hw:M:J2"
+    ],
+    "eon": [
+     9
+    ]
+   },
+   "ext:M:J3": {
+    "on": [
+     "ext:M:J3",
+     "hw:M:J3"
+    ],
+    "eon": [
+     10
+    ]
+   },
+   "code:fw:app": {
+    "on": [
+     "code:fw:app",
+     "code:fw:drivers",
+     "code:fw:lib/led",
+     "code:zephyr:drivers/i2c/i2c_ll_stm32",
+     "code:zephyr:subsys/logging",
+     "hw:M:J1",
+     "hw:M:U3",
+     "hw:S:U1",
+     "periph:I2C1",
+     "pin:PA1"
+    ],
+    "eon": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     11,
+     13,
+     14,
+     15
+    ]
+   },
+   "code:fw:lib/led": {
+    "on": [
+     "code:fw:app",
+     "code:fw:drivers",
+     "code:fw:lib/led",
+     "code:zephyr:drivers/i2c/i2c_ll_stm32",
+     "hw:M:J1",
+     "hw:M:U3",
+     "hw:S:U1",
+     "periph:I2C1",
+     "pin:PA1"
+    ],
+    "eon": [
+     0,
+     1,
+     2,
+     3,
+     5,
+     6,
+     7,
+     8,
+     11,
+     13,
+     14,
+     15
+    ]
+   },
+   "code:zephyr:subsys/logging": {
+    "on": [
+     "code:fw:app",
+     "code:fw:drivers",
+     "code:zephyr:subsys/logging",
+     "hw:M:J1",
+     "hw:M:U3",
+     "hw:S:U1",
+     "periph:I2C1",
+     "pin:PA1"
+    ],
+    "eon": [
+     0,
+     1,
+     2,
+     4,
+     7,
+     11,
+     13,
+     14,
+     15
+    ]
+   },
+   "code:fw:drivers": {
+    "on": [
+     "code:fw:app",
+     "code:fw:drivers",
+     "code:fw:lib/led",
+     "code:zephyr:drivers/i2c/i2c_ll_stm32",
+     "code:zephyr:subsys/logging",
+     "hw:M:J1",
+     "hw:M:U3",
+     "hw:S:U1",
+     "periph:I2C1",
+     "pin:PA1"
+    ],
+    "eon": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     11,
+     13,
+     14,
+     15
+    ]
+   },
+   "code:zephyr:drivers/i2c/i2c_ll_stm32": {
+    "on": [
+     "code:fw:app",
+     "code:fw:drivers",
+     "code:fw:lib/led",
+     "code:zephyr:drivers/i2c/i2c_ll_stm32",
+     "hw:M:J1",
+     "hw:M:U3",
+     "hw:S:U1",
+     "periph:I2C1",
+     "pin:PA1"
+    ],
+    "eon": [
+     0,
+     1,
+     2,
+     5,
+     6,
+     7,
+     8,
+     11,
+     13,
+     14,
+     15,
+     37
+    ]
+   },
+   "periph:ADC": {
+    "on": [
+     "periph:ADC",
+     "pin:PA0"
+    ],
+    "eon": [
+     38
+    ]
+   },
+   "periph:GPIOA": {
+    "on": [
+     "periph:GPIOA"
+    ],
+    "eon": []
+   },
+   "periph:I2C1": {
+    "on": [
+     "code:fw:app",
+     "code:fw:drivers",
+     "code:fw:lib/led",
+     "code:zephyr:drivers/i2c/i2c_ll_stm32",
+     "code:zephyr:subsys/logging",
+     "hw:M:J1",
+     "hw:M:U3",
+     "hw:S:U1",
+     "periph:I2C1",
+     "pin:PB6",
+     "pin:PB7"
+    ],
+    "eon": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     37,
+     39,
+     40
+    ]
+   },
+   "periph:SYSCFG": {
+    "on": [
+     "periph:SYSCFG"
+    ],
+    "eon": []
+   },
+   "pin:PA0": {
+    "on": [
+     "hw:M:U1",
+     "periph:ADC",
+     "pin:PA0"
+    ],
+    "eon": [
+     27,
+     38
+    ]
+   },
+   "pin:PA1": {
+    "on": [
+     "code:fw:app",
+     "code:fw:drivers",
+     "code:fw:lib/led",
+     "code:zephyr:drivers/i2c/i2c_ll_stm32",
+     "code:zephyr:subsys/logging",
+     "hw:M:J1",
+     "hw:M:U1",
+     "hw:M:U3",
+     "hw:S:U1",
+     "pin:PA1"
+    ],
+    "eon": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     11,
+     13,
+     14,
+     15,
+     28
+    ]
+   },
+   "pin:PA13": {
+    "on": [
+     "hw:M:J3",
+     "hw:M:U1",
+     "pin:PA13"
+    ],
+    "eon": [
+     16,
+     29
+    ]
+   },
+   "pin:PA2": {
+    "on": [
+     "hw:M:U1",
+     "hw:M:U2",
+     "pin:PA2"
+    ],
+    "eon": [
+     17,
+     30
+    ]
+   },
+   "pin:PA5": {
+    "on": [
+     "hw:M:D1",
+     "hw:M:U1",
+     "pin:PA5"
+    ],
+    "eon": [
+     18,
+     31
+    ]
+   },
+   "pin:PB1": {
+    "on": [
+     "hw:M:J2",
+     "hw:M:U1",
+     "pin:PB1"
+    ],
+    "eon": [
+     19,
+     32
+    ]
+   },
+   "pin:PB6": {
+    "on": [
+     "code:fw:app",
+     "code:fw:drivers",
+     "code:fw:lib/led",
+     "code:zephyr:drivers/i2c/i2c_ll_stm32",
+     "hw:M:J1",
+     "hw:M:U1",
+     "hw:M:U3",
+     "hw:S:U1",
+     "periph:I2C1",
+     "pin:PB6"
+    ],
+    "eon": [
+     2,
+     6,
+     7,
+     20,
+     21,
+     22,
+     33,
+     37,
+     39
+    ]
+   },
+   "pin:PB7": {
+    "on": [
+     "code:fw:app",
+     "code:fw:drivers",
+     "code:fw:lib/led",
+     "code:zephyr:drivers/i2c/i2c_ll_stm32",
+     "hw:M:J1",
+     "hw:M:U1",
+     "hw:M:U3",
+     "hw:S:U1",
+     "periph:I2C1",
+     "pin:PB7"
+    ],
+    "eon": [
+     2,
+     6,
+     7,
+     23,
+     24,
+     25,
+     34,
+     37,
+     40
+    ]
+   },
+   "pin:PC6": {
+    "on": [
+     "hw:M:U1",
+     "pin:PC6"
+    ],
+    "eon": [
+     35
+    ]
+   },
+   "pin:PF2": {
+    "on": [
+     "hw:M:J3",
+     "hw:M:U1",
+     "pin:PF2"
+    ],
+    "eon": [
+     26,
+     36
+    ]
+   },
+   "hw:M:D1": {
+    "on": [
+     "hw:M:D1",
+     "pin:PA5"
+    ],
+    "eon": [
+     18
+    ]
+   },
+   "hw:M:J1": {
+    "on": [
+     "code:fw:app",
+     "code:fw:drivers",
+     "code:fw:lib/led",
+     "code:zephyr:drivers/i2c/i2c_ll_stm32",
+     "code:zephyr:subsys/logging",
+     "hw:M:J1",
+     "hw:S:J1",
+     "periph:I2C1",
+     "pin:PA1",
+     "pin:PB6",
+     "pin:PB7"
+    ],
+    "eon": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     11,
+     12,
+     13,
+     20,
+     23,
+     39,
+     40
+    ]
+   },
+   "hw:M:J2": {
+    "on": [
+     "ext:M:J2",
+     "hw:M:J2",
+     "pin:PB1"
+    ],
+    "eon": [
+     9,
+     19
+    ]
+   },
+   "hw:M:J3": {
+    "on": [
+     "ext:M:J3",
+     "hw:M:J3",
+     "pin:PA13",
+     "pin:PF2"
+    ],
+    "eon": [
+     10,
+     16,
+     26
+    ]
+   },
+   "hw:M:R1": {
+    "on": [
+     "hw:M:R1"
+    ],
+    "eon": []
+   },
+   "hw:M:R2": {
+    "on": [
+     "hw:M:R2"
+    ],
+    "eon": []
+   },
+   "hw:M:R3": {
+    "on": [
+     "hw:M:R3"
+    ],
+    "eon": []
+   },
+   "hw:M:R4": {
+    "on": [
+     "hw:M:R4"
+    ],
+    "eon": []
+   },
+   "hw:M:R5": {
+    "on": [
+     "hw:M:R5"
+    ],
+    "eon": []
+   },
+   "hw:M:R6": {
+    "on": [
+     "hw:M:R6"
+    ],
+    "eon": []
+   },
+   "hw:M:R7": {
+    "on": [
+     "hw:M:R7"
+    ],
+    "eon": []
+   },
+   "hw:M:TP1": {
+    "on": [
+     "hw:M:TP1"
+    ],
+    "eon": []
+   },
+   "hw:M:U1": {
+    "on": [
+     "code:fw:app",
+     "code:fw:drivers",
+     "code:fw:lib/led",
+     "code:zephyr:drivers/i2c/i2c_ll_stm32",
+     "code:zephyr:subsys/logging",
+     "hw:M:U1",
+     "periph:ADC",
+     "periph:I2C1",
+     "pin:PA0",
+     "pin:PA1",
+     "pin:PA13",
+     "pin:PA2",
+     "pin:PA5",
+     "pin:PB1",
+     "pin:PB6",
+     "pin:PB7",
+     "pin:PC6",
+     "pin:PF2"
+    ],
+    "eon": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     11,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     38,
+     39,
+     40
+    ]
+   },
+   "hw:M:U2": {
+    "on": [
+     "hw:M:U2",
+     "pin:PA2"
+    ],
+    "eon": [
+     17
+    ]
+   },
+   "hw:M:U3": {
+    "on": [
+     "code:fw:app",
+     "code:fw:drivers",
+     "code:fw:lib/led",
+     "code:zephyr:drivers/i2c/i2c_ll_stm32",
+     "code:zephyr:subsys/logging",
+     "hw:M:U3",
+     "periph:I2C1",
+     "pin:PA1",
+     "pin:PB6",
+     "pin:PB7"
+    ],
+    "eon": [
+     0,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     11,
+     14,
+     21,
+     24,
+     39,
+     40
+    ]
+   },
+   "hw:S:C1": {
+    "on": [
+     "hw:S:C1"
+    ],
+    "eon": []
+   },
+   "hw:S:J1": {
+    "on": [
+     "hw:M:J1",
+     "hw:S:J1"
+    ],
+    "eon": [
+     12
+    ]
+   },
+   "hw:S:R1": {
+    "on": [
+     "hw:S:R1"
+    ],
+    "eon": []
+   },
+   "hw:S:U1": {
+    "on": [
+     "code:fw:app",
+     "code:fw:drivers",
+     "code:fw:lib/led",
+     "code:zephyr:drivers/i2c/i2c_ll_stm32",
+     "code:zephyr:subsys/logging",
+     "hw:S:U1",
+     "periph:I2C1",
+     "pin:PA1",
+     "pin:PB6",
+     "pin:PB7"
+    ],
+    "eon": [
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     11,
+     15,
+     22,
+     25,
+     39,
+     40
+    ]
+   }
+  },
+  "neighbours": {
+   "hw:M:D1": [
+    "hw:M:R4",
+    "hw:M:U1"
+   ],
+   "hw:M:J1": [
+    "hw:M:R1",
+    "hw:M:R2",
+    "hw:M:R3",
+    "hw:M:U1",
+    "hw:M:U3",
+    "hw:S:J1",
+    "hw:S:U1"
+   ],
+   "hw:M:J2": [
+    "hw:M:U1"
+   ],
+   "hw:M:J3": [
+    "hw:M:U1"
+   ],
+   "hw:M:R1": [
+    "hw:M:J1",
+    "hw:M:U1",
+    "hw:M:U3",
+    "hw:S:J1",
+    "hw:S:U1"
+   ],
+   "hw:M:R2": [
+    "hw:M:J1",
+    "hw:M:U1",
+    "hw:M:U3",
+    "hw:S:J1",
+    "hw:S:U1"
+   ],
+   "hw:M:R3": [
+    "hw:M:J1",
+    "hw:M:U1",
+    "hw:M:U3",
+    "hw:S:J1",
+    "hw:S:U1"
+   ],
+   "hw:M:R4": [
+    "hw:M:D1"
+   ],
+   "hw:M:R5": [
+    "hw:M:U3"
+   ],
+   "hw:M:R6": [
+    "hw:M:R7",
+    "hw:M:U1"
+   ],
+   "hw:M:R7": [
+    "hw:M:R6",
+    "hw:M:U1"
+   ],
+   "hw:M:TP1": [
+    "hw:M:U1"
+   ],
+   "hw:M:U1": [
+    "hw:M:D1",
+    "hw:M:J1",
+    "hw:M:J2",
+    "hw:M:J3",
+    "hw:M:R1",
+    "hw:M:R2",
+    "hw:M:R3",
+    "hw:M:R6",
+    "hw:M:R7",
+    "hw:M:TP1",
+    "hw:M:U2",
+    "hw:M:U3",
+    "hw:S:J1",
+    "hw:S:U1"
+   ],
+   "hw:M:U2": [
+    "hw:M:U1"
+   ],
+   "hw:M:U3": [
+    "hw:M:J1",
+    "hw:M:R1",
+    "hw:M:R2",
+    "hw:M:R3",
+    "hw:M:R5",
+    "hw:M:U1",
+    "hw:S:J1",
+    "hw:S:U1"
+   ],
+   "hw:S:J1": [
+    "hw:M:J1",
+    "hw:M:R1",
+    "hw:M:R2",
+    "hw:M:R3",
+    "hw:M:U1",
+    "hw:M:U3",
+    "hw:S:U1"
+   ],
+   "hw:S:R1": [
+    "hw:S:U1"
+   ],
+   "hw:S:U1": [
+    "hw:M:J1",
+    "hw:M:R1",
+    "hw:M:R2",
+    "hw:M:R3",
+    "hw:M:U1",
+    "hw:M:U3",
+    "hw:S:J1",
+    "hw:S:R1"
+   ]
+  },
+  "members": {
+   "M:3V3": [
+    [
+     "hw:M:J1",
+     4
+    ],
+    [
+     "hw:M:R1",
+     1
+    ],
+    [
+     "hw:M:R2",
+     1
+    ],
+    [
+     "hw:M:R3",
+     1
+    ],
+    [
+     "hw:M:R4",
+     1
+    ],
+    [
+     "hw:M:R6",
+     1
+    ],
+    [
+     "hw:M:U1",
+     10
+    ],
+    [
+     "hw:M:U2",
+     2
+    ],
+    [
+     "hw:M:U3",
+     6
+    ],
+    [
+     "hw:S:C1",
+     0
+    ],
+    [
+     "hw:S:J1",
+     1
+    ],
+    [
+     "hw:S:U1",
+     2
+    ],
+    [
+     "hw:S:U1",
+     6
+    ]
+   ],
+   "M:AUX_OUT": [
+    [
+     "hw:M:U1",
+     2
+    ],
+    [
+     "hw:M:U2",
+     0
+    ]
+   ],
+   "M:BOARD_REV": [
+    [
+     "hw:M:R6",
+     0
+    ],
+    [
+     "hw:M:R7",
+     0
+    ],
+    [
+     "hw:M:U1",
+     0
+    ]
+   ],
+   "M:BUS0_SCL": [
+    [
+     "hw:M:J1",
+     0
+    ],
+    [
+     "hw:M:R1",
+     0
+    ],
+    [
+     "hw:M:U1",
+     6
+    ],
+    [
+     "hw:M:U3",
+     4
+    ],
+    [
+     "hw:S:J1",
+     5
+    ],
+    [
+     "hw:S:U1",
+     4
+    ]
+   ],
+   "M:BUS0_SDA": [
+    [
+     "hw:M:J1",
+     1
+    ],
+    [
+     "hw:M:R2",
+     0
+    ],
+    [
+     "hw:M:U1",
+     7
+    ],
+    [
+     "hw:M:U3",
+     3
+    ],
+    [
+     "hw:S:J1",
+     4
+    ],
+    [
+     "hw:S:U1",
+     3
+    ]
+   ],
+   "M:GND": [
+    [
+     "hw:M:J1",
+     3
+    ],
+    [
+     "hw:M:J1",
+     5
+    ],
+    [
+     "hw:M:J2",
+     1
+    ],
+    [
+     "hw:M:J3",
+     2
+    ],
+    [
+     "hw:M:R7",
+     1
+    ],
+    [
+     "hw:M:U1",
+     11
+    ],
+    [
+     "hw:M:U2",
+     3
+    ],
+    [
+     "hw:M:U3",
+     2
+    ],
+    [
+     "hw:M:U3",
+     7
+    ],
+    [
+     "hw:S:C1",
+     1
+    ],
+    [
+     "hw:S:J1",
+     0
+    ],
+    [
+     "hw:S:J1",
+     2
+    ],
+    [
+     "hw:S:U1",
+     7
+    ]
+   ],
+   "M:INV_OUT": [
+    [
+     "hw:M:U2",
+     1
+    ]
+   ],
+   "M:LED_STATUS": [
+    [
+     "hw:M:D1",
+     1
+    ],
+    [
+     "hw:M:U1",
+     3
+    ]
+   ],
+   "M:NetD1_1": [
+    [
+     "hw:M:D1",
+     0
+    ],
+    [
+     "hw:M:R4",
+     0
+    ]
+   ],
+   "M:PC6": [
+    [
+     "hw:M:TP1",
+     0
+    ],
+    [
+     "hw:M:U1",
+     8
+    ]
+   ],
+   "M:SENSE_N": [
+    [
+     "hw:M:R5",
+     1
+    ],
+    [
+     "hw:M:U3",
+     0
+    ]
+   ],
+   "M:SENSE_P": [
+    [
+     "hw:M:R5",
+     0
+    ],
+    [
+     "hw:M:U3",
+     1
+    ]
+   ],
+   "M:SWDIO": [
+    [
+     "hw:M:J3",
+     0
+    ],
+    [
+     "hw:M:U1",
+     4
+    ]
+   ],
+   "M:nKEY0": [
+    [
+     "hw:M:J2",
+     0
+    ],
+    [
+     "hw:M:U1",
+     5
+    ]
+   ],
+   "M:nMON_ALERT": [
+    [
+     "hw:M:J1",
+     2
+    ],
+    [
+     "hw:M:R3",
+     0
+    ],
+    [
+     "hw:M:U1",
+     1
+    ],
+    [
+     "hw:M:U3",
+     5
+    ],
+    [
+     "hw:S:J1",
+     3
+    ],
+    [
+     "hw:S:U1",
+     5
+    ]
+   ],
+   "M:nRST_LINE": [
+    [
+     "hw:M:J3",
+     1
+    ],
+    [
+     "hw:M:U1",
+     9
+    ]
+   ],
+   "S:3V3": [
+    [
+     "hw:S:C1",
+     0
+    ],
+    [
+     "hw:S:J1",
+     1
+    ],
+    [
+     "hw:S:U1",
+     2
+    ],
+    [
+     "hw:S:U1",
+     6
+    ],
+    [
+     "hw:M:J1",
+     4
+    ],
+    [
+     "hw:M:R1",
+     1
+    ],
+    [
+     "hw:M:R2",
+     1
+    ],
+    [
+     "hw:M:R3",
+     1
+    ],
+    [
+     "hw:M:R4",
+     1
+    ],
+    [
+     "hw:M:R6",
+     1
+    ],
+    [
+     "hw:M:U1",
+     10
+    ],
+    [
+     "hw:M:U2",
+     2
+    ],
+    [
+     "hw:M:U3",
+     6
+    ]
+   ],
+   "S:BUS0_SCL": [
+    [
+     "hw:S:J1",
+     5
+    ],
+    [
+     "hw:S:U1",
+     4
+    ],
+    [
+     "hw:M:J1",
+     0
+    ],
+    [
+     "hw:M:R1",
+     0
+    ],
+    [
+     "hw:M:U1",
+     6
+    ],
+    [
+     "hw:M:U3",
+     4
+    ]
+   ],
+   "S:BUS0_SDA": [
+    [
+     "hw:S:J1",
+     4
+    ],
+    [
+     "hw:S:U1",
+     3
+    ],
+    [
+     "hw:M:J1",
+     1
+    ],
+    [
+     "hw:M:R2",
+     0
+    ],
+    [
+     "hw:M:U1",
+     7
+    ],
+    [
+     "hw:M:U3",
+     3
+    ]
+   ],
+   "S:GND": [
+    [
+     "hw:S:C1",
+     1
+    ],
+    [
+     "hw:S:J1",
+     0
+    ],
+    [
+     "hw:S:J1",
+     2
+    ],
+    [
+     "hw:S:U1",
+     7
+    ],
+    [
+     "hw:M:J1",
+     3
+    ],
+    [
+     "hw:M:J1",
+     5
+    ],
+    [
+     "hw:M:J2",
+     1
+    ],
+    [
+     "hw:M:J3",
+     2
+    ],
+    [
+     "hw:M:R7",
+     1
+    ],
+    [
+     "hw:M:U1",
+     11
+    ],
+    [
+     "hw:M:U2",
+     3
+    ],
+    [
+     "hw:M:U3",
+     2
+    ],
+    [
+     "hw:M:U3",
+     7
+    ]
+   ],
+   "S:LOAD_N": [
+    [
+     "hw:S:R1",
+     1
+    ],
+    [
+     "hw:S:U1",
+     0
+    ]
+   ],
+   "S:LOAD_P": [
+    [
+     "hw:S:R1",
+     0
+    ],
+    [
+     "hw:S:U1",
+     1
+    ]
+   ],
+   "S:MON_ALERT": [
+    [
+     "hw:S:J1",
+     3
+    ],
+    [
+     "hw:S:U1",
+     5
+    ],
+    [
+     "hw:M:J1",
+     2
+    ],
+    [
+     "hw:M:R3",
+     0
+    ],
+    [
+     "hw:M:U1",
+     1
+    ],
+    [
+     "hw:M:U3",
+     5
+    ]
+   ]
+  },
+  "path": {},
+  "part_path": {},
+  "related": {}
+ }
 }

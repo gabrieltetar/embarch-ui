@@ -28,7 +28,7 @@
   // ---------------------------------------------------------------- state
   var index = null, atlasId = null, G = null, stale = true;
   var LAYERS = [], NL = 0, VOC = {};
-  var nodes = [], byId = {}, edges = [], adj = {}, nets = {}, pinsOfNet = {};
+  var nodes = [], byId = {}, edges = [], nets = {}, pinsOfNet = {}, served = {};
   var depth = [], off = [], Zs = [], sceneW = 0, bands = [], STUB = 8, FONT = 6.5;
   var T = 0, cam = { x: 0, y: 0, z: 1 }, zMin = 0.02, zMax = 14;
   var sel = null, selNet = null, selPin = null, hidden = {}, problemIx = -1, problems = [];
@@ -158,11 +158,7 @@
     nodes = g.nodes.map(function (n) { var m = Object.assign({}, n); m.L = lix[n.layer]; return m; });
     nodes.forEach(function (n) { byId[n.id] = n; });
     edges = g.edges.filter(function (e) { return byId[e.a] && byId[e.b]; });
-    adj = {};
-    edges.forEach(function (e, i) {
-      (adj[e.a] = adj[e.a] || []).push({ to: e.b, i: i });
-      (adj[e.b] = adj[e.b] || []).push({ to: e.a, i: i });
-    });
+    served = g.walks || {};
     pinsOfNet = {};
     hubParts = {};
     nodes.forEach(function (n) {
@@ -216,7 +212,8 @@
       var a = byId[e.a], b = byId[e.b];
       var same = a.L === b.L;
       var gE = layerEls[same ? a.L : Math.max(a.L, b.L)].e;
-      e.el = el("line", { "class": "at-e k-" + e.kind + (e.status !== "ok" ? " " + e.status : ""), "data-e": i }, gE);
+      var st = ((g.vocab || {}).styles || {})[e.p];
+      e.el = el("line", { "class": "at-e " + (st ? st["class"] : "k-" + e.kind) + (e.status !== "ok" ? " " + e.status : ""), "data-e": i }, gE);
     });
     wireG = el("g", { "class": "at-wires" }, layerEls[lix.hw].n);
     nodes.forEach(function (n) { n.el = n.kind === "part" ? buildPart(n) : buildBox(n); });
@@ -251,8 +248,8 @@
       nodes: function () { return nodes; },
       net: function (key) { return nets[key]; },
       netKeys: function () { return Object.keys(nets); },
-      netMembers: netMembers,
-      chainIds: function (id) { return Object.keys(chainOf(id).on); },
+      servedMembers: servedMembers,
+      chainIds: function (id) { return servedChain(id).on; },
       buildPart: buildPart, citeHTML: citeHTML, wireCites: wireCites, problemHTML: problemHTML,
       statusBadge: statusBadge, kindName: kindName, layerName: layerName,
       nodeHead: nodeHead, nodeBody: nodeBody, netInspector: netInspector, overviewTail: overviewTail,
@@ -512,7 +509,7 @@
     if (M) { M.route(p); return; }
     if (!p.focus) return;
     if (/^net:/.test(p.focus) && nets[p.focus.slice(4)]) {
-      var mem = netMembers(p.focus.slice(4));
+      var mem = servedMembers(p.focus.slice(4));
       selectNet(p.focus.slice(4), mem[0] && mem[0].part, mem[0] && mem[0].k);
       if (mem[0]) centerOn(mem[0].part, Math.max(cam.z, 1.4));
     } else if (byId[p.focus]) {
@@ -828,56 +825,14 @@
     })(t0);
   }
 
-  // ---------------------------------------------------------------- selection and the chain
-  // Up and down the stack from one node. A shared hub (a peripheral, an in-tree Zephyr
-  // module, the MCU package) is shown but not walked through, or one part would light up
-  // everything on its bus; a selected pin still opens its own peripheral.
-  function isHub(n) {
-    return n.kind === "periph" || n.zephyr || n.mcu;
+  // ---------------------------------------------------------------- selection: the backend's walks
+  function servedChain(id) {
+    var c = (served.chain || {})[id];
+    return c ? { on: c.on, eon: c.eon } : { on: byId[id] ? [id] : [], eon: [] };
   }
-  function chainOf(id) {
-    var on = {}, eon = {}, rootN = byId[id];
-    on[id] = 1;
-    function walk(dir) {
-      var q = [{ id: id, same: 0 }], seen = {};
-      seen[id] = 1;
-      while (q.length) {
-        var cur = q.shift(), cn = byId[cur.id];
-        (adj[cur.id] || []).forEach(function (a) {
-          var m = byId[a.to], e = edges[a.i];
-          var dl = m.L - cn.L;
-          if (dir > 0 ? dl < 0 : dl > 0) return;
-          if (e.kind === "pad" && !(rootN.kind === "pin" && cur.id === id) && !(rootN.mcu && cur.id === id)) return;
-          var same = dl === 0 ? cur.same + 1 : cur.same;
-          if (same > 1) return;
-          if (dl === 0 && cn.kind === "part" && cur.id !== id) return;
-          eon[a.i] = 1; on[m.id] = 1;
-          if (seen[m.id]) return;
-          seen[m.id] = 1;
-          if (isHub(m) && !(cur.id === id && rootN.kind === "pin" && m.kind === "periph")) return;
-          if (dl === 0 && m.kind === "part") return;
-          q.push({ id: m.id, same: same });
-        });
-      }
-    }
-    walk(+1); walk(-1);
-    return { on: on, eon: eon };
-  }
-
-  // Parts one hop away on the board, through a signal net (rails are not followed).
-  function boardNeighbours(id) {
-    var n = byId[id], out = {};
-    if (!n || n.kind !== "part") return out;
-    n.sym.pins.forEach(function (p) {
-      if (!p.net || (nets[p.net] && nets[p.net].rail)) return;
-      netMembers(p.net).forEach(function (m) { if (m.part !== id) out[m.part] = 1; });
-    });
-    return out;
-  }
-  function netMembers(netId) {
-    var out = (pinsOfNet[netId] || []).slice();
-    ((nets[netId] || {}).mates || []).forEach(function (m) { out = out.concat(pinsOfNet[m] || []); });
-    return out;
+  function servedNeighbours(id) { return (served.neighbours || {})[id] || []; }
+  function servedMembers(netId) {
+    return ((served.members || {})[netId] || []).map(function (m) { return { part: m[0], k: m[1] }; });
   }
 
   function clearMarks() {
@@ -891,10 +846,10 @@
     clearMarks();
     svg.classList.toggle("has-sel", !!sel);
     if (sel) {
-      var ch = chainOf(sel);
-      Object.keys(ch.on).forEach(function (k) { byId[k].el.classList.add("on"); });
-      Object.keys(ch.eon).forEach(function (i) { edges[i].el.classList.add("on"); });
-      Object.keys(boardNeighbours(sel)).forEach(function (k) { byId[k].el.classList.add("on"); });
+      var ch = servedChain(sel);
+      ch.on.forEach(function (k) { if (byId[k]) byId[k].el.classList.add("on"); });
+      ch.eon.forEach(function (i) { if (edges[i]) edges[i].el.classList.add("on"); });
+      servedNeighbours(sel).forEach(function (k) { if (byId[k]) byId[k].el.classList.add("on"); });
       byId[sel].el.classList.add("sel");
       byId[sel].el.parentNode.appendChild(byId[sel].el);
     }
@@ -909,7 +864,7 @@
     sel = partId || null; selNet = netId; selPin = pinIx == null ? null : pinIx;
     clearMarks();
     svg.classList.add("has-sel");
-    netMembers(netId).forEach(function (m) { byId[m.part].el.classList.add("on"); });
+    servedMembers(netId).forEach(function (m) { byId[m.part].el.classList.add("on"); });
     nodes.forEach(function (n) {
       if ((n.kind === "pin" && n.net === netId)) n.el.classList.add("on");
     });
@@ -950,7 +905,7 @@
     if (!wireG) return;
     while (wireG.firstChild) wireG.removeChild(wireG.firstChild);
     if (selNet) {
-      var mem = netMembers(selNet);
+      var mem = servedMembers(selNet);
       var from = sel && selPin != null ? [sel, selPin] : (mem[0] ? [mem[0].part, mem[0].k] : null);
       if (!from) return;
       var a = pinPos(from[0], from[1]);
@@ -1209,8 +1164,8 @@
   }
 
   function chainRows(n) {
-    var ch = chainOf(n.id), rows = {};
-    Object.keys(ch.eon).forEach(function (i) {
+    var ch = servedChain(n.id), rows = {};
+    ch.eon.forEach(function (i) {
       var e = edges[i];
       [e.a, e.b].forEach(function (id) {
         if (id === n.id) return;
@@ -1289,7 +1244,7 @@
     }
     h += chainRows(n);
     if (n.kind === "part") {
-      var nb = Object.keys(boardNeighbours(n.id));
+      var nb = servedNeighbours(n.id).slice();
       if (nb.length) h += '<div class="at-sec"><h4>On the board, one net away</h4><div class="at-chain-row"><span class="its">' + nb.sort().map(function (i) { return linkBtn(i); }).join("") + "</span></div></div>";
     }
     if (n.kind === "module" && n.functions && n.functions.length) {
@@ -1336,7 +1291,7 @@
     if (n.fw) h += '<div class="at-kv"><span class="k">MCU pin</span><span>' + n.fw.port.map(function (p) { return linkBtn("pin:" + p); }).join("") + '</span><span class="k">firmware</span><span class="mono">' +
       esc(n.fw.uses.join(", ")) + '</span><span class="k">DT node</span><span class="mono">' + esc(n.fw.dt.join(", ")) + "</span></div>";
     if (n.mates && n.mates.length) h += '<div class="at-sec"><h4>Across the connector</h4>' + n.mates.map(function (m) { return netBtn(m, m); }).join(" ") + "</div>";
-    var mem = netMembers(netId);
+    var mem = servedMembers(netId);
     h += '<div class="at-sec"><h4>Pins on this net · ' + mem.length + '</h4><div class="at-chain-row"><span class="its">';
     mem.forEach(function (m) {
       var p = byId[m.part].sym.pins[m.k];
@@ -1353,7 +1308,7 @@
     var ng = t.closest("[data-netgo]");
     if (ng && M) { M.go("net:" + ng.dataset.netgo); return; }
     if (ng) {
-      var mem = netMembers(ng.dataset.netgo);
+      var mem = servedMembers(ng.dataset.netgo);
       selectNet(ng.dataset.netgo, mem[0] && mem[0].part, mem[0] && mem[0].k);
       if (mem[0]) centerOn(mem[0].part, Math.max(cam.z, 1.2));
       return;
@@ -1463,7 +1418,7 @@
     sInput.blur();
     if (M) { M.pick(it); return; }
     if (it.net) {
-      var mem = netMembers(it.net);
+      var mem = servedMembers(it.net);
       selectNet(it.net, mem[0] && mem[0].part, mem[0] && mem[0].k);
       if (mem[0]) centerOn(mem[0].part, Math.max(cam.z, 1.4));
       return;

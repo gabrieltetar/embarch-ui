@@ -446,3 +446,40 @@ fn the_map_draws_work_in_flight_from_the_served_ledger_only() {
     assert!(ATLAS_JS.contains("/flight\""), "atlas.js no longer asks for flight.json");
     assert!(!MAP_JS.contains("flight.json\")"), "the map must not fetch the ledger itself");
 }
+
+#[test]
+fn the_scripts_walk_nothing_the_backend_serves_every_walk() {
+    for (name, js) in [("atlas.js", ATLAS_JS), ("atlas-map.js", MAP_JS), ("atlas-planes.js", PLANES_JS)] {
+        for gone in ["function chainOf", "function boardNeighbours", "function netMembers", "function featChain", "function pathOf",
+                     "function related(", "chainOf(", "boardNeighbours(", "featChain(", "isHub(", "adj[", "q.shift()",
+                     "while (id && fp[id])"] {
+            assert!(!js.contains(gone), "{name} still walks the graph itself: {gone}");
+        }
+    }
+    for lookup in ["served.chain", "served.neighbours", "served.members"] {
+        assert!(ATLAS_JS.contains(lookup), "atlas.js reads no {lookup}");
+    }
+    for lookup in [".walks || {}).path", ".walks || {}).part_path", ".walks || {}).related"] {
+        assert!(MAP_JS.contains(lookup), "atlas-map.js reads no {lookup}");
+    }
+    assert!(ATLAS_JS.contains("(g.vocab || {}).styles"), "atlas.js styles edges from the served predicate styles");
+}
+
+#[test]
+fn every_fixture_graph_carries_the_backend_walks_and_predicate_styles() {
+    for (name, raw) in [("v2", FIXTURE), ("v3", FIXTURE_V3), ("v3 changed", FIXTURE_V3_CHANGED), ("v4", FIXTURE_V4), ("code", FIXTURE_CODE)] {
+        let g: Value = serde_json::from_str(raw).unwrap();
+        let w = &g["walks"];
+        for n in g["nodes"].as_array().unwrap() {
+            let id = n["id"].as_str().unwrap();
+            let c = &w["chain"][id];
+            assert!(c["on"].as_array().unwrap().iter().any(|x| x == id), "{name}: {id} has no served chain");
+        }
+        let styles = g["vocab"]["styles"].as_object().unwrap();
+        for e in g["edges"].as_array().unwrap() {
+            let p = e["p"].as_str().unwrap_or_else(|| panic!("{name}: an edge has no predicate: {e}"));
+            assert!(styles[p]["class"].as_str().unwrap().starts_with("k-"), "{name}: no served style for {p}");
+        }
+        assert!(w["members"].is_object() && w["path"].is_object() && w["related"].is_object(), "{name}: walks sections");
+    }
+}

@@ -178,6 +178,10 @@ def main() -> int:
 
         js("window.__atlas.select('hw:main:R17')")
         settle()
+        lit = set(js("return [...document.querySelectorAll('#atlas-map [data-id].sel, #atlas-map [data-id].core')].map(e => e.dataset.id)"))
+        drawn_ids = set(js("return [...document.querySelectorAll('#atlas-map [data-id]')].map(e => e.dataset.id)"))
+        want = {x for x in g["walks"]["part_path"]["hw:main:R17"] if x in drawn_ids}
+        check("selecting a part lights exactly the backend's path to it", lit == want, sorted(lit ^ want))
         ins = js("return document.getElementById('atlas-inspector').textContent")
         rungs = js("return [...document.querySelectorAll('#atlas-inspector .mp-rung')].map(e => e.dataset.rung)")
         check("the why panel lists the precomputed ladder in order", rungs == [r["rung"] for r in g["why"]["hw:main:R17"]], rungs)

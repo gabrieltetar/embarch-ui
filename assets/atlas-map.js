@@ -124,7 +124,7 @@
 
     var tierOf = {};
     MAP.footprints.forEach(function (f) {
-      var top = fp[featChain(f.id)[0]];
+      var top = fp[servedPath(f.id)[0]];
       tierOf[f.id] = top && top.tier ? top.tier : null;
     });
     ghostFps.forEach(function (gh) { tierOf[gh.id] = gh["in"] ? tierOf[gh["in"]] || null : null; });
@@ -246,22 +246,16 @@
       return null;
     }
 
-    function featChain(id) {
-      var out = [];
-      while (id && fp[id]) { out.unshift(id); id = fp[id].parent; }
-      return out;
-    }
-    function pathOf(r) {
+    function servedPath(id) { return ((G.walks || {}).path || {})[id] || []; }
+    function servedPathOf(r) {
       if (!r) return [];
-      if (r.kind === "feature" || r.kind === "strip" || r.kind === "origin") return featChain(r.id);
-      if (r.kind === "ghost") return featChain(r.o["in"] || "").concat([r.id]);
-      if (r.kind === "group") return featChain(r.id);
-      if (r.kind === "plane") return featChain(r.holder || "");
-      if (r.kind === "node" && fp[r.id]) return featChain(r.id);
+      if (r.kind === "ghost") return servedPath(r.o["in"] || "").concat([r.id]);
+      if (r.kind === "plane") return servedPath(r.holder || "");
       if (r.kind === "part" || r.kind === "pad") {
-        var pid = r.kind === "pad" ? r.part : r.id, a = ap[pid];
-        return a ? featChain(a.c).concat([pid]) : [pid];
+        var pid = r.kind === "pad" ? r.part : r.id;
+        return ((G.walks || {}).part_path || {})[pid] || [pid];
       }
+      if (r.kind === "feature" || r.kind === "strip" || r.kind === "origin" || r.kind === "group" || r.kind === "node") return servedPath(r.id);
       return [];
     }
     function nameOf(id) {
@@ -279,7 +273,7 @@
       if (r && r.kind === "pad") return r.o.ref + "-" + r.o.sym.pins[r.k].n;
       return id;
     }
-    function crumbText(id) { return pathOf(resolve(id)).map(nameOf).join(" › "); }
+    function crumbText(id) { return servedPathOf(resolve(id)).map(nameOf).join(" › "); }
 
     function planeOf(id) {
       var m = /^([a-z]+):/.exec(id), pre = m ? m[1] : "";
@@ -410,7 +404,7 @@
       return out.join(" · ");
     }
 
-    function depthOf(f) { return featChain(f.id).length; }
+    function depthOf(f) { return servedPath(f.id).length; }
     function tileFlags(f, o) {
       var t = tiers[f.tier], s = "";
       if (f.tier) s += " tier-" + f.tier + (t && t.emph ? " emph-" + t.emph : "");
@@ -886,7 +880,7 @@
     function computeLevel() {
       var f = pickAt(featFps, cam.x, cam.y), g = pickAt(contFps, cam.x, cam.y), L = 0, p = null, vr = viewRect();
       if (f) {
-        var top = fp[featChain(f.id)[0]] || f;
+        var top = fp[servedPath(f.id)[0]] || f;
         if (levelIx.feature != null && (ratio(f.w, f.h) >= fillOf("feature") || ratio(top.w, top.h) >= fillOf("feature"))) L = levelIx.feature;
       }
       if (g && hits(g, vr) && levelIx.group != null && ratio(g.w, g.h) >= fillOf("group")) {
@@ -1194,7 +1188,7 @@
         var a = ap[r.kind === "pad" ? r.part : r.id], n = r.kind === "pad" ? H.node(r.part) : r.o;
         return a && n ? { x: a.x - n.sym.w / 2, y: a.y - n.sym.h / 2, w: n.sym.w, h: n.sym.h } : null;
       }
-      var rel = related(r).map(function (id) { return fp[id]; }).filter(Boolean);
+      var rel = servedRelated(r).map(function (id) { return fp[id]; }).filter(Boolean);
       return rel.length ? bbox(rel) : null;
     }
     function flyTo(id) {
@@ -1235,18 +1229,9 @@
       return MAP.levels.some(function (lv) { return ((lv.planes || {})[pid] || { draw: [] }).draw.indexOf("part-symbol") >= 0; });
     }
 
-    function related(r) {
-      var out = {};
-      function add(id) { if (fp[id]) out[id] = 1; }
-      if (!r) return [];
-      if (r.kind === "node") {
-        (r.o.features || []).forEach(function (f) { add(f.id); });
-        if (r.o.net && H.net(r.o.net)) (H.net(r.o.net).groups || []).forEach(add);
-        G.features.forEach(function (f) { if ((f.externals || []).some(function (x) { return x.id === r.id; })) add(f.id); });
-        (periphUse[r.id] || []).forEach(function (u) { add(u.feature); });
-      } else if (r.kind === "entity") (r.o.features || []).forEach(add);
-      else if (r.kind === "net") (r.o.groups || []).forEach(add);
-      return Object.keys(out);
+    function servedRelated(r) {
+      if (!r || !(r.kind === "node" || r.kind === "entity" || r.kind === "net")) return [];
+      return ((G.walks || {}).related || {})[r.id] || [];
     }
 
     function paintSel() {
@@ -1269,9 +1254,9 @@
         cls(le.l.a, "on"); cls(le.l.b, "on");
       }
       if (!selR) return;
-      var path = pathOf(selR), last = path[path.length - 1];
+      var path = servedPathOf(selR), last = path[path.length - 1];
       path.forEach(function (id) { cls(id, id === last ? "sel" : "core"); });
-      related(selR).forEach(function (id) { cls(id, "on"); });
+      servedRelated(selR).forEach(function (id) { cls(id, "on"); });
       if (selR.kind === "feature") {
         linkEls.forEach(function (le2) {
           if (le2.l.a !== sel && le2.l.b !== sel) return;
@@ -1391,7 +1376,7 @@
         return true;
       }
       select(r.id);
-      var rel = related(r).map(function (id) { return fp[id]; });
+      var rel = servedRelated(r).map(function (id) { return fp[id]; });
       if (rel.length) flyRect(bbox(rel), flyFill("feature"));
       return true;
     }
@@ -1405,9 +1390,9 @@
         if (a && fp[a.c] && level < levelIx.group) flyRect(fp[a.c], flyFill("group"));
         return;
       }
-      var path = pathOf(r), target = level === 0 && path.length ? path[0] : r.id;
+      var path = servedPathOf(r), target = level === 0 && path.length ? path[0] : r.id;
       var here = (target === focus.g && level >= levelIx.group) || (target === focus.f && level >= levelIx.feature && level < levelIx.group) ||
-        (featChain(focus.f || "").indexOf(target) >= 0 && level >= levelIx.feature && fp[target] && ratio(fp[target].w, fp[target].h) >= fillOf("feature") && level < levelIx.group);
+        (servedPath(focus.f || "").indexOf(target) >= 0 && level >= levelIx.feature && fp[target] && ratio(fp[target].w, fp[target].h) >= fillOf("feature") && level < levelIx.group);
       select(target);
       if (!here) flyTo(target);
     }
@@ -1504,7 +1489,7 @@
     function contain(m) {
       if (m === "up") {
         if (!selR) return false;
-        var path = pathOf(selR), parent = path.length > 1 ? path[path.length - 2] : null;
+        var path = servedPathOf(selR), parent = path.length > 1 ? path[path.length - 2] : null;
         if (parent) go(parent); else { select(null); fit(); }
         return true;
       }
@@ -1548,7 +1533,7 @@
       while (at && out.length < UP_CHAIN_MAX) {
         row = rowOf(at);
         if (!row) {
-          var r = resolve(at), path = r ? pathOf(r) : [];
+          var r = resolve(at), path = r ? servedPathOf(r) : [];
           if (path[path.length - 1] === at) path = path.slice(0, -1);
           path.reverse().forEach(function (id) { if (!seen[id]) out.push([id, nameOf(id), ""]); });
           break;
@@ -1626,9 +1611,9 @@
 
     function locationPath() {
       var out = [];
-      if (level >= levelIx.group && focus.g) out = featChain(focus.g);
+      if (level >= levelIx.group && focus.g) out = servedPath(focus.g);
       else if (level >= levelIx.feature && focus.f) {
-        out = featChain(focus.f);
+        out = servedPath(focus.f);
         while (out.length > 1 && ratio(fp[out[out.length - 1]].w, fp[out[out.length - 1]].h) < fillOf("feature")) out.pop();
       }
       if (level >= levelIx.part && focus.p) out = out.concat([focus.p]);
@@ -1670,7 +1655,7 @@
       if (selNet) {
         var net = H.net(selNet);
         ((net.fw || {}).port || []).forEach(function (p) { add("pin:" + p); });
-        (net.groups || []).slice(0, CORE_PER_PLANE).forEach(function (g) { featChain(g).forEach(add); });
+        (net.groups || []).slice(0, CORE_PER_PLANE).forEach(function (g) { servedPath(g).forEach(add); });
         return out;
       }
       if (!selR) return out;
@@ -1690,7 +1675,7 @@
           (f.modules || []).forEach(function (x) { add(x.id); });
         });
       }
-      pathOf(r).forEach(add);
+      servedPathOf(r).forEach(add);
       add(r.kind === "pad" ? r.part : r.id);
       return out;
     }
@@ -2329,7 +2314,7 @@
       if (b) setPlane(b.getAttribute("data-plane"));
     };
     function peek(id, on) {
-      var r = resolve(id), ids = r ? pathOf(r).slice(-1).concat(related(r)) : [];
+      var r = resolve(id), ids = r ? servedPathOf(r).slice(-1).concat(servedRelated(r)) : [];
       if (r && r.kind === "node" && fp[r.id]) ids.push(r.id);
       if (r && r.kind === "outside") ids.push(r.id);
       ids.forEach(function (x) {

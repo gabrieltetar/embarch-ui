@@ -48,7 +48,8 @@
     "vocab",
     "why",
     "zephyr",
-    "hardware"
+    "hardware",
+    "walks"
   ],
   "patch": {
     "boards": {
