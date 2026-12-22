@@ -28,7 +28,7 @@ elsewhere keeps its text, and Delete desk names the notes it deletes. The
 desk form offers every Linear team as a whole team, one with no project too,
 and saving one binds its id and key with no project (EMB-93).
 
-No connector is configured, so nothing reaches Linear or Harvest;
+No connector is configured, so nothing reaches Linear or Clockify;
 GitHub falls back to the machine's `gh` login for a read-only identity check.
 Start work needs Linear, so its answer is stubbed in the page.
 
@@ -822,8 +822,8 @@ def main():
                 Path(SHOT.replace(".png", "-dialog.png")).write_bytes(base64.b64decode(wd("GET", S + "/screenshot")))
             js("document.getElementById('desk-approve-big').click(); return true")
             settle()
-            check("sending with no Harvest project says what is missing",
-                  "Harvest project" in js("return document.getElementById('desk-dialog-status').textContent"),
+            check("sending with no Clockify project says what is missing",
+                  "Clockify project" in js("return document.getElementById('desk-dialog-status').textContent"),
                   js("return document.getElementById('desk-dialog-status').textContent"))
             js("document.getElementById('desk-dialog-close').click(); return true")
 
@@ -987,7 +987,7 @@ def main():
                                                       {"account": "personal", "id": "t-old", "key": "OLD", "name": "Old client"}]},
             })
             js("document.getElementById('desk-create').click(); return true")
-            for _ in range(150):  # the form waits on Linear, Harvest and GitHub
+            for _ in range(150):
                 if js("return !!document.getElementById('df-name')"):
                     break
                 time.sleep(0.2)
@@ -1105,9 +1105,9 @@ def main():
             js("document.getElementById('desk-settings-toggle').click(); return true")
             settle()
             check("the Connectors panel opens with its add form", js("return !!document.getElementById('desk-conn-token')"))
-            check("it offers Linear, Harvest and GitHub, and no Slack (embarch-desk decision 66)",
+            check("it offers Linear, Clockify and GitHub, and no Slack (embarch-desk decision 66)",
                   js("return Array.from(document.querySelectorAll('#desk-conn-kind option')).map(function (o) { return o.value; })")
-                  == ["linear", "harvest", "github"]
+                  == ["linear", "clockify", "github"]
                   and "slack" not in js("return document.getElementById('desk-settings').textContent.toLowerCase()"))
             # Linear MCP sign-in (embarch-desk decision 68): the link opens in
             # a tab and stays in the panel; the desk's answer ends the wait.

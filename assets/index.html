@@ -131,13 +131,9 @@
           <button class="btn btn-tiny" id="desk-edit" type="button">Edit desk</button>
           <button class="btn btn-tiny" id="desk-create" type="button">New desk</button>
         </div>
-        <!-- Desk notes (embarch-desk decision 74): the open desk's standing
-             working agreements, which the desk gives every session in its
-             repos when it starts. Never a tile line, never Harvest. Drawn
-             from the view's desk_notes; hidden with no desk open. -->
         <section id="desk-dnotes" class="card desk-dnotes" aria-labelledby="desk-dnotes-title" hidden>
           <div class="card-title"><span id="desk-dnotes-title">Desk notes</span><span class="desk-detail" id="desk-dnotes-count"></span></div>
-          <p class="desk-help">Standing rules for every session in this desk's repos, given to each one when it starts. Never a tile line, never in Harvest.</p>
+          <p class="desk-help">Standing rules for every session in this desk's repos, given to each one when it starts. Never a tile line, never in Clockify.</p>
           <ul id="desk-dnotes-list" class="desk-dnotes-list"></ul>
           <div class="desk-dnotes-add">
             <textarea id="desk-dnotes-new" class="desk-input desk-textarea" rows="2" spellcheck="true" aria-label="A new desk note"
@@ -156,7 +152,7 @@
             <input id="desk-new" class="desk-input" type="text" placeholder="Issue key, or a title for a standalone card" />
             <select id="desk-new-desk" class="desk-input" title="A standalone card's desk"></select>
             <button class="btn" id="desk-add" type="button">Add card</button>
-            <button class="btn" id="desk-refresh" type="button" title="Refresh issues, PRs and Harvest now">Refresh</button>
+            <button class="btn" id="desk-refresh" type="button" title="Refresh issues, PRs and Clockify now">Refresh</button>
             <button class="btn" id="desk-settings-toggle" type="button">Connectors</button>
           </div>
         </div>

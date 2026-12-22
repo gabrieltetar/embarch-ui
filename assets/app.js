@@ -5605,7 +5605,7 @@
       }
       list.innerHTML = desks.map(function (d) {
         var sub = [d.linear ? (d.linear.project_name || ("team " + d.linear.team_key)) : null,
-                   d.harvest ? d.harvest.label : null,
+                   d.target ? d.target.label : null,
                    (d.firmware_repos || [])[0] || null].filter(Boolean).join(" · ");
         return '<button type="button" class="desk-switch-item' + (body.open === d.id ? " current" : "") +
           '" data-open-desk="' + escapeHtml(d.id) + '" data-desk-repo="' + escapeHtml((d.firmware_repos || [])[0] || "") + '"><span><b>' + escapeHtml(d.name) + "</b><br>" +

@@ -39,7 +39,7 @@
 
   var view = null;
   var states = {};           // item id -> [{id, name, type}], loaded on first open of the dropdown
-  var targets = null;        // Harvest projects/tasks, loaded when a tile opens
+  var targets = null;
   var openTileId = null;
   var moveOpen = false;      // the open tile's Move hours form is shown
 
@@ -129,17 +129,6 @@
     }).join(" · ");
   }
 
-  // ---------------------------------------------------------------- the hand
-  //
-  // Every tile waiting for a ✓ or ✕, on every desk, as a row of cards above
-  // the work cards (embarch-desk decision 57): this desk's first, oldest
-  // first. A card is dealt in once — a pushed view does not deal it again —
-  // one sent flies to "Sent today", one discarded drops.
-  //
-  // Only this week's tiles sit in the row (embarch-desk decision 76). Earlier
-  // weeks' wait behind a button in the head that keeps their count and hours
-  // on screen, and open under it as one row per week, newest week first. A
-  // week runs Monday to Sunday, as Harvest's does.
   var dealt = {};
   var lastSent = null;
   var olderOpen = false;     // earlier weeks shown; every load starts closed
@@ -168,24 +157,24 @@
 
   function handCardHtml(t, i) {
     var lines = (t.lines || []).length;
-    var ready = t.harvest && t.note;
+    var ready = t.target && t.note;
     var today = t.date === view.today;
     var other = !!view.open_desk && t.desk_id !== view.open_desk.id;
     var live = today && (view.cards || []).some(function (c) { return c.id === t.item_id && c.sessions && c.sessions.live; });
-    var sub = t.logged_hours ? hours(t.logged_hours) + " already in Harvest" : lines + " line" + (lines === 1 ? "" : "s");
+    var sub = t.logged_hours ? hours(t.logged_hours) + " already in Clockify" : lines + " line" + (lines === 1 ? "" : "s");
     return '<div class="desk-tile' + (today ? " today" : "") + (t.more ? " more" : "") + (dealt[t.id] ? "" : " dealt") + '" data-tile="' + esc(t.id) + '" style="--i:' + i + '">' +
-      '<button class="desk-tile-body" type="button" data-open-tile="' + esc(t.id) + '" title="Open: lines, note, Harvest project">' +
+      '<button class="desk-tile-body" type="button" data-open-tile="' + esc(t.id) + '" title="Open: lines, note, Clockify project">' +
       '<span class="desk-tile-top"><span class="desk-tile-key">' + esc(t.key || "no issue") + "</span>" +
       (other ? '<span class="desk-tile-desk">' + esc(t.desk || "no desk") + "</span>" : "") + "</span>" +
       '<span class="desk-tile-title">' + esc(t.item_title) + "</span>" +
       // A continuation (embarch-desk decision 64): time since the tile was
       // sent, added to the same entry.
-      '<span class="desk-tile-hours">' + (t.more ? '<span class="desk-tile-plus" title="Time since this tile was sent: ✓ adds it to the same Harvest entry">+</span>' : "") + hours(t.hours) + "</span>" +
+      '<span class="desk-tile-hours">' + (t.more ? '<span class="desk-tile-plus" title="Time since this tile was sent: ✓ adds it to the same Clockify entry">+</span>' : "") + hours(t.hours) + "</span>" +
       '<span class="desk-tile-date">' + (live ? '<span class="desk-dot" title="A session is on it now; the time still counts"></span>' : "") + esc(dayLabel(t.date)) + "</span>" +
       '<span class="desk-tile-sub">' + esc(sub) + (ready ? " · <b>ready</b>" : "") + "</span>" +
       "</button>" +
       '<div class="desk-tile-actions">' +
-      '<button class="desk-ok" type="button" data-approve="' + esc(t.id) + '" title="Add to Harvest">✓</button>' +
+      '<button class="desk-ok" type="button" data-approve="' + esc(t.id) + '" title="Add to Clockify">✓</button>' +
       '<button class="desk-no" type="button" data-discard="' + esc(t.id) + '" title="Discard">✕</button>' +
       "</div></div>";
   }
@@ -211,7 +200,7 @@
       '<span class="desk-detail">' + (now.length ? tally(now) + " unsent this week" : "nothing to pick this week") + "</span>" +
       (older.length ? '<button class="desk-hand-older" type="button" data-hand-older="1" aria-expanded="' + olderOpen + '"' +
         ' title="' + (olderOpen ? "Hide" : "Show") + ' the cards still waiting from earlier weeks">Earlier weeks · ' + tally(older) + (olderOpen ? " ▴" : " ▾") + "</button>" : "") +
-      '<span class="desk-hand-sent' + (lastSent !== null && sent > lastSent ? " bump" : "") + '" id="desk-hand-sent" title="Hours in Harvest today, every desk">Sent today <b>' + hours(sent) + "</b></span></div>" +
+      '<span class="desk-hand-sent' + (lastSent !== null && sent > lastSent ? " bump" : "") + '" id="desk-hand-sent" title="Hours in Clockify today, every desk">Sent today <b>' + hours(sent) + "</b></span></div>" +
       '<div class="desk-hand-row">' + (now.length ? now.map(handCardHtml).join("")
         : older.length ? '<div class="desk-hand-empty">No time waiting this week. Earlier weeks still hold ' + tally(older) + ".</div>"
         : '<div class="desk-hand-empty">No time waiting. A session\'s time is dealt here as a card, one per work item and day.</div>') + "</div>" +
@@ -450,7 +439,7 @@
             esc(dayLabel(t.date)) + " · <b>" + hours(t.hours) + "</b></button>";
         }).join("") + '<span class="desk-detail">in your hand ↑</span></div>'
       : '<div class="desk-tile-empty">' + (c.logged_today
-        ? hours(c.logged_today) + " already in Harvest today. New session time is dealt into your hand."
+        ? hours(c.logged_today) + " already in Clockify today. New session time is dealt into your hand."
         : "No time yet today. Open it in VS Code and the session\'s time is dealt into your hand.") + "</div>";
     return '<div class="card desk-card' + (c.pinned ? " pinned" : "") + '" data-card="' + esc(c.id) + '">' +
       '<div class="desk-card-head"><div class="desk-card-id">' + head + "</div>" + status + "</div>" +
@@ -499,7 +488,7 @@
         '<div class="card-title">Connectors</div>' +
         '<table class="data-table"><thead><tr><th>Service</th><th>Account</th><th>Status</th><th></th></tr></thead><tbody id="desk-conn-rows"></tbody></table>' +
         '<div class="desk-form">' +
-        '<select id="desk-conn-kind" class="desk-input"><option value="linear">Linear</option><option value="harvest">Harvest</option><option value="github">GitHub</option></select>' +
+        '<select id="desk-conn-kind" class="desk-input"><option value="linear">Linear</option><option value="clockify">Clockify</option><option value="github">GitHub</option></select>' +
         '<input id="desk-conn-label" class="desk-input" type="text" placeholder="Name, e.g. the workspace" />' +
         '<input id="desk-conn-token" class="desk-input" type="password" placeholder="Token" autocomplete="off" />' +
         '<button class="btn btn-primary" id="desk-conn-add" type="button">Connect</button>' +
@@ -507,7 +496,7 @@
         '<p class="desk-help" id="desk-conn-signin" hidden></p>' +
         '<p class="desk-help">Linear: Settings → Security &amp; access → Personal API keys, one per workspace. ' +
         "A workspace that gives you no key, as a guest in a client's: type its name and sign in through Linear MCP instead (embarch-desk decision 68). " +
-        "Harvest: id.getharvest.com/developers → Create new personal access token. " +
+        "Clockify: Profile settings → API → Generate, one key for every workspace you belong to. " +
         "GitHub: nothing to do if you are logged in to <span class=\"mono\">gh</span>. " +
         "Tokens stay in <span class=\"mono\">~/.config/embarch-desk/connectors.toml</span>, owner-only.</p>" +
         '<div class="card-title" style="margin-top:18px;">Never tracked</div>' +
@@ -633,27 +622,6 @@
     newDeskSel.value = keep || (d ? d.id : "");
   }
 
-  // ---------------------------------------------------------------- desk notes
-  //
-  // The shown desk's standing notes (embarch-desk decision 74): working
-  // agreements for every session in the desk's repos, which the desk puts
-  // into each session's context when it starts. Never a tile line, never part
-  // of a Harvest note. The user writes them here and an agent through
-  // desk_add_desk_note (badged "agent"); only this strip edits or deletes one.
-  // The limits come with the view, and count as a session reads the notes:
-  // the list it hears is the desk's used_chars against max_chars, and a note
-  // is its text with each line break counting 3 against max_note_chars. A
-  // note over that is refused here before it is sent, and nothing is cut; the
-  // desk still checks it, and refuses one that takes the desk past max_chars
-  // in its own words, shown where the note was typed. Every write reads the
-  // view again.
-  //
-  // Every write goes to the desk the strip was drawn for, and only while the
-  // view still shows that desk. A pushed view replaces `view` while a box here
-  // has focus and leaves the strip as it was (`editing`), so a desk switched
-  // elsewhere meanwhile would otherwise get a rule typed for the one on
-  // screen (review M2). A write that finds the desk shown moved on draws the
-  // tab again and writes nothing, and says so.
   var dnotesEl = document.getElementById("desk-dnotes");
   var dnotesList = document.getElementById("desk-dnotes-list");
   var dnotesNew = document.getElementById("desk-dnotes-new");
@@ -907,9 +875,9 @@
   var lastDay = null;
 
   function entryHtml(e) {
-    var key = e.account_id + "/" + e.id;
+    var key = e.workspace_id + "/" + e.id;
     return '<li class="desk-entry" data-entry="' + esc(key) + '"><span class="desk-entry-hours">' + hours(e.hours) + "</span> " +
-      '<span class="desk-detail">' + esc(e.task) + (e.running ? " · running" : "") + "</span> " +
+      '<span class="desk-detail">' + esc(e.task || e.project) + (e.running ? " · running" : "") + "</span> " +
       '<span class="desk-entry-notes">' + esc(e.notes) + "</span> " +
       '<button class="btn btn-tiny" type="button" data-entry-edit="' + esc(key) + '">Edit</button>' +
       '<button class="btn btn-tiny desk-no" type="button" data-entry-delete="' + esc(key) + '">Delete</button></li>';
@@ -919,7 +887,7 @@
     var out = null;
     ((lastDay && lastDay.groups) || []).forEach(function (g) {
       g.items.forEach(function (r) {
-        (r.harvest_entries || []).forEach(function (e) { if (e.account_id + "/" + e.id === key) out = e; });
+        (r.entries || []).forEach(function (e) { if (e.workspace_id + "/" + e.id === key) out = e; });
       });
     });
     return out;
@@ -929,7 +897,7 @@
     if (!day) return;
     lastDay = day;
     dayTotal.textContent = (day.groups || []).length
-      ? "total " + hours(day.total_hours) + " · " + hours(day.logged_hours) + " in Harvest · " + hours(day.unsent_hours) + " unsent"
+      ? "total " + hours(day.total_hours) + " · " + hours(day.logged_hours) + " in Clockify · " + hours(day.unsent_hours) + " unsent"
       : "";
     if (!pickedDay) dayDate.value = view.today;
     var groups = day.groups || [];
@@ -951,12 +919,12 @@
         });
         if (r.sessions) meta.push(r.sessions + " session" + (r.sessions === 1 ? "" : "s") + (r.live ? " (" + r.live + " live)" : ""));
         if (r.bench) meta.push(r.bench + " bench call" + (r.bench === 1 ? "" : "s") + (r.bench_failed ? ', <span style="color:var(--danger);">' + r.bench_failed + " failed</span>" : ""));
-        if (r.logged_hours) meta.push('<span class="badge badge-success">' + hours(r.logged_hours) + " in Harvest</span>");
+        if (r.logged_hours) meta.push('<span class="badge badge-success">' + hours(r.logged_hours) + " in Clockify</span>");
         if ((r.status === "open" || r.more) && r.hours > 0) meta.push('<span class="badge badge-warning">' + hours(r.hours) + " unsent</span>");
         if (r.status === "discarded") meta.push('<span class="badge badge-neutral">tile discarded</span>');
         if (r.status === "folded") meta.push('<span class="badge badge-neutral">folded into ' + esc(dayLabel(r.folded_into)) + "</span>");
         var lines = (r.lines || []).map(function (l) { return "<li>" + esc(l.text) + "</li>"; }).join("");
-        var entries = (r.harvest_entries || []).map(entryHtml).join("");
+        var entries = (r.entries || []).map(entryHtml).join("");
         var shown = (r.logged_hours || 0) + (r.status === "open" || r.more ? (r.hours || 0) : 0);
         return '<div class="desk-day-row"><div class="desk-day-title">' + title + "</div>" +
           '<div class="desk-day-hours">' + hours(shown) + "</div>" +
@@ -968,7 +936,6 @@
     }).join("");
   }
 
-  // After an edit, read the day again from Harvest, and the cards with it.
   function refreshDay() {
     var date = pickedDay || (view && view.today);
     return api("GET", "/day/" + encodeURIComponent(date)).then(function (d) {
@@ -1073,7 +1040,7 @@
     var jobs = [];
     if (!formData.projects) jobs.push(api("GET", "/linear/projects").then(function (r) { formData.projects = r.projects || []; }).catch(function () { formData.projects = []; }));
     if (!formData.teams) jobs.push(api("GET", "/linear/teams").then(function (r) { formData.teams = r.teams || []; }).catch(function () { formData.teams = []; }));
-    if (!formData.targets) jobs.push(api("GET", "/harvest/targets").then(function (r) { formData.targets = r.targets || []; }).catch(function () { formData.targets = []; }));
+    if (!formData.targets) jobs.push(api("GET", "/time/targets").then(function (r) { formData.targets = r.targets || []; }).catch(function () { formData.targets = []; }));
     if (!formData.repos) jobs.push(api("GET", "/github/repos").then(function (r) { formData.repos = r.repos || []; }).catch(function () { formData.repos = []; }));
     return Promise.all(jobs);
   }
@@ -1108,10 +1075,10 @@
     return opts.join("");
   }
 
-  function harvestOptions(cur) {
-    return '<option value="">— no Harvest default —</option>' + (formData.targets || []).map(function (x) {
-      var v = JSON.stringify({ account_id: x.account_id, project_id: x.project_id, task_id: x.task_id, label: targetLabel(x) });
-      var sel = cur && cur.project_id === x.project_id && cur.task_id === x.task_id;
+  function targetOptions(cur) {
+    return '<option value="">— no Clockify default —</option>' + (formData.targets || []).map(function (x) {
+      var v = JSON.stringify({ workspace_id: x.workspace_id, project_id: x.project_id, task_id: x.task_id || null, label: targetLabel(x) });
+      var sel = cur && cur.workspace_id === x.workspace_id && cur.project_id === x.project_id && (cur.task_id || null) === (x.task_id || null);
       return '<option value="' + esc(v) + '"' + (sel ? " selected" : "") + ">" + esc(targetLabel(x)) + "</option>";
     }).join("");
   }
@@ -1120,7 +1087,7 @@
     var d = id ? (view.desks || []).filter(function (k) { return k.id === id; })[0] : null;
     formEl.hidden = false;
     formBackdrop.hidden = false;
-    formEl.innerHTML = '<div class="card-title">' + (d ? "Edit the desk " + esc(d.name) : "New desk") + '</div><p class="placeholder-note">reading Linear, Harvest and GitHub…</p>';
+    formEl.innerHTML = '<div class="card-title">' + (d ? "Edit the desk " + esc(d.name) : "New desk") + '</div><p class="placeholder-note">reading Linear, Clockify and GitHub…</p>';
     loadFormData().then(function () {
       formEl.innerHTML =
         '<div class="card-title"><span>' + (d ? "Edit the desk " + esc(d.name) : "New desk — one per project") + '</span>' +
@@ -1128,7 +1095,7 @@
         '<div class="desk-form-grid">' +
         '<div><div class="desk-label">Name</div><input id="df-name" class="desk-input" type="text" value="' + esc(d ? d.name : "") + '" placeholder="The client or project" /></div>' +
         '<div><div class="desk-label">Linear — one project, or the whole team</div><select id="df-linear" class="desk-input">' + linearOptions(d && d.linear) + "</select></div>" +
-        '<div><div class="desk-label">Harvest project and task (Intercreate)</div><select id="df-harvest" class="desk-input">' + harvestOptions(d && d.harvest) + "</select></div>" +
+        '<div><div class="desk-label">Clockify project and task</div><select id="df-target" class="desk-input">' + targetOptions(d && d.target) + "</select></div>" +
         '<div><div class="desk-label">Firmware repo folder</div><input id="df-repo" class="desk-input mono" type="text" value="' + esc(d ? (d.firmware_repos || [])[0] || "" : (view.open_desk ? "" : "")) + '" placeholder="/home/you/src/client-fw" /></div>' +
         '<div><div class="desk-label">GitHub repos (owner/repo, one per line)</div><textarea id="df-github" class="desk-input desk-textarea" rows="3" list="df-github-list" spellcheck="false">' + esc(d ? (d.github_repos || []).join("\n") : "") + "</textarea>" +
         '<div class="desk-detail">yours, most recently pushed: ' + esc((formData.repos || []).slice(0, 8).join(", ")) + "</div></div>" +
@@ -1153,7 +1120,7 @@
       id: id || null,
       name: document.getElementById("df-name").value.trim(),
       linear: parse("df-linear"),
-      harvest: parse("df-harvest"),
+      target: parse("df-target"),
       firmware_repos: repo ? [repo] : [],
       github_repos: document.getElementById("df-github").value.split(/[\n,]/).map(function (x) { return x.trim(); }).filter(Boolean),
       bench: document.getElementById("df-bench").value.trim() || null,
@@ -1402,26 +1369,24 @@
   }
 
   function targetLabel(t) {
-    return (t.client_name ? t.client_name + " / " : "") + t.project_name + " / " + t.task_name;
+    return (t.client_name ? t.client_name + " / " : "") + t.project_name + " / " + (t.task_name || "no task");
   }
 
   function renderDialog() {
     var t = findTile(openTileId);
     if (!t) { closeDialog(); return; }
-    var h = t.harvest;
-    // A later tile of the same item can take this one's time and lines:
-    // one Harvest entry, dated that day (embarch-desk decision 58).
+    var h = t.target;
     var later = t.more ? null : (view.hand || []).filter(function (x) { return x.item_id === t.item_id && x.date > t.date && !x.more; })
       .sort(function (a, b) { return a.date < b.date ? 1 : -1; })[0];
     var options = '<option value="">— pick, or Polish to have Claude guess —</option>';
     if (targets) {
       options += targets.map(function (x) {
-        var v = x.account_id + ":" + x.project_id + ":" + x.task_id;
-        var sel = h && h.account_id === x.account_id && h.project_id === x.project_id && h.task_id === x.task_id;
+        var v = x.workspace_id + ":" + x.project_id + ":" + (x.task_id || "");
+        var sel = h && h.workspace_id === x.workspace_id && h.project_id === x.project_id && (h.task_id || null) === (x.task_id || null);
         return '<option value="' + v + '"' + (sel ? " selected" : "") + ">" + esc(targetLabel(x)) + "</option>";
       }).join("");
     } else if (h) {
-      options += '<option value="' + h.account_id + ":" + h.project_id + ":" + h.task_id + '" selected>' + esc(h.label) + "</option>";
+      options += '<option value="' + esc(h.workspace_id + ":" + h.project_id + ":" + (h.task_id || "")) + '" selected>' + esc(h.label) + "</option>";
     }
     var move = moveOpen && !t.more ? moveForm(t) : "";
     dialogEl.innerHTML =
@@ -1441,11 +1406,11 @@
       '<input id="desk-hours" class="desk-input" type="number" min="0" max="24" step="0.25" value="' + esc(t.hours) + '" data-orig="' + esc(t.hours) + '" data-computed="' + esc(t.computed_hours) + '" />' +
       '<button class="btn btn-tiny" type="button" id="desk-hours-computed" title="Stop overriding: the tile goes back to the hours the desk computes">Use computed</button>' +
       (t.more
-        ? '<div class="desk-label">Harvest entry</div><div class="desk-detail">' + esc(h ? h.label : "") + "</div>" +
+        ? '<div class="desk-label">Clockify entry</div><div class="desk-detail">' + esc(h ? h.label : "") + "</div>" +
           '<div class="desk-label">Sent note</div><div class="desk-detail">' + esc(t.sent_note || "") + "</div>" +
           '<div class="desk-label">Entry note</div>' +
           '<textarea id="desk-note" class="desk-input desk-textarea" rows="4" placeholder="Polish drafts the whole entry\'s note. Left empty, the sent note stays with the new lines appended">' + esc(t.note || "") + "</textarea>"
-        : '<div class="desk-label">Harvest project and task</div>' +
+        : '<div class="desk-label">Clockify project and task</div>' +
           '<select id="desk-target" class="desk-input">' + options + "</select>" +
           '<div class="desk-label">Note</div>' +
           '<textarea id="desk-note" class="desk-input desk-textarea" rows="4" placeholder="Polish drafts this from the lines">' + esc(t.note || "") + "</textarea>") +
@@ -1456,10 +1421,10 @@
       '<span style="flex:1"></span>' +
       (t.more || moveOpen ? "" : '<button class="btn" type="button" id="desk-move-open" title="Give part of this tile\'s hours, and lines, to another work item\'s tile on the same day">Move hours…</button>') +
       (later ? '<button class="btn" type="button" id="desk-fold" data-into="' + esc(later.date) + '" title="Its time and lines join ' +
-        esc(dayLabel(later.date)) + '\'s tile, sent as one Harvest entry dated that day">Fold into ' + esc(dayLabel(later.date)) + "</button>" : "") +
+        esc(dayLabel(later.date)) + '\'s tile, sent as one Clockify entry dated that day">Fold into ' + esc(dayLabel(later.date)) + "</button>" : "") +
       '<button class="btn" type="button" id="desk-save">Save</button>' +
       '<button class="btn desk-no-big" type="button" id="desk-discard-big">✕ Discard</button>' +
-      '<button class="btn btn-primary" type="button" id="desk-approve-big">' + (t.more ? "✓ Add to the entry" : "✓ Add to Harvest") + "</button>" +
+      '<button class="btn btn-primary" type="button" id="desk-approve-big">' + (t.more ? "✓ Add to the entry" : "✓ Add to Clockify") + "</button>" +
       "</div>";
   }
 
@@ -1516,7 +1481,7 @@
     backdropEl.hidden = false;
     renderDialog();
     if (!targets) {
-      api("GET", "/harvest/targets").then(function (r) {
+      api("GET", "/time/targets").then(function (r) {
         targets = r.targets || [];
         if (openTileId === id) renderDialog();
       }).catch(function (e) { setDialogStatus(e.message); });
@@ -1547,9 +1512,9 @@
       else if (hoursEl.value !== "" && hoursEl.value !== hoursEl.dataset.orig) body.hours = Number(hoursEl.value);
     }
     if (target && target.value) {
-      var p = target.value.split(":").map(Number);
+      var p = target.value.split(":");
       var opt = target.options[target.selectedIndex];
-      body.harvest = { account_id: p[0], project_id: p[1], task_id: p[2], label: opt ? opt.textContent : "" };
+      body.target = { workspace_id: p[0], project_id: p[1], task_id: p[2] || null, label: opt ? opt.textContent : "" };
     }
     return api("PATCH", "/tiles/" + encodeURIComponent(openTileId), body);
   }
@@ -1561,13 +1526,13 @@
     if (!found) return;
     // A tile nobody has looked at has no note and no project: open it rather
     // than send a guess the user never saw.
-    if (!fromDialog && !(found.harvest && found.note)) { openDialog(id); return; }
+    if (!fromDialog && !(found.target && found.note)) { openDialog(id); return; }
     var step = fromDialog ? dialogPatch() : Promise.resolve();
     step.then(function () {
       return api("POST", "/tiles/" + encodeURIComponent(id) + "/approve");
     }).then(function (r) {
       closeDialog();
-      flash(r.entry_hours ? "Added " + hours(r.hours) + " to the Harvest entry, now " + hours(r.entry_hours) + "." : "Added to Harvest: " + hours(r.hours) + ".");
+      flash(r.entry_hours ? "Added " + hours(r.hours) + " to the Clockify entry, now " + hours(r.entry_hours) + "." : "Added to Clockify: " + hours(r.hours) + ".");
       return play(id, "sent").then(load);
     }).catch(function (e) {
       if (fromDialog) setDialogStatus(e.message); else flash(e.message);
@@ -1576,7 +1541,7 @@
 
   function discard(id) {
     var t = findTile(id);
-    var ask = t && t.more ? "Drop the time since this tile was sent? The Harvest entry stays as it is." : "Discard this tile? Its time will not reach Harvest.";
+    var ask = t && t.more ? "Drop the time since this tile was sent? The Clockify entry stays as it is." : "Discard this tile? Its time will not reach Clockify.";
     if (!window.confirm(ask)) return;
     api("POST", "/tiles/" + encodeURIComponent(id) + "/discard").then(function () {
       closeDialog();
@@ -1743,7 +1708,7 @@
       if (!e || !li) return;
       li.innerHTML = '<input class="desk-input desk-entry-h" type="number" min="0" max="24" step="0.05" value="' + esc(e.hours) + '" />' +
         '<textarea class="desk-input desk-textarea desk-entry-n" rows="2">' + esc(e.notes) + "</textarea>" +
-        '<button class="btn btn-tiny btn-primary" type="button" data-entry-save="' + esc(d.entryEdit) + '">Save to Harvest</button>' +
+        '<button class="btn btn-tiny btn-primary" type="button" data-entry-save="' + esc(d.entryEdit) + '">Save to Clockify</button>' +
         '<button class="btn btn-tiny" type="button" data-entry-cancel="1">Cancel</button>';
       return;
     }
@@ -1751,7 +1716,7 @@
       var row = t.closest(".desk-entry");
       var parts = d.entrySave.split("/");
       t.disabled = true;
-      api("PATCH", "/harvest/entry/" + parts[0] + "/" + parts[1], {
+      api("PATCH", "/time/entry/" + encodeURIComponent(parts[0]) + "/" + encodeURIComponent(parts[1]), {
         hours: Number(row.querySelector(".desk-entry-h").value),
         notes: row.querySelector(".desk-entry-n").value,
       }).then(function () { return refreshDay(); }).catch(function (err) { flash(err.message); t.disabled = false; });
@@ -1760,9 +1725,9 @@
     if (d.entryCancel) { renderDay(lastDay); return; }
     if (d.entryDelete) {
       var en = findEntry(d.entryDelete);
-      if (!window.confirm("Delete this entry from Harvest" + (en ? " (" + hours(en.hours) + ", " + en.notes.slice(0, 60) + ")" : "") + "?")) return;
+      if (!window.confirm("Delete this entry from Clockify" + (en ? " (" + hours(en.hours) + ", " + en.notes.slice(0, 60) + ")" : "") + "?")) return;
       var p2 = d.entryDelete.split("/");
-      api("DELETE", "/harvest/entry/" + p2[0] + "/" + p2[1]).then(function () { return refreshDay(); }).catch(function (err) { flash(err.message); });
+      api("DELETE", "/time/entry/" + encodeURIComponent(p2[0]) + "/" + encodeURIComponent(p2[1])).then(function () { return refreshDay(); }).catch(function (err) { flash(err.message); });
       return;
     }
     if (d.formClose) { closeForm(); return; }

@@ -1,13 +1,3 @@
-//! The Desk tab's one route: `/api/desk/{*rest}`, forwarded to embarch-desk
-//! on its loopback port with the desk token attached.
-//!
-//! The browser never talks to the desk directly. That keeps the desk's
-//! token out of the page and keeps the Desk tab on this server's origin like
-//! every other tab. The token rides on everything forwarded, so the proxy
-//! also refuses any request that did not come from this server's own page
-//! (`same_origin`): otherwise every other site the browser has open could
-//! make the desk write to Linear or Harvest as the user, or queue a prompt for
-//! a chat in auto mode.
 
 use axum::body::Bytes;
 use axum::extract::Path;
