@@ -520,7 +520,8 @@
 
   document.addEventListener("embarch:route", function (ev) {
     var d = ev.detail || {};
-    if (d.tab !== "atlas" || !d.params || !Object.keys(d.params).length) return;
+    if (d.tab !== "atlas" || !d.params || !Object.keys(d.params).length || d.params.ask) return;
+    if (d.params.view === "map" && Object.keys(d.params).length === 1) return;
     pendingRoute = d.params;
     if (G) followPending();
   });
@@ -1436,7 +1437,7 @@
     }
   });
   document.addEventListener("keydown", function (e) {
-    if (!panel.classList.contains("active") || !G) return;
+    if (!shown() || !G) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (M && M.key(e)) { e.preventDefault(); return; }
@@ -1447,12 +1448,13 @@
     else if (e.key === "t" && !M) animateTilt(T > 0.5 ? 0 : 1);
     else if (e.key === "Escape") select(null);
   });
-  window.addEventListener("resize", function () { if (panel.classList.contains("active")) { measure(); schedule(); } });
+  window.addEventListener("resize", function () { if (shown()) { measure(); schedule(); } });
 
   // ---------------------------------------------------------------- the tab's life
-  // Loaded the first time the tab is shown, and again after the open project changes.
+  // Loaded the first time the map is shown (atlas-switch.js sets `map-on`), and again after the open project changes.
+  function shown() { return panel.classList.contains("active") && panel.classList.contains("map-on"); }
   function onShown() {
-    var active = panel.classList.contains("active");
+    var active = shown();
     if (content) content.classList.toggle("atlas-on", active);
     if (active) measure();
     if (active && stale) loadIndex();

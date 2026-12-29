@@ -112,7 +112,7 @@ def main() -> int:
         def shown(sel):
             return js("return [...document.querySelectorAll(arguments[0])].filter(e => getComputedStyle(e).display !== 'none' && e.getClientRects().length).length", [sel])
 
-        rq("POST", b + "/url", {"url": UI + "/#atlas"})
+        rq("POST", b + "/url", {"url": UI + "/#atlas?view=map"})
         st = wait("return window.__atlas && window.__atlas.map() ? window.__atlas.map() : null")
         settle()
         planes = sorted(g["planes"], key=lambda p: p["order"])

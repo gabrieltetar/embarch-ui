@@ -99,7 +99,7 @@ def main() -> int:
             js("document.querySelector('#atlas-inspector .mp-platform-row').click()")
             time.sleep(0.6)
 
-        rq("POST", b + "/url", {"url": UI + "/#atlas"})
+        rq("POST", b + "/url", {"url": UI + "/#atlas?view=map"})
         wait("return window.__atlas && window.__atlas.map() ? window.__atlas.map() : null")
         time.sleep(0.75)
         js("window.__writes = []; var f = window.fetch; window.fetch = function (u, o) { if (o && o.method && o.method !== 'GET') window.__writes.push(o.method + ' ' + u); return f.apply(window, arguments); };")

@@ -81,7 +81,12 @@ const POLL_INTERVAL: Duration = Duration::from_secs(5);
 const INDEX_HTML: &str = include_str!("../assets/index.html");
 const STYLE_CSS: &str = include_str!("../assets/style.css");
 const APP_JS: &str = include_str!("../assets/app.js");
-/// The Atlas tab's map, a file of its own: `app.js` is already the shell plus
+/// The Atlas tab: what asks and draws the lookups, and its Findings and Waiting views.
+const ATLAS_FACTS_JS: &str = include_str!("../assets/atlas-facts.js");
+const ATLAS_FINDINGS_JS: &str = include_str!("../assets/atlas-findings.js");
+/// The way to the old map and back. It goes when the map does.
+const ATLAS_SWITCH_JS: &str = include_str!("../assets/atlas-switch.js");
+/// The Atlas tab's old map, a file of its own: `app.js` is already the shell plus
 /// five tabs, and the map is the one view that is mostly drawing code.
 const ATLAS_JS: &str = include_str!("../assets/atlas.js");
 const ATLAS_MAP_JS: &str = include_str!("../assets/atlas-map.js");
@@ -355,6 +360,9 @@ fn app(state: AppState) -> Router {
         .route("/", get(index))
         .route("/style.css", get(style_css))
         .route("/app.js", get(app_js))
+        .route("/atlas-facts.js", get(atlas_facts_js))
+        .route("/atlas-findings.js", get(atlas_findings_js))
+        .route("/atlas-switch.js", get(atlas_switch_js))
         .route("/atlas.js", get(atlas_js))
         .route("/atlas-map.js", get(atlas_map_js))
         .route("/atlas-planes.js", get(atlas_planes_js))
@@ -697,6 +705,18 @@ async fn desk_js(headers: header::HeaderMap) -> Response {
 
 async fn confirm_js(headers: header::HeaderMap) -> Response {
     revalidating_asset(&headers, "text/javascript; charset=utf-8", CONFIRM_JS.as_bytes())
+}
+
+async fn atlas_facts_js(headers: header::HeaderMap) -> Response {
+    revalidating_asset(&headers, "text/javascript; charset=utf-8", ATLAS_FACTS_JS.as_bytes())
+}
+
+async fn atlas_findings_js(headers: header::HeaderMap) -> Response {
+    revalidating_asset(&headers, "text/javascript; charset=utf-8", ATLAS_FINDINGS_JS.as_bytes())
+}
+
+async fn atlas_switch_js(headers: header::HeaderMap) -> Response {
+    revalidating_asset(&headers, "text/javascript; charset=utf-8", ATLAS_SWITCH_JS.as_bytes())
 }
 
 async fn atlas_js(headers: header::HeaderMap) -> Response {

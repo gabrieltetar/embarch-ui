@@ -1202,9 +1202,45 @@
         </div>
       </section>
 
-      <!-- The Atlas tab: the open project's embarch-atlas as one map. Everything in
-           it is drawn by atlas.js from the atlas's graph.json; this is the frame. -->
+      <!-- The Atlas tab asks the six lookups of `embarch-atlas serve --data` and
+           draws the replies (embarch-atlas's UI_design.md): atlas-facts.js asks and
+           draws, atlas-findings.js holds the Findings and Waiting views. -->
       <section class="tab-panel" data-tab="atlas">
+        <div class="af" id="af">
+          <div class="af-bar">
+            <form class="af-ask" id="af-form" role="search" aria-label="Ask the atlas">
+              <select id="af-tool" aria-label="Lookup" title="The lookup to ask. `about` takes any name.">
+                <option>about</option><option>net</option><option>fw</option><option>code</option><option>search</option>
+              </select>
+              <div class="af-q">
+                <input type="text" id="af-q" class="mono" role="combobox" aria-expanded="false" aria-controls="af-names" aria-autocomplete="list" aria-label="A name or an address"
+                       placeholder="Part, pin, net, node, symbol, address   /" autocomplete="off" spellcheck="false">
+                <div class="af-names" id="af-names" role="listbox" aria-label="Names the atlas holds" hidden></div>
+              </div>
+              <button class="btn btn-primary" type="submit">Ask</button>
+            </form>
+            <button class="btn" type="button" id="af-back" disabled>‹ Back</button>
+            <nav class="af-views" aria-label="Atlas views">
+              <button type="button" class="chip" data-af-view="overview">Overview</button>
+              <button type="button" class="chip" data-af-view="findings">Findings</button>
+              <button type="button" class="chip" data-af-view="waiting">Waiting</button>
+            </nav>
+            <span class="af-end" id="af-end"></span>
+          </div>
+          <div class="af-strip" id="af-strip" aria-label="What the answer is of">
+            <label>Working tree <select id="af-tree" class="mono"></select></label>
+            <label>Image <select id="af-image" class="mono"></select></label>
+            <span class="af-facts" id="af-state"></span>
+          </div>
+          <div class="af-notice" id="af-notice" role="status" hidden></div>
+          <div class="af-body">
+            <div class="af-page" id="af-page" tabindex="-1"></div>
+            <aside class="af-source" id="af-source" aria-label="Source" hidden></aside>
+          </div>
+        </div>
+        <!-- The old floor map, drawn by atlas.js from graph.json, behind the "Old map"
+             button of atlas-switch.js. To remove it: this div, the four scripts
+             atlas-switch.js, atlas-planes.js, atlas-map.js and atlas.js, their routes. -->
         <div class="atlas">
           <div class="atlas-map-pane">
             <div class="atlas-toolbar">
@@ -1341,6 +1377,9 @@
 </div>
 
 <script src="/app.js"></script>
+<script src="/atlas-facts.js"></script>
+<script src="/atlas-findings.js"></script>
+<script src="/atlas-switch.js"></script>
 <script src="/atlas-planes.js"></script>
 <script src="/atlas-map.js"></script>
 <script src="/atlas.js"></script>

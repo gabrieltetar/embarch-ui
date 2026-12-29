@@ -79,7 +79,7 @@ def main() -> int:
         def state():
             return js("return window.__atlas.map()")
 
-        rq("POST", b + "/url", {"url": UI + "/#atlas"})
+        rq("POST", b + "/url", {"url": UI + "/#atlas?view=map"})
         wait("return window.__atlas && window.__atlas.map() ? window.__atlas.map() : null")
         time.sleep(0.75)
         js("window.__writes = []; var f = window.fetch; window.fetch = function (u, o) { if (o && o.method && o.method !== 'GET') window.__writes.push(o.method + ' ' + u); return f.apply(window, arguments); };"
@@ -171,7 +171,7 @@ def main() -> int:
         check("the network log holds only reads", writes == [], writes)
         target = next(c for c in hwg["configs"] if c["expr"] == "main@A+chg-100ma")
         check("a link carries the configuration's key, never the expression", link.endswith("cfg=" + target["key12"]) and "+" not in link.split("#", 1)[1], link)
-        rq("POST", b + "/url", {"url": UI + "/#atlas"})
+        rq("POST", b + "/url", {"url": UI + "/#atlas?view=map"})
         wait("var h = window.__atlas && window.__atlas.hardware(); return h && h.primary")
         rq("POST", b + "/url", {"url": link})
         got = wait("var h = window.__atlas && window.__atlas.hardware(); return h && h.expr === 'main@A+chg-100ma' ? h.expr : null")
@@ -181,7 +181,7 @@ def main() -> int:
         got = wait("var h = window.__atlas && window.__atlas.hardware(); return h && h.expr === 'main@A+chg-100ma+led-dim' ? h.expr : null")
         check("an expression holding + round-trips when the link encodes it", got == plus["expr"], got)
 
-        rq("POST", b + "/url", {"url": UI + "/#atlas"})
+        rq("POST", b + "/url", {"url": UI + "/#atlas?view=map"})
         rq("POST", b + "/refresh", {})
         wait("var h = window.__atlas && window.__atlas.hardware(); return h && h.primary")
         time.sleep(0.6)

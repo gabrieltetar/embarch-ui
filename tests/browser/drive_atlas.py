@@ -137,7 +137,7 @@ def main() -> int:
                 time.sleep(0.25)
             return None
 
-        rq("POST", b + "/url", {"url": UI + "/#atlas"})
+        rq("POST", b + "/url", {"url": UI + "/#atlas?view=map"})
         st = wait("return window.__atlas && window.__atlas.state().nodes ? window.__atlas.state() : null")
         g = json.loads(FIXTURE.read_text())
         check("the map loads the atlas's graph", st and st["nodes"] == g["counts"]["nodes"], st)

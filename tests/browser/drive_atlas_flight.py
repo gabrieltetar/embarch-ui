@@ -132,7 +132,7 @@ def main() -> int:
                 time.sleep(0.25)
             return None
 
-        def load(hash_="#atlas"):
+        def load(hash_="#atlas?view=map"):
             rq("POST", b + "/url", {"url": UI + "/" + hash_})
             return wait("return window.__atlas && window.__atlas.map() ? true : null")
 
@@ -172,7 +172,7 @@ def main() -> int:
               js("return window.__atlas.map().sel"))
 
         (atl / "flight.json").unlink()
-        load("?reload=1#atlas")
+        load("?reload=1#atlas?view=map")
         time.sleep(0.5)
         check("with no flight.json the page draws none of it",
               js("return document.querySelectorAll('.mp-flight, .mp-flight-l, [data-lens=\"in-flight\"]').length") == 0)

@@ -222,7 +222,7 @@ def main() -> int:
             wait("return window.__atlas.state().atlas === arguments[0] && window.__atlas.map() ? 1 : 0".replace("arguments[0]", json.dumps(aid)))
             settle()
 
-        rq("POST", b + "/url", {"url": UI + "/#atlas"})
+        rq("POST", b + "/url", {"url": UI + "/#atlas?view=map"})
         st = wait("return window.__atlas && window.__atlas.map() ? window.__atlas.map() : null")
         settle()
         st = state()
