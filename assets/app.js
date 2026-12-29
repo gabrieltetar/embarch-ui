@@ -21,6 +21,31 @@
     }
   }
 
+  // **No event stream outlives the page on screen.** A browser keeps a page
+  // left behind for Back, its streams still open, and gives one server six
+  // connections in all: after two such pages every request waits. So a stream
+  // is closed when its page is left and opened again when Back shows it.
+  // `open` makes the EventSource and its listeners. `again` runs instead of
+  // `open` on the return, for a stream whose start the server does not send
+  // again, or sends as lines to add. Returns what `close()` ends for good.
+  const heldStreams = new Set();
+  window.embarchStream = function (open, again) {
+    let source = open();
+    const held = {
+      close() { source.close(); heldStreams.delete(held); },
+      leave() { source.close(); },
+      back() {
+        if (!again) { source = open(); return; }
+        heldStreams.delete(held);
+        again();
+      },
+    };
+    heldStreams.add(held);
+    return held;
+  };
+  window.addEventListener("pagehide", () => heldStreams.forEach((s) => s.leave()));
+  window.addEventListener("pageshow", (e) => { if (e.persisted) [...heldStreams].forEach((s) => s.back()); });
+
   // **The bench editor's unsaved edits are asked about before they are left**
   // (owner, 2026-11-01): leaving the Topology tab or switching project with
   // edits bench.js holds and has not saved opens its in-page dialog first.
@@ -601,17 +626,20 @@
   function initEvents() {
     const statusText = document.querySelector(".status-chip .status-text");
     try {
-      const source = new EventSource("/events");
-      window.embarchUiEvents = source;
-      source.addEventListener("snapshot", (evt) => {
-        try {
-          renderSnapshot(JSON.parse(evt.data));
-        } catch (_) {
-          /* malformed payload — wait for the next one rather than crash */
-        }
-      });
-      source.addEventListener("error", () => {
-        if (statusText) statusText.textContent = "reconnecting…";
+      window.embarchStream(() => {
+        const source = new EventSource("/events");
+        window.embarchUiEvents = source;
+        source.addEventListener("snapshot", (evt) => {
+          try {
+            renderSnapshot(JSON.parse(evt.data));
+          } catch (_) {
+            /* malformed payload — wait for the next one rather than crash */
+          }
+        });
+        source.addEventListener("error", () => {
+          if (statusText) statusText.textContent = "reconnecting…";
+        });
+        return source;
       });
     } catch (_) {
       // EventSource unsupported or blocked — the shell still works, tabs
@@ -882,15 +910,18 @@
     // opening one against an absent `events` would be a 404 per switch.
     if (config.stored) return;
     try {
-      logStream = new EventSource(config.events);
-      logStream.addEventListener("lines", (evt) => {
-        if (logPaused) return;
-        try {
-          appendLogLines(JSON.parse(evt.data));
-        } catch (_) {
-          /* malformed payload — wait for the next one */
-        }
-      });
+      logStream = window.embarchStream(() => {
+        const source = new EventSource(config.events);
+        source.addEventListener("lines", (evt) => {
+          if (logPaused) return;
+          try {
+            appendLogLines(JSON.parse(evt.data));
+          } catch (_) {
+            /* malformed payload — wait for the next one */
+          }
+        });
+        return source;
+      }, attachLogSource);
     } catch (_) {
       // EventSource unsupported or blocked — backlog still loaded once.
     }
@@ -7303,7 +7334,19 @@
       lsBuildStream = null;
     }
     try {
-      lsBuildStream = new EventSource("/api/build/events?id=" + encodeURIComponent(buildId));
+      lsBuildStream = window.embarchStream(function () {
+        var source = new EventSource("/api/build/events?id=" + encodeURIComponent(buildId));
+        source.addEventListener("build", function (evt) {
+          var msg;
+          try {
+            msg = JSON.parse(evt.data);
+          } catch (_) {
+            return;
+          }
+          lsOnBuildEvent(msg);
+        });
+        return source;
+      }, function () { lsFollowBuild(buildId); });
     } catch (e) {
       lsEl("ls-build-error").textContent =
         "the build is running, but this browser could not open its stream: " + String(e) +
@@ -7311,15 +7354,6 @@
       lsEl("ls-build-error").style.display = "block";
       return;
     }
-    lsBuildStream.addEventListener("build", function (evt) {
-      var msg;
-      try {
-        msg = JSON.parse(evt.data);
-      } catch (_) {
-        return;
-      }
-      lsOnBuildEvent(msg);
-    });
   }
 
   function lsOnBuildEvent(msg) {
@@ -7556,16 +7590,19 @@
 
   function lsAttach(studyId) {
     lsDetach();
-    lsSource = new EventSource("/api/live/events?study=" + encodeURIComponent(studyId));
-    lsSource.addEventListener("live", function (ev) {
-      var frame;
-      try {
-        frame = JSON.parse(ev.data);
-      } catch (e) {
-        // A malformed frame must not kill the stream.
-        return;
-      }
-      lsApplyFrame(frame);
+    lsSource = window.embarchStream(function () {
+      var source = new EventSource("/api/live/events?study=" + encodeURIComponent(studyId));
+      source.addEventListener("live", function (ev) {
+        var frame;
+        try {
+          frame = JSON.parse(ev.data);
+        } catch (e) {
+          // A malformed frame must not kill the stream.
+          return;
+        }
+        lsApplyFrame(frame);
+      });
+      return source;
     });
   }
 
@@ -10903,7 +10940,6 @@
    * pending ones as its first frame. It closes on the resolve frame, whoever
    * answered, and says who when it was not this page.
    */
-  var pmSource = null;
   var pmCurrent = null; // { study_id, prompt_id, step_name, text, deadlineAt (performance.now), resolved }
   var pmTimer = null;
   var pmQueue = [];
@@ -11707,15 +11743,18 @@
     pmEl("prompt-cancel").addEventListener("click", function () { pmAnswer("cancelled"); });
     pmEl("prompt-close").addEventListener("click", pmHide);
     try {
-      pmSource = new EventSource("/api/prompts/events");
-      pmSource.addEventListener("prompt", function (ev) {
-        var frame;
-        try {
-          frame = JSON.parse(ev.data);
-        } catch (_) {
-          return;
-        }
-        pmApplyFrame(frame);
+      window.embarchStream(function () {
+        var source = new EventSource("/api/prompts/events");
+        source.addEventListener("prompt", function (ev) {
+          var frame;
+          try {
+            frame = JSON.parse(ev.data);
+          } catch (_) {
+            return;
+          }
+          pmApplyFrame(frame);
+        });
+        return source;
       });
     } catch (_) {
       /* EventSource unsupported: the prompt is still answerable from embarch-api */

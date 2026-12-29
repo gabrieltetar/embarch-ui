@@ -1588,19 +1588,22 @@
       button.disabled = false;
       flash(msg);
     }
-    var stream = new EventSource("/api/desk-signin-events/" + encodeURIComponent(state));
-    stream.addEventListener("signin", function (ev) {
-      stream.close();
-      var r;
-      try { r = JSON.parse(ev.data); } catch (e) { done(e.message); return; }
-      if (r.status !== "ok") { done("Linear / " + label + " did not connect: " + (r.detail || "?")); return; }
-      var input = document.getElementById("desk-conn-label");
-      if (input && input.value.trim() === label) input.value = "";
-      done("Connected linear / " + label + ": " + (r.detail || "ok"));
-      api("POST", "/sync").then(load).catch(function (e) { flash(e.message); });
+    var stream = window.embarchStream(function () {
+      var source = new EventSource("/api/desk-signin-events/" + encodeURIComponent(state));
+      source.addEventListener("signin", function (ev) {
+        stream.close();
+        var r;
+        try { r = JSON.parse(ev.data); } catch (e) { done(e.message); return; }
+        if (r.status !== "ok") { done("Linear / " + label + " did not connect: " + (r.detail || "?")); return; }
+        var input = document.getElementById("desk-conn-label");
+        if (input && input.value.trim() === label) input.value = "";
+        done("Connected linear / " + label + ": " + (r.detail || "ok"));
+        api("POST", "/sync").then(load).catch(function (e) { flash(e.message); });
+      });
+      source.addEventListener("signin-error", function (ev) { stream.close(); done(ev.data); });
+      source.onerror = function () { stream.close(); done("The sign-in wait lost its connection to the UI."); };
+      return source;
     });
-    stream.addEventListener("signin-error", function (ev) { stream.close(); done(ev.data); });
-    stream.onerror = function () { stream.close(); done("The sign-in wait lost its connection to the UI."); };
   }
 
   panel.addEventListener("click", function (ev) {
@@ -1956,13 +1959,16 @@
       draftsEl.contains(a) || promptuEl.contains(a) || formEl.contains(a) || dayBody.contains(a);
   }
   if (window.EventSource) {
-    var source = new EventSource("/api/desk-events");
-    source.addEventListener("view", function (ev) {
-      try { view = JSON.parse(ev.data); } catch (_) { return; }
-      if (unreachable) showError(null);
-      if (!editing()) render();
+    window.embarchStream(function () {
+      var source = new EventSource("/api/desk-events");
+      source.addEventListener("view", function (ev) {
+        try { view = JSON.parse(ev.data); } catch (_) { return; }
+        if (unreachable) showError(null);
+        if (!editing()) render();
+      });
+      source.addEventListener("view-error", function (ev) { showError(ev.data); unreachable = true; });
+      return source;
     });
-    source.addEventListener("view-error", function (ev) { showError(ev.data); unreachable = true; });
   }
   document.querySelectorAll('.nav-item[data-tab="desk"]').forEach(function (el) { el.addEventListener("click", load); });
   load();
