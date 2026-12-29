@@ -42,10 +42,10 @@
 
   function finding(r, active) {
     const elsewhere = active && r.configs.length && !r.configs.includes(active);
-    const w = r.waiver;
+    const w = r.waiver, open = r.state === "raised" || r.state === "lapsed";
     return el("li", { class: "card af-finding af-is-" + r.state + (r.prov === "proposed" ? " af-draft" : ""), "data-row": r.a },
       el("div", { class: "af-finding-head" },
-        el("span", { class: "badge badge-" + (BADGE[r.state] || "neutral") }, r.state), r.state === "not-run" ? null : el("span", { class: "af-status" }, r.severity),
+        el("span", { class: "badge badge-" + (BADGE[r.state] || "neutral") }, r.state), open ? el("span", { class: "af-status" }, r.severity) : null,
         el("b", { class: "mono" }, r.rule), F.address(r.a),
         r.prov ? F.prov(r.prov) : null, F.mark(r), r.image ? el("span", { class: "af-dim mono" }, r.image) : null),
       r.reason ? el("p", {}, el("b", {}, "Why it did not run: "), r.reason) : null,
@@ -55,7 +55,7 @@
       w ? el("p", { class: "af-waiver" }, el("b", {}, `${w.verdict === "wrong" ? "Called wrong" : "Accepted"} by ${w.by} on ${w.on}: `), w.text) : null,
       w && w.lapsed ? el("p", { class: "af-warn" }, el("b", {}, "The waiver lapsed: "), w.lapsed) : null,
       el("p", { class: "af-dim" + (elsewhere ? " af-warn" : "") }, elsewhere ? `Not in the active hardware configuration. It holds in: ${r.configs.join(", ")}` : `holds in: ${r.configs.join(", ")}`),
-      r.state === "raised" || r.state === "lapsed" ? copy(`Atlas ${r.a} (${r.rule}). My verdict, accepted or wrong: ____ . My reason: ____`) : null);
+      open ? copy(`Atlas ${r.a} (${r.rule}). My verdict, accepted or wrong: ____ . My reason: ____`) : null);
   }
 
   /** Every page of the lookup, one after the other, so that a heading's count is of all rows. */

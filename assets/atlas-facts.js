@@ -396,16 +396,20 @@
         ])));
     }
     if (!w.edges.length && !w.fail) return null;
-    const line = (head, ...x) => el("p", {}, el("b", {}, head + " "), ...x);
     return el("section", { class: "card af-walk", "data-walk": w.name },
       el("h3", {}, w.name[0].toUpperCase() + w.name.slice(1), " walk", w.weakest ? prov(w.weakest) : null),
       el("p", { class: "af-dim" }, w.asks),
-      w.when ? line("Only when", el("span", { class: "mono" }, w.when)) : null,
+      w.when ? el("p", { class: "af-when" }, el("b", {}, "Only when "), el("span", { class: "mono" }, w.when)) : null,
       w.edges.length || w.stops.length ? graph(w) : null,
-      w.past ? el("p", { class: "af-dim" }, `${w.past} more hops, not drawn`) : null,
-      w.crossed.map((c) => line("Goes through", address(c.part), ` from ${padText(c.near)} to ${padText(c.far)}${c.when ? `, when ${c.when}` : ""} `, c.cites.map(cite), c.prov ? prov(c.prov) : null)),
-      w.stops.map((s) => el("p", { class: "af-stop-line" }, el("b", {}, "Stops at "), address(s.part), ` ${padText(s)}: ${s.why} `, s.record ? address(s.record) : null, s.cites.map(cite), s.prov ? prov(s.prov) : null)),
-      w.fail ? el("p", { class: "af-stop-line" }, el("b", {}, "Stops: "), w.fail) : null,
+      // The walk as the agent reads it: the drawing has no order, and names each claim one way round.
+      w.path.length ? el("p", { class: "af-hops" }, el("b", {}, "Hops "), w.path.map((a, i) => [i ? " > " : null, address(a)])) : null,
+      w.past ? el("p", { class: "af-dim", "data-past": true }, `${w.past} more hops, not drawn`) : null,
+      w.steps.length ? el("p", {}, el("b", {}, "By "), el("span", { class: "af-steps mono" }, w.steps.join(", "))) : null,
+      w.crossed.map((c) => el("p", { "data-crossed": true }, el("b", {}, "Goes through "), address(c.part), " from ", address(c.near.pad, padText(c.near)), " to ", address(c.far.pad, padText(c.far)),
+        `${c.when ? `, when ${c.when}` : ""}. It joins `, address(c.near.net), " to ", address(c.far.net), ", by ", address(c.record), " ", c.cites.map(cite), c.prov ? prov(c.prov) : null)),
+      w.stops.map((s) => el("p", { class: "af-stop-line", "data-stop": true }, el("b", {}, "Stops at "), address(s.part), ` ${padText(s)}: ${s.why} `, s.record ? address(s.record) : null, s.cites.map(cite), s.prov ? prov(s.prov) : null)),
+      w.under && (w.crossed.length || w.stops.length) ? el("p", { class: "af-dim", "data-untold": true }, "The agent's reply prints this walk without the parts it goes through or stops at: no row of the reply is of it.") : null,
+      w.fail ? el("p", { class: "af-stop-line af-fail" }, el("b", {}, "Stops: "), w.fail) : null,
       w.edges.length ? el("details", {}, el("summary", {}, "The claims drawn, as text"),
         el("ul", { class: "af-claims" }, w.edges.map(([s, relation, o]) => el("li", { class: "mono" }, address(s), ` ${relation} `, address(o))))) : null);
   }
