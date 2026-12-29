@@ -1225,7 +1225,6 @@
               <button type="button" class="chip" data-af-view="findings">Findings</button>
               <button type="button" class="chip" data-af-view="waiting">Waiting</button>
             </nav>
-            <span class="af-end" id="af-end"></span>
           </div>
           <div class="af-strip" id="af-strip" aria-label="What the answer is of">
             <label>Working tree <select id="af-tree" class="mono"></select></label>
@@ -1237,58 +1236,6 @@
             <div class="af-page" id="af-page" tabindex="-1"></div>
             <aside class="af-source" id="af-source" aria-label="Source" hidden></aside>
           </div>
-        </div>
-        <!-- The old floor map, drawn by atlas.js from graph.json, behind the "Old map"
-             button of atlas-switch.js. To remove it: this div, the four scripts
-             atlas-switch.js, atlas-planes.js, atlas-map.js and atlas.js, their routes. -->
-        <div class="atlas">
-          <div class="atlas-map-pane">
-            <div class="atlas-toolbar">
-              <select id="atlas-pick" class="mono" title="An atlas is one board and one firmware commit"></select>
-              <span class="atlas-state" id="atlas-state"></span>
-              <div class="atlas-search-wrap">
-                <input type="search" id="atlas-search" placeholder="Part, net, group, feature, role, module   /" autocomplete="off">
-                <div class="atlas-search-results" id="atlas-search-results"></div>
-              </div>
-              <span class="atlas-spacer"></span>
-              <button class="btn" type="button" id="atlas-fit" title="Fit (f)">Fit</button>
-            </div>
-            <div class="atlas-toolbar atlas-view-row">
-              <span class="atlas-v1">
-                <span class="lbl">View</span><span class="end">flat</span>
-                <input type="range" id="atlas-tilt" min="0" max="100" value="0" title="Tilt (t)"><span class="end">3D</span>
-                <span class="lbl">Layers</span><span id="atlas-layer-chips" class="atlas-chips"></span>
-              </span>
-              <span class="atlas-v2">
-                <span class="lbl">Lenses</span><span id="atlas-lens-chips" class="atlas-chips"></span>
-                <button type="button" class="at-chip" id="atlas-hide-unc" aria-pressed="false" title="Hide what no engineer has confirmed (u)">Hide unconfirmed</button>
-              </span>
-              <span class="atlas-spacer"></span><span class="atlas-state atlas-v2" id="atlas-level"></span><span class="atlas-state" id="atlas-zoom"></span>
-            </div>
-            <div class="atlas-crumbs atlas-v2" id="atlas-crumbs"></div>
-            <div class="atlas-config atlas-v2" id="atlas-config" hidden></div>
-            <div class="atlas-body">
-            <div class="atlas-elev atlas-v2" id="atlas-elev"></div>
-            <div class="atlas-map-wrap" id="atlas-wrap">
-              <svg id="atlas-map"></svg>
-              <div class="atlas-labels" id="atlas-labels"></div>
-              <div class="atlas-overlay atlas-note" id="atlas-note" hidden></div>
-              <div class="atlas-overlay atlas-ov-problems">
-                <span class="badge badge-danger" id="atlas-n-mis"></span>
-                <span class="badge badge-warning" id="atlas-n-unv"></span>
-                <button type="button" class="atlas-count" id="atlas-p-count" title="List (click)"></button>
-                <button type="button" class="atlas-count atlas-viol" id="atlas-viol" hidden title="Rule check: the violations panel"></button>
-                <button class="btn" type="button" id="atlas-p-prev" title="Previous problem (p)">‹</button>
-                <button class="btn" type="button" id="atlas-p-next" title="Next problem (n)">›</button>
-              </div>
-              <div class="atlas-overlay atlas-problem-pop" id="atlas-problem-pop"></div>
-              <div class="atlas-overlay atlas-ov-legend" id="atlas-legend"></div>
-              <div class="atlas-empty" id="atlas-empty" style="display:none"></div>
-            </div>
-            </div>
-            <div class="atlas-core atlas-v2" id="atlas-core"></div>
-          </div>
-          <div class="atlas-inspector" id="atlas-inspector"></div>
         </div>
       </section>
 
@@ -1379,10 +1326,6 @@
 <script src="/app.js"></script>
 <script src="/atlas-facts.js"></script>
 <script src="/atlas-findings.js"></script>
-<script src="/atlas-switch.js"></script>
-<script src="/atlas-planes.js"></script>
-<script src="/atlas-map.js"></script>
-<script src="/atlas.js"></script>
 <script src="/confirm.js"></script>
 <script src="/desk.js"></script>
 <script src="/bench.js"></script>

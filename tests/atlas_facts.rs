@@ -1,5 +1,5 @@
 //! Guards over the Atlas tab's scripts that need no browser: they read only,
-//! put a reply's text into the page as text, and stay apart from the old map.
+//! put a reply's text into the page as text, and are loaded in order.
 //! What the views show is checked by `tests/browser/drive_atlas_facts.py`.
 
 const FACTS_JS: &str = include_str!("../assets/atlas-facts.js");
@@ -24,10 +24,7 @@ fn the_only_request_with_a_body_is_a_question() {
 }
 
 #[test]
-fn the_views_know_nothing_of_the_old_map() {
-    for js in [FACTS_JS, FINDINGS_JS] {
-        assert!(!js.contains("map-on") && !js.contains("__atlas") && !js.contains("/graph"));
-    }
+fn the_findings_view_is_loaded_after_the_lookups() {
     let at = |script: &str| INDEX_HTML.find(script).unwrap_or_else(|| panic!("index.html loads no {script}"));
     assert!(at("/atlas-facts.js") < at("/atlas-findings.js"), "the findings view is drawn with atlas-facts.js's parts");
 }

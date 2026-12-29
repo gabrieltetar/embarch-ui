@@ -84,17 +84,10 @@ const APP_JS: &str = include_str!("../assets/app.js");
 /// The Atlas tab: what asks and draws the lookups, and its Findings and Waiting views.
 const ATLAS_FACTS_JS: &str = include_str!("../assets/atlas-facts.js");
 const ATLAS_FINDINGS_JS: &str = include_str!("../assets/atlas-findings.js");
-/// The way to the old map and back. It goes when the map does.
-const ATLAS_SWITCH_JS: &str = include_str!("../assets/atlas-switch.js");
-/// The Atlas tab's old map, a file of its own: `app.js` is already the shell plus
-/// five tabs, and the map is the one view that is mostly drawing code.
-const ATLAS_JS: &str = include_str!("../assets/atlas.js");
-const ATLAS_MAP_JS: &str = include_str!("../assets/atlas-map.js");
-const ATLAS_PLANES_JS: &str = include_str!("../assets/atlas-planes.js");
 const DESK_JS: &str = include_str!("../assets/desk.js");
 /// The Confirm tab's card, a file of its own (decision 110).
 const CONFIRM_JS: &str = include_str!("../assets/confirm.js");
-/// The Topology tab's bench canvas, a file of its own like the Atlas map.
+/// The Topology tab's bench canvas, a file of its own like the Atlas tab's.
 const BENCH_JS: &str = include_str!("../assets/bench.js");
 /// The bench editor's part editor: a dialog of its own over the canvas, in a
 /// file of its own so the canvas and the editor change apart.
@@ -362,10 +355,6 @@ fn app(state: AppState) -> Router {
         .route("/app.js", get(app_js))
         .route("/atlas-facts.js", get(atlas_facts_js))
         .route("/atlas-findings.js", get(atlas_findings_js))
-        .route("/atlas-switch.js", get(atlas_switch_js))
-        .route("/atlas.js", get(atlas_js))
-        .route("/atlas-map.js", get(atlas_map_js))
-        .route("/atlas-planes.js", get(atlas_planes_js))
         .route("/desk.js", get(desk_js))
         .route("/confirm.js", get(confirm_js))
         .route("/bench.js", get(bench_js))
@@ -542,21 +531,12 @@ fn app(state: AppState) -> Router {
                 .put(study_designer::api_protocol_write)
                 .delete(study_designer::api_protocol_delete),
         )
-        .route("/api/atlas", get(atlas::api_index))
         .route("/api/atlas/trees", get(atlas::api_trees))
         .route("/api/atlas/ask", post(atlas::api_ask))
         .route("/api/atlas/waiting", get(atlas::api_waiting))
         .route("/api/atlas/names", get(atlas::api_names))
         .route("/api/atlas/source/page", get(atlas::api_source_page))
         .route("/api/atlas/source/code", get(atlas::api_source_code))
-        .route("/api/atlas/code", get(atlas::api_code))
-        .route("/api/atlas/doc/{doc}/{*file}", get(atlas::api_doc_file))
-        .route("/api/atlas/{id}/graph", get(atlas::api_graph))
-        .route("/api/atlas/{id}/flight", get(atlas::api_flight))
-        .route("/api/atlas/{id}/config/{key}", get(atlas::api_config))
-        .route("/api/atlas/{id}/platform/{key}", get(atlas::api_platform_preview))
-        .route("/api/atlas/{id}/page/{doc}/{page}", get(atlas::api_page))
-        .route("/api/atlas/{id}/pdf/{doc}", get(atlas::api_pdf))
         .route("/api/logs/recent", get(api_logs_recent))
         .route("/api/logs/events", get(api_logs_events))
         .route("/api/build/survey", get(firmware_build::api_build_survey))
@@ -577,8 +557,8 @@ fn app(state: AppState) -> Router {
 /// Discard, Open chat or Start work. So every response says it may not be
 /// framed: `frame-ancestors` for browsers that read CSP, `X-Frame-Options`
 /// for any that do not. `'none'` rather than `'self'`: no page of this UI
-/// frames another (the Atlas tab opens a PDF in a new window), and the
-/// launcher opens the UI in the system browser, not in a VS Code webview.
+/// frames another, and the launcher opens the UI in the system browser, not
+/// in a VS Code webview.
 async fn deny_framing(mut resp: Response) -> Response {
     let headers = resp.headers_mut();
     headers.append(header::CONTENT_SECURITY_POLICY, header::HeaderValue::from_static("frame-ancestors 'none'"));
@@ -713,22 +693,6 @@ async fn atlas_facts_js(headers: header::HeaderMap) -> Response {
 
 async fn atlas_findings_js(headers: header::HeaderMap) -> Response {
     revalidating_asset(&headers, "text/javascript; charset=utf-8", ATLAS_FINDINGS_JS.as_bytes())
-}
-
-async fn atlas_switch_js(headers: header::HeaderMap) -> Response {
-    revalidating_asset(&headers, "text/javascript; charset=utf-8", ATLAS_SWITCH_JS.as_bytes())
-}
-
-async fn atlas_js(headers: header::HeaderMap) -> Response {
-    revalidating_asset(&headers, "text/javascript; charset=utf-8", ATLAS_JS.as_bytes())
-}
-
-async fn atlas_map_js(headers: header::HeaderMap) -> Response {
-    revalidating_asset(&headers, "text/javascript; charset=utf-8", ATLAS_MAP_JS.as_bytes())
-}
-
-async fn atlas_planes_js(headers: header::HeaderMap) -> Response {
-    revalidating_asset(&headers, "text/javascript; charset=utf-8", ATLAS_PLANES_JS.as_bytes())
 }
 
 async fn bench_js(headers: header::HeaderMap) -> Response {

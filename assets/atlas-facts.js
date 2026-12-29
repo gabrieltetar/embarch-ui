@@ -461,6 +461,27 @@
     ];
   };
 
+  // ---------------------------------------------------------------- links of the old map
+  /** The kinds of the old map's addresses that have another name now. The others kept theirs, or name nothing the atlas holds. */
+  const OLD_KIND = { hw: "part", dt: "node", code: "unit", api: "symb", cfg: "sym" };
+
+  /** `#atlas?focus=<address>`: what the atlas calls that thing now, or null. Only a name `about` answers is passed on. */
+  function named(focus) {
+    const old = kindOf(focus), kind = OLD_KIND[old] || old;
+    const name = old === "code" ? nameOf(nameOf(focus)) : nameOf(focus);      // a module's root folder is no part of its name now
+    const found = names.rows.filter(([a, given]) => kindOf(a) === kind && (a === `${kind}:${name}` || given.includes(name)));
+    return found.length > 1 ? name : found.length ? found[0][0] : null;
+  }
+
+  views.old = async function (view, live) {
+    await readNames();
+    if (!live()) return null;
+    const thing = named(view.focus);
+    go(thing ? { view: "reply", tool: "about", args: { thing } } : { view: "overview" }, true);
+    if (!thing) say(`The link is from the old map and names ${view.focus}. The atlas has nothing by that name, so this is the overview.`);
+    return null;
+  };
+
   // ---------------------------------------------------------------- the source pane
   let sourceTurn = 0, opener = null;
 
@@ -655,9 +676,16 @@
   });
 
   // `#atlas?ask=<tool>&<its arguments>&tree=<worktree>&state=<fs-id>`: a link of the chat.
+  // Any other parameter is of the old map, whose links are still in chats and reports.
   document.addEventListener("embarch:route", (e) => {
     const { tab, params } = e.detail || {};
-    if (tab !== "atlas" || !params || !params.ask) return;
+    if (tab !== "atlas" || !params || !Object.keys(params).length) return;
+    if (!params.ask) {
+      closeSource();
+      image = null;
+      start(params.focus ? { view: "old", focus: params.focus } : { view: "overview" }, params.tree);
+      return;
+    }
     const { ask: tool, tree: wanted, state, ...args } = params;
     if (!SUBJECT[tool]) {
       document.dispatchEvent(new CustomEvent("embarch:route-note", { detail: { text: `The link asks "${tool}", which is no lookup of the atlas.` } }));

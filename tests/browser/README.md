@@ -57,20 +57,11 @@ registry had forgotten had no reachable provenance or per-tap byte counts).
 python3 tests/browser/drive_live.py <a completed study_id with an outpost tap>
 ```
 
-`drive_atlas_facts.py` drives the Atlas tab's lookups, Findings and Waiting on a made-up project (`atlas_facts_project.py`), with the `embarch-atlas` checkout `EMBARCH_ATLAS_REPO` names (1.0 or later; `EMBARCH_ATLAS_PYTHON` is its Python). It compares rows, cites, provenance, freshness, walk edges, end state and counts with the replies, then checks stale rows, stopped paths, misses, the source pane, the chat's links, the keyboard, and that nothing in the project was written. `SHOTS=<folder>` keeps a screenshot of each view in both themes. The other `drive_atlas*.py` drive the old map, which `#atlas?view=map` opens.
+`drive_atlas_facts.py` drives the Atlas tab's lookups, Findings and Waiting on a made-up project (`atlas_facts_project.py`), with the `embarch-atlas` checkout `EMBARCH_ATLAS_REPO` names (1.0 or later; `EMBARCH_ATLAS_PYTHON` is its Python). It compares rows, cites, provenance, freshness, walk edges, end state and counts with the replies, then checks stale rows, stopped paths, misses, the source pane, the chat's links and the old map's, the keyboard, and that nothing in the project was written. `SHOTS=<folder>` keeps a screenshot of each view in both themes.
 
 `drive_atlas_same_answer.py` is the check that the engineer and the agent get the same answer: twelve questions on that project, each put to `embarch-atlas mcp` and to the tab. The agent's text and the page are read into one form and must be equal, in the same order. It takes the same two variables; its docstring names the few things the tab adds.
 
 `drive_page_cache.py` checks that a page the browser keeps for Back holds no event stream, and that each stream is open again and heard when Back shows the page. It needs no atlas. Firefox may load the page again instead of keeping it; the second half is then skipped, and says so.
-
-`drive_atlas_map.py` drives the Atlas tab's map of a schema-2 atlas: the invented PL-1 fixture in `tests/fixtures/atlas/pl1/`, on its own project and its own embarch-ui, as `drive_atlas.py` does for the schema-1 layered view. It checks the first screen, the four altitude levels on both drawn planes, the provenance outlines, the why panel, the lenses, the search, the problems walk and every `#atlas?focus=` address.
-
-`drive_atlas_organizer.py` drives the same map on a schema-3 atlas, the organized floor: `graph.v3.json` and variants it builds from it (a moved floor with a card and a history link, a synthetic core of 60 groups, a schema-4 file, the schema-2 file). It checks that the tab opens on `map.home` with every top-level tile in view, that `f` goes to `map.core` and back, the zone headings and their drafted counts, the tier tags, the heavy core outlines, the origin mark, the chain ribbon and its breaks, the peripheral blocks and the origin tile's faces, the panel in `map.panel` order with the story, the moved notice, the `atlas=` parameter of a link, the 60-group budget and the refusal of an unknown schema. A key walk over the fixture's neighbour table checks, move for move, that the tab visits what the table's rows say, that the breadcrumb is the `up` chain and that the core sample is drawn from the `below` and `above` chains.
- The engine's build B (`graph.v3.changed.json`, with `changes` against build A, the main fixture) checks "changed since": the picker in the stack, the served `changed` lens marking exactly its entities, the ghost of the removed part at its tombstone, the changed rung in the why panel, a member's was → now badge, "no change" when an atlas is picked against itself, and the `join` command for any other atlas.
-
-
-
-
 
 `drive_time_chart_caps.py` (ui/086) checks that a capped sample strip and a live mark lane opened after the ring dropped marks each show a note, and an uncapped one shows none. It needs `stub_core.py`'s `CAPPED` and `LIVEBIG` studies (opened by id, not listed) and a freshly started UI.
 
@@ -177,23 +168,6 @@ It is **not** a second implementation of embarch-core and must not grow into
 one: it serves fixed JSON, and every route it answers is one the Live Study tab
 actually calls. Where a behaviour depends on what embarch-core really does, the
 bench is the test.
-
-`drive_atlas.py` drives the Atlas tab. It brings its own project: a throwaway
-git repo, an `embarch/atlas/` holding one atlas pinned to that repo's commit,
-whose `graph.json` is `tests/fixtures/atlas/graph.json` — the synthetic
-two-board product from `embarch-atlas`'s own tests, never a real one — and a
-hand-written one-page PDF for every source document. It starts its own
-release binary (no Core: the tab makes no Core call) and checks that every
-part is drawn as a symbol, a box shows pin names rather than numbers, a pin's
-label carries the net and the firmware's name for it, selecting a part draws
-its wires, and a net, a problem, a code citation and a page render open in
-the inspector.
-
-```sh
-cargo build --release
-geckodriver --port 4444 &
-python3 tests/browser/drive_atlas.py
-```
 
 `drive_links.py` drives the links into the page that say what to show
 (`embarch-ui` decision 58): `#desk?item=…`, `#live-study?study=…` and

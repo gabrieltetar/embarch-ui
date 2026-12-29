@@ -202,7 +202,6 @@ def main():
         before = snapshot(fw)
         p = Page()
         check("the tab opens on the overview", p.load() and "Hull board" in p.text() and "img:app, img:loader" in p.text() and "feat:beacon" in p.text(), p.text())
-        check("the old map stays closed", p.js("return document.querySelector('.atlas').offsetParent === null && window.__atlas.state().atlas === null"))
         p.shot("overview")
         lookups(p, fw)
 
@@ -313,12 +312,22 @@ def main():
         p.load("#atlas?" + urllib.parse.urlencode({"ask": "about", "thing": "part:hull:U4", "tree": fw}))
         check("a link opens in a fresh page", "part:hull:U4" in p.text(".af-head"), p.text())
 
-        # the old map, beside it
-        p.js("document.querySelector('.af-end .atlas-switch').click()")
-        check("the old map opens from its button", p.wait("return document.querySelector('.atlas').offsetParent !== null && document.querySelector('.af').offsetParent === null"))
-        p.shot("old-map")
-        p.js("document.querySelector('.atlas .atlas-switch').click()")
-        check("and closes", p.js("return document.querySelector('.atlas').offsetParent === null && document.querySelector('.af').offsetParent !== null"))
+        # links of the old map
+        for focus, thing in [("hw:hull:U4", "part:hull:U4"), ("net:hull:LAMP_EN", "net:hull:LAMP_EN"), ("pad:hull:U4-7", "pad:hull:U4:7"), ("pin:PB4", "pin:stm32g071:PB4"),
+                             ("periph:TIM3", "periph:stm32g071:TIM3"), ("dt:lamp_en", "node:app:/leds/lamp_en"), ("code:fw:app/src/beacon.c", "unit:app:app/src/beacon.c"),
+                             ("feat:beacon", "feat:beacon"), ("grp:hull:lamp-drive", "grp:hull:lamp-drive"), ("req:REQ-7", "req:REQ-7")]:
+            p.link(focus=focus, atlas="app@0123456789ab", mark="net:hull:GND")
+            check(f"an old link to {focus} opens {thing}", p.js("return atlasFacts.state().view.args.thing") == thing and thing in p.text(".af-head")
+                  and p.rows() and p.js("return document.getElementById('af-notice').hidden"), p.text())
+        for focus in ("hw:hull:QQ9", "hw:attic:U4", "ext:charger", "prob:M1", "nonsense", "<img src=x onerror=window.pwned=1>"):
+            p.link(focus=focus)
+            check(f"an old link to {focus} opens the overview and says so", "What the atlas holds here" in p.text() and focus in p.text("#af-notice")
+                  and p.js("return !window.pwned && !document.querySelector('#af-page [role=alert]')"), p.text())
+        for params in ({"view": "map"}, {"lens": "proposed", "plane": "code"}, {"panel": "violations"}):
+            p.link(**params)
+            check(f"an old link with only {params} opens the overview", "What the atlas holds here" in p.text() and p.js("return document.getElementById('af-notice').hidden"), p.text())
+        p.load("#atlas?focus=hw:hull:U4")
+        check("an old link opens in a fresh page", p.wait("return (atlasFacts.state().view.args || {}).thing === 'part:hull:U4'") and p.ready() and "part:hull:U4" in p.text(".af-head"), p.text())
         check("nothing was written in the project", snapshot(fw) == before, [x for x in snapshot(fw) if x not in before][:5])
 
         # an edit
