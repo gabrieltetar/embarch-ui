@@ -11,16 +11,27 @@
 //! The one thing written is a render cache of PDF pages, under the atlas
 //! directory's existing `cache/`, so a page cited twice is rendered once.
 //! It is presentation, not atlas content: deleting it loses nothing.
+//!
+//! **The second half of this file serves the 1.0 atlas** (`embarch-atlas/UI_design.md`):
+//! it asks `embarch-atlas serve --data` the six lookups an agent asks, and
+//! opens the files a reply cited. It writes nothing in the project at all:
+//! what the server keeps (misses, verdicts of its store check) goes to this
+//! UI's own state folder ([`Servers::own_folder`]), and a page is rendered
+//! to a pipe. The routes above go when the old map does.
 
-use std::path::{Path as FsPath, PathBuf};
-use std::sync::Mutex;
-use std::time::SystemTime;
+use std::collections::{HashMap, HashSet};
+use std::path::{Component, Path as FsPath, PathBuf};
+use std::process::Stdio;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant, SystemTime};
 
 use axum::extract::{Path, Query, State};
 use axum::http::{header, StatusCode};
 use axum::response::{IntoResponse, Json, Response};
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{json, Value};
+use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 
 use crate::AppState;
 
@@ -413,12 +424,622 @@ pub async fn api_code(State(state): State<AppState>, Query(q): Query<CodeQuery>)
         .map(|(i, l)| (i as u32 + 1, l.to_string()))
         .filter(|(n, _)| *n >= lo && *n <= line + 6)
         .collect();
-    let abs_s = abs.to_string_lossy().into_owned();
-    let link = match std::env::var("WSL_DISTRO_NAME") {
-        Ok(distro) if !distro.is_empty() => format!("vscode://vscode-remote/wsl+{distro}{abs_s}:{line}"),
-        _ => format!("vscode://file{abs_s}:{line}"),
-    };
+    let link = editor_link(&abs, line);
     Json(CodeExcerpt { path: q.path, line: q.line, lines, state: state_name, link }).into_response()
+}
+
+/// A link that opens a file at a line in VS Code, through WSL's remote when this runs there.
+fn editor_link(file: &FsPath, line: u32) -> String {
+    let file = file.to_string_lossy();
+    match std::env::var("WSL_DISTRO_NAME") {
+        Ok(distro) if !distro.is_empty() => format!("vscode://vscode-remote/wsl+{distro}{file}:{line}"),
+        _ => format!("vscode://file{file}:{line}"),
+    }
+}
+
+// ---------------------------------------------------------------- the 1.0 atlas: one server per working tree
+
+/// The lookups `embarch-atlas serve` has. No other name reaches it.
+const TOOLS: [&str; 6] = ["about", "net", "fw", "code", "search", "findings"];
+/// Servers alive at once: the tree the engineer is in, and the one compared with it.
+const MOST_SERVERS: usize = 2;
+const IDLE: Duration = Duration::from_secs(600);
+/// One call, its server's start and index included. Past it the server is ended.
+const CALL_LIMIT: Duration = Duration::from_secs(120);
+const RENDER_LIMIT: Duration = Duration::from_secs(30);
+/// How much of a failed command's stderr an answer quotes.
+const STDERR_KEPT: usize = 2000;
+const MOST_LINES: u32 = 400;
+const MOST_TEXT: u64 = 16 << 20;
+
+/// A refusal before it is a response: small enough to return as an error.
+type Refusal = (StatusCode, String);
+
+/// Why a question has no answer.
+#[derive(Debug)]
+enum Failure {
+    /// The server refused the call: an argument it does not take, an image it does not hold.
+    Refused(String),
+    /// `embarch-atlas` is missing, too old, or ended before it answered.
+    Down(String),
+    Slow,
+}
+
+impl IntoResponse for Failure {
+    fn into_response(self) -> Response {
+        match self {
+            Failure::Refused(why) => refuse(StatusCode::BAD_REQUEST, why),
+            Failure::Down(why) => refuse(StatusCode::BAD_GATEWAY, why),
+            Failure::Slow => refuse(StatusCode::GATEWAY_TIMEOUT, "embarch-atlas took too long, and was stopped"),
+        }
+    }
+}
+
+/// One `embarch-atlas serve --data`. Dropping it kills it; when this UI ends
+/// in any other way, its stdin closes and it ends by itself.
+struct Server {
+    child: tokio::process::Child,
+    stdin: tokio::process::ChildStdin,
+    stdout: BufReader<tokio::process::ChildStdout>,
+    stderr: tokio::task::JoinHandle<String>,
+    stores: PathBuf,
+    asked: u64,
+}
+
+impl Server {
+    /// One JSON-RPC call. `None`: the server is gone.
+    async fn call(&mut self, method: &str, params: Value) -> Option<Value> {
+        self.asked += 1;
+        let id = self.asked;
+        self.send(json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params})).await?;
+        let mut line = Vec::new();
+        loop {
+            line.clear();
+            if self.stdout.read_until(b'\n', &mut line).await.ok()? == 0 {
+                return None;
+            }
+            match serde_json::from_slice::<Value>(&line) {
+                Ok(reply) if reply.get("id").and_then(Value::as_u64) == Some(id) => return Some(reply),
+                _ => {}
+            }
+        }
+    }
+
+    async fn send(&mut self, message: Value) -> Option<()> {
+        self.stdin.write_all(format!("{message}\n").as_bytes()).await.ok()?;
+        self.stdin.flush().await.ok()
+    }
+
+    async fn stop(mut self) {
+        let _ = self.child.kill().await;
+    }
+
+    /// What it said before it ended.
+    async fn last_words(mut self) -> String {
+        let _ = self.child.kill().await;
+        tokio::time::timeout(Duration::from_secs(1), self.stderr).await.ok().and_then(Result::ok).unwrap_or_default()
+    }
+}
+
+/// The end of a command's stderr, read to its end so that it never blocks on a full pipe.
+async fn tail(mut from: impl tokio::io::AsyncRead + Unpin) -> String {
+    let (mut kept, mut chunk) = (Vec::new(), [0u8; 4096]);
+    while let Ok(n @ 1..) = from.read(&mut chunk).await {
+        kept.extend_from_slice(&chunk[..n]);
+        let past = kept.len().saturating_sub(STDERR_KEPT);
+        kept.drain(..past);
+    }
+    String::from_utf8_lossy(&kept).trim().to_string()
+}
+
+fn down(said: &str) -> Failure {
+    let said = if said.is_empty() { "it said nothing" } else { said };
+    Failure::Down(format!("embarch-atlas ended before it answered; the Atlas tab needs version 1.0 or later. {said}"))
+}
+
+/// One working tree's place: its server, when one runs.
+struct Slot {
+    tree: PathBuf,
+    used: Mutex<Instant>,
+    held: tokio::sync::Mutex<Held>,
+}
+
+#[derive(Default)]
+struct Held {
+    server: Option<Server>,
+    /// Taken out of the list: whoever waited for it takes a new place.
+    retired: bool,
+}
+
+impl Slot {
+    fn touch(&self) {
+        *self.used.lock().unwrap() = Instant::now();
+    }
+
+    fn used(&self) -> Instant {
+        *self.used.lock().unwrap()
+    }
+}
+
+async fn retire(held: &mut Held) {
+    held.retired = true;
+    if let Some(server) = held.server.take() {
+        server.stop().await;
+    }
+}
+
+/// The working tree of a question and the atlas folder that answers for it.
+#[derive(Clone, Debug)]
+struct Place {
+    tree: PathBuf,
+    /// The clone the worktrees share: a linked worktree has no atlas of its own, and reads this one's.
+    main: PathBuf,
+    atlas: PathBuf,
+}
+
+/// The servers of the open project's working trees, and the files their replies cited.
+pub struct Servers {
+    command: PathBuf,
+    /// This UI's own folder for what `embarch-atlas` keeps while it answers the tab.
+    state: PathBuf,
+    idle: Duration,
+    limit: Duration,
+    slots: tokio::sync::Mutex<Vec<Arc<Slot>>>,
+    cited: Mutex<HashMap<PathBuf, HashSet<String>>>,
+    reaping: AtomicBool,
+}
+
+impl Servers {
+    /// `state`: a per-user folder; the machine's temporary one when there is none.
+    pub fn new(state: Option<PathBuf>) -> Arc<Servers> {
+        let state = state.unwrap_or_else(|| std::env::temp_dir().join("embarch-ui"));
+        Servers::with("embarch-atlas".into(), state.join("atlas"), IDLE, CALL_LIMIT)
+    }
+
+    fn with(command: PathBuf, state: PathBuf, idle: Duration, limit: Duration) -> Arc<Servers> {
+        Arc::new(Servers {
+            command,
+            state,
+            idle,
+            limit,
+            slots: Default::default(),
+            cited: Default::default(),
+            reaping: AtomicBool::new(false),
+        })
+    }
+
+    /// The folder `ATLAS_INDEX_CACHE` names for one atlas. It reads the index
+    /// and the freshness check a load left beside the stores, through links,
+    /// so a first answer is as quick as an agent's; what a server writes (the
+    /// verdict of a store check, its misses) lands here, not in the project.
+    fn own_folder(&self, atlas: &FsPath) -> std::io::Result<PathBuf> {
+        use std::hash::{Hash, Hasher};
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        atlas.hash(&mut h);
+        let own = self.state.join(format!("{:016x}", h.finish()));
+        std::fs::create_dir_all(own.join("checked"))?;
+        #[cfg(unix)]
+        for kind in ["view", "fresh"] {
+            // A link that is there is right: the folder is named after what it links to.
+            match std::os::unix::fs::symlink(atlas.join("states").join(".cache").join(kind), own.join(kind)) {
+                Err(e) if e.kind() != std::io::ErrorKind::AlreadyExists => return Err(e),
+                _ => {}
+            }
+        }
+        Ok(own)
+    }
+
+    /// `embarch-atlas` for one place, with nothing of it writing in the project.
+    fn atlas_command(&self, place: &Place) -> Result<(tokio::process::Command, PathBuf), Failure> {
+        let own = self
+            .own_folder(&place.atlas)
+            .map_err(|e| Failure::Down(format!("the UI's own folder {}: {e}", self.state.display())))?;
+        let mut c = tokio::process::Command::new(&self.command);
+        c.current_dir(&place.tree)
+            .env("ATLAS_INDEX_CACHE", &own)
+            .env("GIT_OPTIONAL_LOCKS", "0")
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .kill_on_drop(true);
+        Ok((c, own))
+    }
+
+    fn spawn(&self, c: &mut tokio::process::Command) -> Result<tokio::process::Child, Failure> {
+        c.spawn().map_err(|e| {
+            Failure::Down(format!("{} does not start ({e}): run embarch-atlas's install.py, and see that the UI's PATH has it", self.command.display()))
+        })
+    }
+
+    async fn start(&self, place: &Place) -> Result<Server, Failure> {
+        let (mut c, own) = self.atlas_command(place)?;
+        let stores = place.atlas.join("states");
+        c.arg("serve").arg("--data").arg("--stores").arg(&stores).arg("--repo").arg(&place.tree);
+        // An absolute path stands as it is; the server adds `tab-` before the name.
+        c.arg("--miss-log").arg(own.join("misses.jsonl")).stdin(Stdio::piped());
+        let mut child = self.spawn(&mut c)?;
+        let (stdin, stdout, stderr) = (child.stdin.take(), child.stdout.take(), child.stderr.take());
+        Ok(Server {
+            stdin: stdin.expect("piped"),
+            stdout: BufReader::new(stdout.expect("piped")),
+            stderr: tokio::spawn(tail(stderr.expect("piped"))),
+            child,
+            stores,
+            asked: 0,
+        })
+    }
+
+    /// The tree's place in the list. A third tree ends the server used longest ago.
+    async fn slot(&self, tree: &FsPath) -> Arc<Slot> {
+        let mut slots = self.slots.lock().await;
+        if let Some(slot) = slots.iter().find(|s| s.tree == tree) {
+            slot.touch();
+            return slot.clone();
+        }
+        while slots.len() >= MOST_SERVERS {
+            let oldest = (0..slots.len()).min_by_key(|&i| slots[i].used()).expect("not empty");
+            let slot = slots.remove(oldest);
+            retire(&mut *slot.held.lock().await).await;
+        }
+        let slot = Arc::new(Slot { tree: tree.to_path_buf(), used: Mutex::new(Instant::now()), held: Default::default() });
+        slots.push(slot.clone());
+        slot
+    }
+
+    /// Ends each server nobody asked for as long as `idle`. One task, for as long as the UI runs.
+    fn reap(self: &Arc<Self>) {
+        if self.reaping.swap(true, Ordering::Relaxed) {
+            return;
+        }
+        let (servers, idle) = (Arc::downgrade(self), self.idle);
+        tokio::spawn(async move {
+            loop {
+                tokio::time::sleep(idle / 10).await;
+                let Some(servers) = servers.upgrade() else { return };
+                let mut slots = servers.slots.lock().await;
+                let mut kept = Vec::new();
+                for slot in slots.drain(..) {
+                    match slot.held.try_lock() {
+                        Ok(mut held) if slot.used().elapsed() >= idle => retire(&mut held).await,
+                        _ => kept.push(slot.clone()),
+                    }
+                }
+                *slots = kept;
+            }
+        });
+    }
+
+    /// One lookup's reply as data. A server that died is started again, once.
+    async fn ask(self: &Arc<Self>, place: &Place, tool: &str, args: &Value) -> Result<Value, Failure> {
+        self.reap();
+        loop {
+            let slot = self.slot(&place.tree).await;
+            let mut held = slot.held.lock().await;
+            if held.retired {
+                continue;
+            }
+            let got = tokio::time::timeout(self.limit, self.ask_held(&mut held, place, tool, args)).await;
+            slot.touch();
+            let reply = match got {
+                Ok(reply) => reply?,
+                Err(_) => {
+                    if let Some(server) = held.server.take() {
+                        server.stop().await;
+                    }
+                    return Err(Failure::Slow);
+                }
+            };
+            drop(held);
+            self.note_cited(&place.tree, &reply);
+            return Ok(reply);
+        }
+    }
+
+    async fn ask_held(&self, held: &mut Held, place: &Place, tool: &str, args: &Value) -> Result<Value, Failure> {
+        let mut said = String::new();
+        for _ in 0..2 {
+            if held.server.as_ref().is_some_and(|s| s.stores != place.atlas.join("states")) {
+                held.server.take().expect("just seen").stop().await;
+            }
+            if held.server.is_none() {
+                let server = held.server.insert(self.start(place).await?);
+                let hello = json!({"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "embarch-ui", "version": env!("CARGO_PKG_VERSION")}});
+                if server.call("initialize", hello).await.is_some() {
+                    let _ = server.send(json!({"jsonrpc": "2.0", "method": "notifications/initialized"})).await;
+                }
+            }
+            let server = held.server.as_mut().expect("started");
+            let Some(mut reply) = server.call("tools/call", json!({"name": tool, "arguments": args})).await else {
+                said = held.server.take().expect("started").last_words().await;
+                continue;
+            };
+            if let Some(data) = reply.pointer_mut("/result/structuredContent") {
+                return Ok(data.take());
+            }
+            let text = reply.pointer("/result/content/0/text").or_else(|| reply.pointer("/error/message"));
+            let text = text.and_then(Value::as_str).unwrap_or("no reason given").to_string();
+            return Err(match reply.pointer("/result/isError") {
+                Some(Value::Bool(true)) => Failure::Refused(text),
+                _ => Failure::Down(format!("embarch-atlas answered with no data: {text}")),
+            });
+        }
+        Err(down(&said))
+    }
+
+    /// Remember the files of a reply's cites. Its `args` are not looked at: they are what the browser sent.
+    fn note_cited(&self, tree: &FsPath, reply: &Value) {
+        fn files(v: &Value, out: &mut HashSet<String>) {
+            match v {
+                Value::Object(o) => {
+                    if let (Some(Value::String(_)), Some(Value::String(file))) = (o.get("src"), o.get("file")) {
+                        out.insert(file.clone());
+                    }
+                    o.values().for_each(|x| files(x, out));
+                }
+                Value::Array(a) => a.iter().for_each(|x| files(x, out)),
+                _ => {}
+            }
+        }
+        let mut cited = self.cited.lock().unwrap();
+        let out = cited.entry(tree.to_path_buf()).or_default();
+        for part in ["rows", "walks"] {
+            files(&reply[part], out);
+        }
+    }
+
+    fn was_cited(&self, tree: &FsPath, file: &str) -> bool {
+        self.cited.lock().unwrap().get(tree).is_some_and(|files| files.contains(file))
+    }
+
+    /// One run of a read-only verb that prints JSON.
+    async fn run(&self, place: &Place, verb: &[&str]) -> Result<Vec<u8>, Failure> {
+        let (mut c, _) = self.atlas_command(place)?;
+        c.arg("--atlas-dir").arg(&place.atlas).args(verb);
+        let child = self.spawn(&mut c)?;
+        let out = tokio::time::timeout(self.limit, child.wait_with_output()).await.map_err(|_| Failure::Slow)?;
+        let out = out.map_err(|e| Failure::Down(format!("embarch-atlas: {e}")))?;
+        if !out.status.success() {
+            let said = tail(&out.stderr[..]).await;
+            return Err(Failure::Down(format!("embarch-atlas {} failed: {said}", verb[0])));
+        }
+        match serde_json::from_slice::<serde::de::IgnoredAny>(&out.stdout) {
+            Ok(_) => Ok(out.stdout),
+            Err(e) => Err(Failure::Down(format!("embarch-atlas {} printed no JSON: {e}", verb[0]))),
+        }
+    }
+}
+
+#[derive(Serialize, Debug, PartialEq)]
+struct Tree {
+    path: PathBuf,
+    commit: Option<String>,
+    branch: Option<String>,
+    /// The project the UI has open, which a question without a tree is asked of.
+    open: bool,
+}
+
+/// The working trees of the open project, and the clone they share (git lists it first).
+fn trees(project: &FsPath) -> (Vec<Tree>, PathBuf) {
+    let open = project.canonicalize().unwrap_or_else(|_| project.to_path_buf());
+    let listed = git(project, &["worktree", "list", "--porcelain", "-z"]).filter(|o| o.status.success());
+    let text = listed.map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default();
+    let (mut found, mut main): (Vec<Tree>, Option<PathBuf>) = (Vec::new(), None);
+    for record in text.split("\0\0") {
+        let (mut path, mut commit, mut branch, mut usable) = (None, None, None, true);
+        for line in record.split('\0') {
+            match line.split_once(' ').unwrap_or((line, "")) {
+                ("worktree", p) => path = FsPath::new(p).canonicalize().ok(),
+                ("HEAD", c) => commit = Some(c.to_string()),
+                ("branch", b) => branch = Some(b.trim_start_matches("refs/heads/").to_string()),
+                ("bare" | "prunable", _) => usable = false,
+                _ => {}
+            }
+        }
+        let Some(path) = path else { continue };
+        main.get_or_insert_with(|| path.clone());
+        if usable {
+            found.push(Tree { open: path == open, path, commit, branch });
+        }
+    }
+    if !found.iter().any(|t| t.open) {
+        found.insert(0, Tree { path: open.clone(), commit: git_line(project, &["rev-parse", "HEAD"]), branch: None, open: true });
+    }
+    (found, main.unwrap_or(open))
+}
+
+/// The place a request names, or its refusal: a tree is one git lists for the open project, spelled as `trees` spells it.
+fn place(state: &AppState, tree: Option<&str>) -> Result<Place, Refusal> {
+    let Some(project) = state.study_designer.repo_path() else {
+        return Err((StatusCode::NOT_FOUND, NO_PROJECT.into()));
+    };
+    place_in(&project, tree).ok_or_else(|| (StatusCode::FORBIDDEN, "not a working tree of the open project".into()))
+}
+
+fn place_in(project: &FsPath, tree: Option<&str>) -> Option<Place> {
+    let (listed, main) = trees(project);
+    let tree = listed.into_iter().find(|t| tree.map_or(t.open, |asked| t.path.as_os_str() == asked))?.path;
+    let atlas = |of: &FsPath| of.join("embarch").join("atlas");
+    let own = atlas(&tree);
+    let atlas = if own.is_dir() { own } else { atlas(&main) };
+    Some(Place { tree, main, atlas })
+}
+
+/// The folders a cited file may lie in: the working tree, the clone, the
+/// atlas, and what the stores were made from (the documents' folder, shared
+/// libraries, the toolchain, Zephyr and its modules).
+fn allowed_roots(place: &Place) -> Vec<PathBuf> {
+    let mut named: Vec<PathBuf> = Vec::new();
+    for state in std::fs::read_dir(place.atlas.join("states")).into_iter().flatten().flatten() {
+        let request = std::fs::read(state.path().join("request.json")).ok();
+        let request: Value = request.and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+        let shared = request.pointer("/hardware/shared").and_then(Value::as_array).into_iter().flatten().map(|s| s.get("atlas"));
+        let of = [request.pointer("/hardware/fw_path"), request.pointer("/hardware/atlas"), request.get("toolchain")];
+        named.extend(of.into_iter().chain(shared).flatten().filter_map(Value::as_str).map(PathBuf::from));
+        let build = state.path().join("build");
+        let read = |name: &str| std::fs::read(build.join(name)).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();
+        let cache = read("CMakeCache.txt");
+        named.extend(cache.lines().filter_map(|l| l.strip_prefix("ZEPHYR_BASE:")?.split_once('=')).map(|(_, p)| PathBuf::from(p)));
+        // `"name":"path":"cmake folder"`
+        named.extend(read("zephyr_modules.txt").lines().filter_map(|l| l.split('"').nth(3)).map(PathBuf::from));
+    }
+    let home = std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" }).map(PathBuf::from).and_then(|h| h.canonicalize().ok());
+    let narrow = |root: &PathBuf| root.components().any(|c| matches!(c, Component::Normal(_))) && !home.as_ref().is_some_and(|h| h.starts_with(root));
+    let named = named.into_iter().filter(|p| p.is_absolute()).filter_map(|p| p.canonicalize().ok()).filter(narrow);
+    [&place.tree, &place.main, &place.atlas].into_iter().filter_map(|p| p.canonicalize().ok()).chain(named).collect()
+}
+
+/// The real path of a file a reply cited, or the refusal. Links are followed
+/// first, so one that leads out of the allowed folders opens nothing.
+fn cited_file(servers: &Servers, place: &Place, file: &str) -> Result<PathBuf, Refusal> {
+    if !servers.was_cited(&place.tree, file) {
+        return Err((StatusCode::FORBIDDEN, "no reply of this tree cited that file: ask first".into()));
+    }
+    let Ok(real) = FsPath::new(file).canonicalize() else {
+        return Err((StatusCode::NOT_FOUND, "the cited file is not on this machine any more".into()));
+    };
+    if !allowed_roots(place).iter().any(|root| real.starts_with(root)) {
+        return Err((StatusCode::FORBIDDEN, "the cited file lies outside the project and the folders its atlas was made from".into()));
+    }
+    if !real.is_file() {
+        return Err((StatusCode::NOT_FOUND, "the cited path is not a file".into()));
+    }
+    Ok(real)
+}
+
+/// `GET /api/atlas/trees` — the working trees a question can be asked of.
+pub async fn api_trees(State(state): State<AppState>) -> Response {
+    match state.study_designer.repo_path() {
+        Some(project) => Json(trees(&project).0).into_response(),
+        None => refuse(StatusCode::NOT_FOUND, NO_PROJECT),
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Ask {
+    tool: String,
+    #[serde(default)]
+    args: serde_json::Map<String, Value>,
+    tree: Option<String>,
+}
+
+/// `POST /api/atlas/ask` `{tool, args, tree}` — one lookup, answered with the
+/// server's reply as data (`embarch-atlas`'s `schemas/factstore/reply.schema.json`).
+pub async fn api_ask(State(state): State<AppState>, Json(q): Json<Ask>) -> Response {
+    if !TOOLS.contains(&q.tool.as_str()) {
+        return refuse(StatusCode::BAD_REQUEST, format!("not a lookup: the atlas has {}", TOOLS.join(", ")));
+    }
+    let place = match place(&state, q.tree.as_deref()) {
+        Ok(place) => place,
+        Err(refused) => return refused.into_response(),
+    };
+    let servers = state.atlas.clone();
+    // A task of its own: a browser that goes away must not leave half a reply in the pipe.
+    let asked = tokio::spawn(async move { servers.ask(&place, &q.tool, &Value::Object(q.args)).await });
+    match asked.await {
+        Ok(Ok(reply)) => Json(reply).into_response(),
+        Ok(Err(failure)) => failure.into_response(),
+        Err(e) => refuse(StatusCode::INTERNAL_SERVER_ERROR, format!("the question was dropped: {e}")),
+    }
+}
+
+#[derive(Deserialize)]
+pub struct TreeQuery {
+    tree: Option<String>,
+}
+
+async fn printed_json(state: &AppState, tree: Option<&str>, verb: &[&str]) -> Response {
+    let place = match place(state, tree) {
+        Ok(place) => place,
+        Err(refused) => return refused.into_response(),
+    };
+    match state.atlas.run(&place, verb).await {
+        Ok(text) => ([(header::CONTENT_TYPE, "application/json")], text).into_response(),
+        Err(failure) => failure.into_response(),
+    }
+}
+
+/// `GET /api/atlas/waiting?tree=` — what waits for the engineer: `relay open --json`, as printed.
+pub async fn api_waiting(State(state): State<AppState>, Query(q): Query<TreeQuery>) -> Response {
+    printed_json(&state, q.tree.as_deref(), &["relay", "open", "--json"]).await
+}
+
+/// `GET /api/atlas/names?tree=` — `[address, [names], cite]` a fact, for the ask box: `names --json`, as printed.
+pub async fn api_names(State(state): State<AppState>, Query(q): Query<TreeQuery>) -> Response {
+    printed_json(&state, q.tree.as_deref(), &["names", "--json"]).await
+}
+
+#[derive(Deserialize)]
+pub struct SourcePage {
+    tree: Option<String>,
+    file: String,
+    page: u32,
+}
+
+/// `GET /api/atlas/source/page?tree=&file=&page=` — one page of a cited PDF as a PNG.
+pub async fn api_source_page(State(state): State<AppState>, Query(q): Query<SourcePage>) -> Response {
+    let file = match place(&state, q.tree.as_deref()).and_then(|place| cited_file(&state.atlas, &place, &q.file)) {
+        Ok(file) => file,
+        Err(refused) => return refused.into_response(),
+    };
+    let mut magic = [0u8; 5];
+    let is_pdf = match tokio::fs::File::open(&file).await {
+        Ok(mut f) => f.read_exact(&mut magic).await.is_ok() && &magic == b"%PDF-",
+        Err(e) => return refuse(StatusCode::INTERNAL_SERVER_ERROR, format!("{}: {e}", file.display())),
+    };
+    if !is_pdf || q.page == 0 {
+        return refuse(StatusCode::BAD_REQUEST, "not a page of a PDF");
+    }
+    let page = q.page.to_string();
+    let render = tokio::process::Command::new("pdftoppm")
+        .args(["-r", &PAGE_DPI.to_string(), "-png", "-singlefile", "-f", &page, "-l", &page])
+        .arg(&file)
+        .stdin(Stdio::null())
+        .kill_on_drop(true)
+        .output();
+    match tokio::time::timeout(RENDER_LIMIT, render).await {
+        Err(_) => refuse(StatusCode::GATEWAY_TIMEOUT, "pdftoppm took too long, and was stopped"),
+        Ok(Err(e)) => refuse(StatusCode::INTERNAL_SERVER_ERROR, format!("pdftoppm: {e}")),
+        Ok(Ok(o)) if o.stdout.starts_with(b"\x89PNG") => {
+            ([(header::CONTENT_TYPE, "image/png"), (header::CACHE_CONTROL, "private, max-age=300")], o.stdout).into_response()
+        }
+        Ok(Ok(o)) => refuse(StatusCode::NOT_FOUND, format!("page {page} does not render: {}", String::from_utf8_lossy(&o.stderr).trim())),
+    }
+}
+
+#[derive(Deserialize)]
+pub struct SourceCode {
+    tree: Option<String>,
+    file: String,
+    line: Option<u32>,
+    end: Option<u32>,
+}
+
+/// `GET /api/atlas/source/code?tree=&file=&line=&end=` — the cited lines of a
+/// text file as it is now, a few either side. Whether it moved since the store
+/// was built is the reply's `mark`, not worked out again here.
+pub async fn api_source_code(State(state): State<AppState>, Query(q): Query<SourceCode>) -> Response {
+    let file = match place(&state, q.tree.as_deref()).and_then(|place| cited_file(&state.atlas, &place, &q.file)) {
+        Ok(file) => file,
+        Err(refused) => return refused.into_response(),
+    };
+    let size = tokio::fs::metadata(&file).await.map(|m| m.len());
+    let bytes = match size {
+        Ok(n) if n > MOST_TEXT => return refuse(StatusCode::PAYLOAD_TOO_LARGE, "the cited file is too large to show"),
+        Ok(_) => tokio::fs::read(&file).await,
+        Err(e) => Err(e),
+    };
+    let bytes = match bytes {
+        Ok(bytes) if bytes.starts_with(b"%PDF-") || bytes.contains(&0) => return refuse(StatusCode::BAD_REQUEST, "not a text file"),
+        Ok(bytes) => bytes,
+        Err(e) => return refuse(StatusCode::INTERNAL_SERVER_ERROR, format!("{}: {e}", file.display())),
+    };
+    let line = q.line.unwrap_or(1).max(1);
+    let end = q.end.unwrap_or(line).clamp(line, line.saturating_add(MOST_LINES));
+    let (from, to) = (line.saturating_sub(3).max(1), end.saturating_add(6));
+    let text = String::from_utf8_lossy(&bytes);
+    let lines: Vec<(u32, &str)> = (1..).zip(text.lines()).skip(from as usize - 1).take_while(|(n, _)| *n <= to).collect();
+    Json(json!({"file": q.file, "line": q.line, "end": q.end, "lines": lines, "link": editor_link(&file, line)})).into_response()
 }
 
 #[cfg(test)]
@@ -476,5 +1097,82 @@ mod tests {
         assert!(!valid_doc_id("../hardware"));
         assert!(!valid_doc_id("a/b"));
         assert!(!valid_doc_id(""));
+    }
+
+    /// A command that says its pid and a call's thing, sleeps when told to, and lives until its stdin closes.
+    #[cfg(unix)]
+    fn stand_in(name: &str, idle: Duration, limit: Duration) -> (Arc<Servers>, Place, PathBuf) {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("embarch-ui-servers-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("fw/embarch/atlas")).unwrap();
+        let command = dir.join("embarch-atlas");
+        let script = "#!/usr/bin/env python3\nimport json, os, sys, time\nfor l in sys.stdin:\n    m = json.loads(l)\n    if 'id' not in m: continue\n    \
+            t = (m['params'].get('arguments') or {}).get('thing')\n    if t == 'slow': time.sleep(60)\n    \
+            print(json.dumps({'id': m['id'], 'result': {'structuredContent': {'pid': os.getpid()}}}), flush=True)\n";
+        std::fs::write(&command, script).unwrap();
+        std::fs::set_permissions(&command, PermissionsExt::from_mode(0o755)).unwrap();
+        let tree = dir.join("fw");
+        let place = Place { main: tree.clone(), atlas: tree.join("embarch/atlas"), tree };
+        (Servers::with(command, dir.join("state"), idle, limit), place, dir)
+    }
+
+    #[cfg(unix)]
+    async fn gone(pid: &Value) -> bool {
+        for _ in 0..100 {
+            if !FsPath::new(&format!("/proc/{pid}")).exists() {
+                return true;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        false
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn an_idle_server_is_ended_and_the_next_question_starts_another() {
+        let (servers, place, dir) = stand_in("idle", Duration::from_millis(400), Duration::from_secs(20));
+        let first = servers.ask(&place, "about", &json!({})).await.unwrap();
+        assert!(gone(&first["pid"]).await, "still running after its idle time");
+        assert!(servers.slots.lock().await.is_empty());
+        let second = servers.ask(&place, "about", &json!({})).await.unwrap();
+        assert_ne!(first["pid"], second["pid"]);
+        drop(servers);
+        assert!(gone(&second["pid"]).await, "a server outlived the list that held it");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_call_past_the_limit_ends_its_server_and_a_missing_command_says_so() {
+        let (servers, place, dir) = stand_in("slow", IDLE, Duration::from_secs(2));
+        let first = servers.ask(&place, "about", &json!({})).await.unwrap();
+        assert!(matches!(servers.ask(&place, "about", &json!({"thing": "slow"})).await, Err(Failure::Slow)));
+        assert!(gone(&first["pid"]).await);
+        assert!(servers.ask(&place, "about", &json!({})).await.is_ok());
+        let none = Servers::with(dir.join("no-such"), dir.join("state"), IDLE, CALL_LIMIT);
+        let failure = none.ask(&place, "about", &json!({})).await.unwrap_err();
+        assert!(matches!(&failure, Failure::Down(why) if why.contains("does not start")), "{failure:?}");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_folder_that_holds_the_home_folder_is_no_allowed_root() {
+        let dir = std::env::temp_dir().join(format!("embarch-ui-roots-{}", std::process::id()));
+        let place = Place { tree: dir.join("fw"), main: dir.join("fw"), atlas: dir.join("fw/embarch/atlas") };
+        let state = place.atlas.join("states/app@1");
+        for folder in [state.join("build"), dir.join("zephyr"), dir.join("hal"), dir.join("lib")] {
+            std::fs::create_dir_all(folder).unwrap();
+        }
+        let request = json!({"toolchain": "/", "hardware": {"fw_path": std::env::var("HOME").unwrap_or_default(), "atlas": "relative", "shared": [{"name": "s", "atlas": dir.join("lib")}]}});
+        std::fs::write(state.join("request.json"), request.to_string()).unwrap();
+        std::fs::write(state.join("build/CMakeCache.txt"), format!("# x\nZEPHYR_BASE:PATH={}\n", dir.join("zephyr").display())).unwrap();
+        std::fs::write(state.join("build/zephyr_modules.txt"), format!("\"hal\":\"{0}\":\"{0}/zephyr\"\n", dir.join("hal").display())).unwrap();
+        let real = dir.canonicalize().unwrap();
+        let mut found = allowed_roots(&place);
+        found.sort();
+        found.dedup();
+        assert_eq!(found, ["fw", "fw/embarch/atlas", "hal", "lib", "zephyr"].map(|p| real.join(p)));
+        let _ = std::fs::remove_dir_all(dir);
     }
 }

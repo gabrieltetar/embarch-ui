@@ -142,6 +142,7 @@ impl AppState {
             bench_live_path,
             bench_live_lock: Arc::new(tokio::sync::Mutex::new(())),
             tabs: Arc::new(tabs::Tabs::default()),
+            atlas: atlas::Servers::new(None),
         }
     }
 }
@@ -221,6 +222,8 @@ pub(crate) struct AppState {
     bench_live_path: Option<std::path::PathBuf>,
     /// The tab folders the config names (`tabs.rs`). Empty on most machines.
     tabs: Arc<tabs::Tabs>,
+    /// The `embarch-atlas` servers that answer the Atlas tab, one per working tree.
+    atlas: Arc<atlas::Servers>,
     /// One make-live, retract or clear at a time (`bench::live`), held
     /// across Core's answers so a check is never overtaken before its write.
     bench_live_lock: Arc<tokio::sync::Mutex<()>>,
@@ -316,6 +319,10 @@ async fn async_main() -> anyhow::Result<()> {
 
     let build_config_path = config.build.as_ref().map(|b| b.config_path.clone());
 
+    // What the atlas's servers keep lies beside the live-bench record.
+    let bench_live_path = bench::live::default_record_path();
+    let atlas = atlas::Servers::new(bench_live_path.as_deref().and_then(|p| p.parent()).map(|p| p.to_path_buf()));
+
     let state = AppState {
         snapshot_rx: rx,
         core,
@@ -330,9 +337,10 @@ async fn async_main() -> anyhow::Result<()> {
         build_locks: Arc::new(embarch_firmware_build::build::BuildLocks::new()),
         build_runs: firmware_build::BuildRuns::new(),
         build_config_path,
-        bench_live_path: bench::live::default_record_path(),
+        bench_live_path,
         bench_live_lock: Arc::new(tokio::sync::Mutex::new(())),
         tabs: Arc::new(tabs::Tabs::new(config.tabs)),
+        atlas,
     };
 
     let app = app(state);
@@ -527,6 +535,12 @@ fn app(state: AppState) -> Router {
                 .delete(study_designer::api_protocol_delete),
         )
         .route("/api/atlas", get(atlas::api_index))
+        .route("/api/atlas/trees", get(atlas::api_trees))
+        .route("/api/atlas/ask", post(atlas::api_ask))
+        .route("/api/atlas/waiting", get(atlas::api_waiting))
+        .route("/api/atlas/names", get(atlas::api_names))
+        .route("/api/atlas/source/page", get(atlas::api_source_page))
+        .route("/api/atlas/source/code", get(atlas::api_source_code))
         .route("/api/atlas/code", get(atlas::api_code))
         .route("/api/atlas/doc/{doc}/{*file}", get(atlas::api_doc_file))
         .route("/api/atlas/{id}/graph", get(atlas::api_graph))
@@ -1337,6 +1351,7 @@ mod tests {
             bench_live_path,
             bench_live_lock: Arc::new(tokio::sync::Mutex::new(())),
             tabs: Arc::new(tabs::Tabs::default()),
+            atlas: atlas::Servers::new(None),
         };
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let addr = listener.local_addr().unwrap();
